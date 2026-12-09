@@ -185,7 +185,7 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
         method: "POST",
         headers: { "Content-Type": "application/json", cookie, "x-forwarded-for": "10.0.10.5" },
         body: JSON.stringify({
-          email: "  ADMIN@LOGEN.VN ",
+          email: `  ${adminEmail.toUpperCase()} `,
           currentPassword: adminPassword,
         }),
       }),
