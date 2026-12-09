@@ -177,7 +177,7 @@ export default async function HomePage() {
                 Chủ nhà gửi tin
               </p>
               <p className="mt-1.5 text-sm text-white/80">
-                Không cần tài khoản, duyệt nhanh trong ngày.
+                Gửi thông tin trực tuyến, thẩm định và lên tin trong ngày.
               </p>
               <Link
                 href="/dang-tin"

@@ -114,7 +114,7 @@ export default async function AboutPage() {
                 Mua bán & cho thuê kiểm duyệt
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink-600)]">
-                Chủ nhà gửi thông tin không cần tài khoản; chúng tôi gọi xác minh, đối chiếu giấy tờ rồi mới hiển thị và giữ kín số điện thoại cá nhân chủ nhà.
+                Chủ nhà gửi thông tin trực tiếp; đội ngũ gọi xác minh, đối chiếu hồ sơ trước khi hiển thị và bảo mật số điện thoại chính chủ.
               </p>
             </div>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">

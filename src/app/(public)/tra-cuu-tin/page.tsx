@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Tra cứu & bổ sung tin đăng",
   description:
-    "Kiểm tra tình trạng kiểm duyệt, xem các mục cần bổ sung và cập nhật hồ sơ bất động sản không cần tài khoản.",
+    "Kiểm tra tiến độ kiểm duyệt, xem các mục cần bổ sung và cập nhật hồ sơ bất động sản.",
 };
 
 export default async function TrackSubmissionPage({
@@ -29,7 +29,7 @@ export default async function TrackSubmissionPage({
               Tra cứu và bổ sung tin đăng
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-              Chủ nhà theo dõi tiến độ duyệt và tự chỉnh sửa các điểm chưa đạt theo phản hồi kiểm duyệt mà không cần tạo tài khoản.
+              Theo dõi tiến độ duyệt và cập nhật thông tin theo phản hồi kiểm duyệt.
             </p>
           </div>
           <Link

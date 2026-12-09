@@ -222,9 +222,6 @@ export function LegalDossierWorkbench({
               );
             })}
           </div>
-          <p className="text-xs text-[var(--ink-600)]">
-            Trạng thái đánh dấu được lưu tự động ngay trên trình duyệt của bạn.
-          </p>
         </div>
       </div>
     </section>

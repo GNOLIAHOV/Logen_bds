@@ -30,8 +30,8 @@ const PREP_LEGAL_OPTIONS = [
     id: "so-hong",
     label: "Sổ hồng hoặc sổ đỏ",
     docs: [
-      "Ảnh chụp Sổ hồng/Sổ đỏ (có thể che số vào sổ)",
-      "CCCD chủ sở hữu (chỉ cần khi xác minh hoặc có thể che số)",
+      "Ảnh chụp Sổ hồng/Sổ đỏ",
+      "CCCD chủ sở hữu để đối chiếu",
       "Giấy ủy quyền công chứng (nếu đăng hộ)",
       "Giấy phép xây dựng / bản vẽ hoàn công (nếu là nhà phố)",
     ],
@@ -289,7 +289,7 @@ export function ListingSubmissionForm({
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold-100)] px-3 py-1 text-xs font-semibold text-[var(--navy-900)]">
             <Lock className="h-3.5 w-3.5 text-[var(--gold-600)]" aria-hidden="true" />
-            <span>Được phép che số giấy tờ khi chụp</span>
+            <span>Bảo mật hồ sơ pháp lý nội bộ</span>
           </span>
         </div>
 

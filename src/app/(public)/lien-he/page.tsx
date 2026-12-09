@@ -39,7 +39,7 @@ export default async function ContactPage() {
             Tư vấn và đặt lịch xem nhà
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-            Yêu cầu của bạn được lưu thẳng vào hệ thống quản lý để phản hồi nhanh, không cần gửi email thủ công.
+            Gửi yêu cầu trực tuyến để chuyên viên liên hệ tư vấn và sắp xếp lịch xem thực tế.
           </p>
         </div>
 

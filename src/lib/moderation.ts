@@ -161,7 +161,7 @@ export function buildCustomerNotificationMessage(params: {
     `${brand} đã xem hồ sơ ${params.submissionCode} ("${params.title}"). Để tin đạt chuẩn trước khi đăng, nhờ bạn kiểm tra và bổ sung các mục sau:`,
     ...(issueLines.length > 0 ? issueLines : ["- Cần bổ sung thêm thông tin và hình ảnh theo ghi chú bên dưới."]),
     params.moderationNote.trim() ? `Ghi chú cụ thể: ${params.moderationNote.trim()}` : "",
-    `Bạn mở link này để tự chỉnh sửa và gửi duyệt lại (không cần tài khoản): ${params.trackingUrl}`,
+    `Mở liên kết sau để cập nhật và gửi duyệt lại hồ sơ: ${params.trackingUrl}`,
     params.hotline ? `Nếu cần hỗ trợ nhanh, vui lòng gọi ${params.hotline}.` : "",
   ].filter(Boolean);
   return lines.join("\n");

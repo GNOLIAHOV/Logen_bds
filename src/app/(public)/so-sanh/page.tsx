@@ -15,7 +15,7 @@ export default function ComparePage() {
             Tin đã lưu và so sánh
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-            Danh sách của bạn được lưu bền vững ngay trên trình duyệt và tự động cập nhật giá, trạng thái giao dịch mới nhất.
+            Xem lại các bất động sản đã lưu và so sánh trực tiếp tối đa 3 căn.
           </p>
         </div>
 

@@ -178,7 +178,7 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
       {
         stepNumber: 1,
         title: "Rà soát hồ sơ pháp lý & hiện trạng tài sản",
-        youDo: "Chụp ảnh thực tế & gửi bản chụp giấy tờ (có thể che số) cho Logen.",
+        youDo: "Chụp ảnh thực tế & gửi bản chụp giấy tờ cho Logen.",
         logenDoes:
           "Kiểm tra tính đầy đủ của sổ, tình trạng đồng sở hữu, thế chấp hoặc hoàn công.",
       },
