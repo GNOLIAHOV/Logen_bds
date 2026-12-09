@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { formatPriceMillion, generateCode, slugifyVi } from "@/lib/format";
+import { buildTrackingPath, signSubmissionToken } from "@/lib/moderation";
 import { notifyAdminNonBlocking } from "@/lib/notify";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -89,6 +90,9 @@ export async function POST(req: Request) {
     // Ignore outside Next request store in tests
   }
 
+  const trackingToken = signSubmissionToken(submissionCode, data.ownerPhone);
+  const trackingPath = buildTrackingPath(submissionCode, trackingToken);
+
   return NextResponse.json(
     {
       id: created.id,
@@ -96,6 +100,8 @@ export async function POST(req: Request) {
       code: created.code,
       title: created.title,
       status: created.status,
+      trackingToken,
+      trackingPath,
     },
     { status: 201 },
   );

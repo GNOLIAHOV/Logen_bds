@@ -69,6 +69,11 @@ export function SiteFooter({ settings }: SiteFooterProps) {
                 </Link>
               </li>
               <li>
+                <Link href="/tra-cuu-tin" className="hover:text-white">
+                  Tra cứu & bổ sung tin đăng
+                </Link>
+              </li>
+              <li>
                 <Link href="/dich-vu" className="hover:text-white">
                   Bàn hồ sơ giao dịch & Pháp lý
                 </Link>

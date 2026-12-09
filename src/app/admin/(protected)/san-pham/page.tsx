@@ -14,6 +14,7 @@ export default async function AdminListingsPage() {
   const serialized = items.map((i) => ({
     ...i,
     createdAt: i.createdAt.toISOString(),
+    customerNotifiedAt: i.customerNotifiedAt ? i.customerNotifiedAt.toISOString() : null,
   }));
 
   return (

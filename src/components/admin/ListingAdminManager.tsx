@@ -256,8 +256,13 @@ export function ListingAdminManager({
               <tr key={item.id} className="hover:bg-[var(--surface-bg)]/50">
                 <td className="p-3.5">
                   <p className="font-semibold text-[var(--navy-900)]">{item.title}</p>
-                  <p className="flex flex-wrap gap-x-2.5 text-xs text-[var(--ink-600)]">
+                  <p className="flex flex-wrap items-center gap-x-2.5 text-xs text-[var(--ink-600)]">
                     <span>{item.code}</span>
+                    {item.source === "OWNER_SUBMISSION" && (
+                      <span className="rounded bg-[var(--gold-100)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--navy-900)]">
+                        Khách gửi
+                      </span>
+                    )}
                     <span>{TRANSACTION_LABELS[item.transactionType]}</span>
                     <span>{item.areaSqm} m²</span>
                   </p>
@@ -312,13 +317,22 @@ export function ListingAdminManager({
                     >
                       Xem
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => openEdit(item)}
-                      className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
-                    >
-                      Sửa
-                    </button>
+                    {item.source === "OWNER_SUBMISSION" ? (
+                      <Link
+                        href={`/admin/duyet-tin?id=${item.id}`}
+                        className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]/60"
+                      >
+                        Xem & duyệt
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openEdit(item)}
+                        className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                      >
+                        Sửa
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleDelete(item.id, item.title)}

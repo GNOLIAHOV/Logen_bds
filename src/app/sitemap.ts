@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/san-pham",
     "/so-sanh",
     "/dang-tin",
+    "/tra-cuu-tin",
     "/dich-vu",
     "/tin-tuc",
     "/lien-he",

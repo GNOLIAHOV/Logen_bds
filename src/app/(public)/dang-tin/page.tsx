@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ListingSubmissionForm } from "@/components/public/ListingSubmissionForm";
 import { getSiteSettings } from "@/lib/site-settings";
 
@@ -22,13 +23,13 @@ const SUBMISSION_STEPS = [
   },
   {
     num: "03",
-    title: "Đối chiếu hồ sơ",
-    desc: "Kiểm tra tính khớp nhau của diện tích, địa chỉ và hiện trạng giấy tờ trước khi chuẩn hóa tiêu đề.",
+    title: "Kiểm tra điều kiện đăng tin",
+    desc: "Đối chiếu diện tích, địa chỉ, ảnh thực tế và giấy tờ. Nếu còn thiếu mục nào, hệ thống gửi link để bạn tự bổ sung.",
   },
   {
     num: "04",
     title: "Tin hiển thị công khai",
-    desc: "Chỉ khi đạt thẩm định mới mở hiển thị lên giỏ hàng; nếu thiếu thông tin, bộ phận kiểm duyệt sẽ báo để bổ sung giúp bạn.",
+    desc: "Chỉ khi hồ sơ đạt đầy đủ yêu cầu mới mở hiển thị lên giỏ hàng; mọi bước chỉnh sửa do chính chủ chủ động xác nhận.",
   },
 ];
 
@@ -38,13 +39,22 @@ export default async function SubmitListingPage() {
   return (
     <div className="py-10 sm:py-14">
       <div className="container-logen space-y-10">
-        <div className="max-w-3xl">
-          <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Gửi tin bất động sản kiểm duyệt
-          </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-            Không cần đăng ký tài khoản. Toàn bộ thông tin và hình ảnh được lưu trực tiếp về bộ phận kiểm duyệt để xử lý nhanh và bảo mật số điện thoại cá nhân của bạn.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-3xl">
+            <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
+              Gửi tin bất động sản kiểm duyệt
+            </h1>
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
+              Không cần đăng ký tài khoản. Toàn bộ thông tin và hình ảnh được lưu trực tiếp về bộ phận kiểm duyệt để xử lý nhanh và bảo mật số điện thoại cá nhân của bạn.
+            </p>
+          </div>
+
+          <Link
+            href="/tra-cuu-tin"
+            className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]"
+          >
+            Đã gửi tin trước đó? Tra cứu & bổ sung hồ sơ
+          </Link>
         </div>
 
         <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--navy-950)] p-6 text-white">
@@ -57,7 +67,7 @@ export default async function SubmitListingPage() {
                 <span className="font-display text-sm font-bold text-[var(--gold-400)]">
                   Bước {s.num}
                 </span>
-                <h2 className="mt-1 font-display text-base font-bold">{s.title}</h2>
+                <h3 className="mt-1 font-display text-base font-bold">{s.title}</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-white/75">{s.desc}</p>
               </div>
             ))}

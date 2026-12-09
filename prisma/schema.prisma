@@ -94,9 +94,12 @@ model Listing {
   ownerName            String    @default("")
   ownerPhone           String    @default("")
   ownerEmail           String    @default("")
-  submissionCode       String?   @unique
-  moderationNote       String    @default("")
-  featured             Boolean   @default(false)
+  submissionCode        String?   @unique
+  moderationNote        String    @default("")
+  moderationIssuesJson  String    @default("[]")
+  customerNotifiedAt    DateTime?
+  customerNotifyChannel String    @default("")
+  featured              Boolean   @default(false)
   projectId            String?
   project              Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
   publishedAt          DateTime?

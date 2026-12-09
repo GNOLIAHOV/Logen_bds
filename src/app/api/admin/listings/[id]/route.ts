@@ -1,7 +1,16 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
+import { sendCustomerModerationEmail } from "@/lib/customer-email";
 import { prisma } from "@/lib/db";
+import { safeParseJsonArray } from "@/lib/format";
+import {
+  buildCustomerNotificationMessage,
+  buildCustomerZaloLink,
+  buildTrackingPath,
+  signSubmissionToken,
+} from "@/lib/moderation";
+import { getSiteSettings } from "@/lib/site-settings";
 import { adminListingPatchSchema } from "@/lib/validation";
 
 export async function GET(
@@ -57,6 +66,88 @@ export async function PATCH(
   const nextPublishedAt =
     d.status === "PUBLISHED" && !existing.publishedAt ? new Date() : existing.publishedAt;
 
+  let notificationPayload: {
+    emailResult: Awaited<ReturnType<typeof sendCustomerModerationEmail>>;
+    trackingPath: string;
+    trackingUrl: string;
+    zaloLink: string;
+    message: string;
+  } | null = null;
+
+  let customerNotifiedAtUpdate: Date | undefined;
+  let customerNotifyChannelUpdate: string | undefined;
+
+  if (
+    existing.source === "OWNER_SUBMISSION" &&
+    d.status &&
+    (d.status === "NEEDS_INFO" || d.status === "REJECTED" || d.status === "PUBLISHED")
+  ) {
+    const settings = await getSiteSettings();
+    let reqOrigin = "http://localhost:3001";
+    try {
+      reqOrigin = new URL(req.url).origin;
+    } catch {
+      // Fallback for unit test mocks
+    }
+    const origin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || reqOrigin;
+    const submissionCode = existing.submissionCode || existing.code;
+    const trackingToken =
+      existing.submissionCode && existing.ownerPhone
+        ? signSubmissionToken(existing.submissionCode, existing.ownerPhone)
+        : "";
+    const trackingPath =
+      existing.submissionCode && trackingToken
+        ? buildTrackingPath(existing.submissionCode, trackingToken)
+        : "/tra-cuu-tin";
+    const trackingUrl = `${origin}${trackingPath}`;
+    const publicUrl = `${origin}/san-pham/${existing.slug}`;
+    const issueIds =
+      d.status === "PUBLISHED"
+        ? []
+        : d.moderationIssues ?? safeParseJsonArray<string>(existing.moderationIssuesJson);
+    const note = d.moderationNote ?? existing.moderationNote;
+
+    const message = buildCustomerNotificationMessage({
+      brandName: settings.brandName,
+      ownerName: existing.ownerName,
+      submissionCode,
+      title: d.title ?? existing.title,
+      status: d.status,
+      issueIds,
+      moderationNote: note,
+      trackingUrl,
+      publicUrl,
+      hotline: settings.hotline,
+    });
+
+    const subject =
+      d.status === "PUBLISHED"
+        ? `[${settings.brandName}] Tin đăng ${submissionCode} đã được duyệt`
+        : d.status === "REJECTED"
+          ? `[${settings.brandName}] Phản hồi hồ sơ ${submissionCode}`
+          : `[${settings.brandName}] Hồ sơ ${submissionCode} cần bổ sung thông tin`;
+
+    const emailResult = await sendCustomerModerationEmail({
+      to: existing.ownerEmail,
+      brandName: settings.brandName,
+      subject,
+      text: message,
+      trackingUrl,
+      submissionCode,
+      status: d.status,
+    });
+
+    customerNotifiedAtUpdate = new Date();
+    customerNotifyChannelUpdate = emailResult.channel;
+    notificationPayload = {
+      emailResult,
+      trackingPath,
+      trackingUrl,
+      zaloLink: buildCustomerZaloLink(existing.ownerPhone),
+      message,
+    };
+  }
+
   const updated = await prisma.listing.update({
     where: { id },
     data: {
@@ -82,6 +173,17 @@ export async function PATCH(
       ...(d.ownerPhone !== undefined ? { ownerPhone: d.ownerPhone } : {}),
       ...(d.ownerEmail !== undefined ? { ownerEmail: d.ownerEmail } : {}),
       ...(d.moderationNote !== undefined ? { moderationNote: d.moderationNote } : {}),
+      ...(d.status === "PUBLISHED"
+        ? { moderationIssuesJson: "[]" }
+        : d.moderationIssues !== undefined
+          ? { moderationIssuesJson: JSON.stringify(d.moderationIssues) }
+          : {}),
+      ...(customerNotifiedAtUpdate !== undefined
+        ? { customerNotifiedAt: customerNotifiedAtUpdate }
+        : {}),
+      ...(customerNotifyChannelUpdate !== undefined
+        ? { customerNotifyChannel: customerNotifyChannelUpdate }
+        : {}),
       ...(d.featured !== undefined ? { featured: d.featured } : {}),
       ...(d.projectId !== undefined ? { projectId: d.projectId || null } : {}),
       publishedAt: nextPublishedAt,
@@ -110,7 +212,13 @@ export async function PATCH(
     // No-op in unit tests
   }
 
-  return NextResponse.json({ item: updated }, { status: 200 });
+  return NextResponse.json(
+    {
+      item: updated,
+      ...(notificationPayload ? { notification: notificationPayload } : {}),
+    },
+    { status: 200 },
+  );
 }
 
 export async function DELETE(

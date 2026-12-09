@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
+  Copy,
   FileCheck2,
   Loader2,
   Lock,
@@ -100,6 +101,7 @@ export function ListingSubmissionForm({
   const [submittedResult, setSubmittedResult] = useState<{
     submissionCode: string;
     title: string;
+    trackingPath: string;
   } | null>(null);
 
   const computedPriceMillion = (() => {
@@ -188,6 +190,7 @@ export function ListingSubmissionForm({
       setSubmittedResult({
         submissionCode: data.submissionCode,
         title: data.title,
+        trackingPath: data.trackingPath || "/tra-cuu-tin",
       });
     } catch {
       toast.error("Lỗi kết nối máy chủ. Vui lòng thử lại.");
@@ -213,10 +216,40 @@ export function ListingSubmissionForm({
             </strong>
           </p>
           <p className="mt-3 text-sm leading-relaxed text-[var(--ink-700)]">
-            Tin <strong>{submittedResult.title}</strong> đang ở trạng thái <strong>Chờ kiểm duyệt</strong>. Chuyên viên của {brandName} sẽ gọi điện xác minh thông tin, đối chiếu giấy tờ pháp lý trước khi đăng công khai lên giỏ hàng.
+            Tin <strong>{submittedResult.title}</strong> đang ở trạng thái <strong>Chờ kiểm duyệt</strong>. Nếu thiếu ảnh hoặc thông tin, bộ phận kiểm duyệt của {brandName} sẽ gửi phản hồi để bạn tự bổ sung tại link bên dưới.
           </p>
 
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-3 text-xs">
+            <span className="font-semibold text-[var(--ink-700)]">
+              Link theo dõi & bổ sung:
+            </span>
+            <Link
+              href={submittedResult.trackingPath}
+              className="font-bold text-[var(--navy-900)] underline"
+            >
+              Mở trang theo dõi hồ sơ
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                const url = `${window.location.origin}${submittedResult.trackingPath}`;
+                navigator.clipboard.writeText(url);
+                toast.success("Đã copy link theo dõi hồ sơ.");
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 font-semibold text-[var(--navy-900)]"
+            >
+              <Copy className="h-3 w-3" aria-hidden="true" />
+              <span>Copy link</span>
+            </button>
+          </div>
+
           <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              href={submittedResult.trackingPath}
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)]"
+            >
+              <span>Theo dõi & bổ sung tin</span>
+            </Link>
             <a
               href={`tel:${hotline.replace(/\s+/g, "")}`}
               className="inline-flex items-center gap-2 rounded-full bg-[var(--navy-900)] px-5 py-2.5 text-sm font-semibold text-white"
@@ -234,7 +267,7 @@ export function ListingSubmissionForm({
             </a>
             <Link
               href="/san-pham"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)]"
+              className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] px-5 py-2.5 text-sm font-semibold text-[var(--navy-900)]"
             >
               <span>Xem sản phẩm đang mở</span>
             </Link>

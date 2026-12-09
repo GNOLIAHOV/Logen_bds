@@ -120,11 +120,53 @@ export const adminListingSchema = z.object({
   ownerPhone: z.string().trim().optional().default(""),
   ownerEmail: z.string().trim().optional().default(""),
   moderationNote: z.string().trim().optional().default(""),
+  moderationIssues: z.array(z.string().trim().min(1)).max(10).optional(),
   featured: z.boolean().optional().default(false),
   projectId: z.string().trim().optional().nullable(),
 });
 
 export const adminListingPatchSchema = adminListingSchema.partial();
+
+export const submissionLookupSchema = z
+  .object({
+    submissionCode: z.string().trim().min(4, "Vui lòng nhập mã hồ sơ.").max(40),
+    ownerPhone: z.string().trim().optional().default(""),
+    token: z.string().trim().optional().default(""),
+  })
+  .refine((d) => Boolean(d.ownerPhone.trim() || d.token.trim()), {
+    message: "Vui lòng nhập số điện thoại đã đăng ký.",
+    path: ["ownerPhone"],
+  });
+
+export const ownerResubmitSchema = z.object({
+  submissionCode: z.string().trim().min(4, "Mã hồ sơ không hợp lệ.").max(40),
+  token: z.string().trim().min(8, "Thiếu mã xác thực phiên tra cứu.").max(64),
+  transactionType: z.enum(["BUY", "RENT"]),
+  propertyType: z.string().trim().min(2, "Vui lòng chọn loại bất động sản."),
+  region: z.string().trim().min(2, "Vui lòng chọn khu vực."),
+  district: z.string().trim().min(2, "Vui lòng nhập quận/huyện."),
+  address: z.string().trim().min(4, "Vui lòng nhập địa chỉ tài sản."),
+  areaSqm: z.coerce.number().finite().positive("Diện tích phải lớn hơn 0.").max(100000),
+  bedrooms: optionalIntOrNull.optional(),
+  bathrooms: optionalIntOrNull.optional(),
+  orientation: z.string().trim().max(50).optional().default(""),
+  priceMillion: optionalNumberOrNull.optional(),
+  title: z.string().trim().max(160).optional().default(""),
+  legalStatus: z.string().trim().min(2, "Vui lòng chọn tình trạng pháp lý."),
+  description: z.string().trim().max(4000).optional().default(""),
+  images: z.array(z.string().trim().min(1)).max(8, "Tối đa 8 ảnh bất động sản.").default([]),
+  privateDocImages: z
+    .array(z.string().trim().min(1))
+    .max(4, "Tối đa 4 ảnh giấy tờ pháp lý.")
+    .default([]),
+  ownerName: z.string().trim().min(2, "Vui lòng nhập họ tên người liên hệ.").max(100),
+  ownerEmail: z
+    .string()
+    .trim()
+    .email("Email chưa đúng định dạng.")
+    .optional()
+    .or(z.literal("")),
+});
 
 export const adminProjectSchema = z.object({
   name: z.string().trim().min(2, "Tên dự án tối thiểu 2 ký tự."),

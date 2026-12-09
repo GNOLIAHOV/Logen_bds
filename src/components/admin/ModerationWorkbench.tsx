@@ -1,25 +1,36 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   CheckCircle2,
   Copy,
+  ExternalLink,
+  ImageOff,
   Loader2,
+  Mail,
+  MessageCircle,
   Phone,
   ShieldAlert,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { ImageUploader } from "@/components/ui/ImageUploader";
-import { PriceMillionInput } from "@/components/admin/PriceMillionInput";
-import { mergeRegionOptions } from "@/lib/constants";
+import { ImageLightbox } from "@/components/ui/ImageLightbox";
+import type { CustomerEmailResult } from "@/lib/customer-email";
 import {
   formatPriceMillion,
   LISTING_STATUS_LABELS,
   safeParseJsonArray,
+  TRANSACTION_LABELS,
 } from "@/lib/format";
+import {
+  buildCustomerNotificationMessage,
+  buildCustomerZaloLink,
+  buildTrackingPath,
+  MODERATION_ISSUES,
+} from "@/lib/moderation";
 
 export interface AdminListingRecord {
   id: string;
@@ -47,15 +58,20 @@ export interface AdminListingRecord {
   ownerEmail: string;
   submissionCode: string | null;
   moderationNote: string;
+  moderationIssuesJson?: string;
+  customerNotifiedAt?: string | null;
+  customerNotifyChannel?: string;
+  trackingToken?: string;
   featured: boolean;
   projectId: string | null;
+  project?: { name: string } | null;
   createdAt: string;
 }
 
 interface ModerationWorkbenchProps {
   initialItems: AdminListingRecord[];
-  projects: { id: string; name: string }[];
-  regions: string[];
+  brandName: string;
+  hotline: string;
   initialSelectedId?: string;
 }
 
@@ -66,14 +82,29 @@ const FILTER_TABS = [
   { id: "REJECTED", label: "Từ chối" },
 ];
 
+const TRANSACTION_FILTERS = [
+  { id: "ALL", label: "Tất cả" },
+  { id: "RENT", label: "Cho thuê" },
+  { id: "BUY", label: "Mua bán" },
+];
+
 export function ModerationWorkbench({
   initialItems,
-  projects,
-  regions,
+  brandName,
+  hotline,
   initialSelectedId,
 }: ModerationWorkbenchProps) {
   const router = useRouter();
   const [items, setItems] = useState<AdminListingRecord[]>(initialItems);
+  const [origin, setOrigin] = useState("");
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  useEffect(() => {
+    setItems(initialItems);
+  }, [initialItems]);
 
   const initialPick =
     initialItems.find((x) => x.id === initialSelectedId) ||
@@ -87,114 +118,82 @@ export function ModerationWorkbench({
       : "PENDING";
 
   const [statusTab, setStatusTab] = useState<string>(initialTab);
+  const [txFilter, setTxFilter] = useState<string>("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(initialPick?.id || null);
 
-  useEffect(() => {
-    setItems(initialItems);
-  }, [initialItems]);
+  const visibleList = useMemo(() => {
+    return items.filter((i) => {
+      if (i.status !== statusTab) return false;
+      if (txFilter !== "ALL" && i.transactionType !== txFilter) return false;
+      return true;
+    });
+  }, [items, statusTab, txFilter]);
 
-  const regionOptions = useMemo(() => {
-    return mergeRegionOptions(
-      regions,
-      items.map((x) => x.region),
-    );
-  }, [regions, items]);
+  const selected = useMemo(() => {
+    const byId = items.find((i) => i.id === selectedId);
+    if (byId && visibleList.some((x) => x.id === byId.id)) {
+      return byId;
+    }
+    return visibleList[0] || byId || null;
+  }, [items, selectedId, visibleList]);
 
-  const visibleList = items.filter((i) => i.status === statusTab);
-  const selected =
-    items.find((i) => i.id === selectedId) || visibleList[0] || null;
-
+  const [selectedIssues, setSelectedIssues] = useState<string[]>(
+    selected ? safeParseJsonArray<string>(selected.moderationIssuesJson) : [],
+  );
+  const [moderationNote, setModerationNote] = useState<string>(
+    selected?.moderationNote || "",
+  );
   const [saving, setSaving] = useState(false);
+  const [lastNotification, setLastNotification] = useState<{
+    listingId: string;
+    emailResult: CustomerEmailResult;
+    trackingUrl: string;
+    zaloLink: string;
+    message: string;
+  } | null>(null);
 
-  // Editable state synced whenever user picks a row
-  const [title, setTitle] = useState(selected?.title || "");
-  const [transactionType, setTransactionType] = useState(selected?.transactionType || "BUY");
-  const [propertyType, setPropertyType] = useState(selected?.propertyType || "Căn hộ");
-  const [region, setRegion] = useState(selected?.region || regions[0] || "TP.HCM");
-  const [district, setDistrict] = useState(selected?.district || "");
-  const [address, setAddress] = useState(selected?.address || "");
-  const [priceMillionValue, setPriceMillionValue] = useState<number | null>(
-    selected?.priceMillion ?? null,
-  );
-  const [areaSqm, setAreaSqm] = useState(selected ? String(selected.areaSqm) : "");
-  const [bedrooms, setBedrooms] = useState(
-    selected?.bedrooms !== null && selected?.bedrooms !== undefined
-      ? String(selected.bedrooms)
-      : "",
-  );
-  const [bathrooms, setBathrooms] = useState(
-    selected?.bathrooms !== null && selected?.bathrooms !== undefined
-      ? String(selected.bathrooms)
-      : "",
-  );
-  const [orientation, setOrientation] = useState(selected?.orientation || "");
-  const [legalStatus, setLegalStatus] = useState(selected?.legalStatus || "Sổ hồng riêng");
-  const [description, setDescription] = useState(selected?.description || "");
-  const [images, setImages] = useState<string[]>(
-    selected ? safeParseJsonArray<string>(selected.imagesJson) : [],
-  );
-  const [privateDocs, setPrivateDocs] = useState<string[]>(
-    selected ? safeParseJsonArray<string>(selected.privateDocImagesJson) : [],
-  );
-  const [moderationNote, setModerationNote] = useState(selected?.moderationNote || "");
-  const [projectId, setProjectId] = useState(selected?.projectId || "");
+  const [lightboxImages, setLightboxImages] = useState<string[]>([]);
+  const [lightboxAltPrefix, setLightboxAltPrefix] = useState("Hình ảnh");
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const loadIntoEditor = (row: AdminListingRecord) => {
+  const selectRow = (row: AdminListingRecord) => {
     setSelectedId(row.id);
-    setTitle(row.title);
-    setTransactionType(row.transactionType);
-    setPropertyType(row.propertyType);
-    setRegion(row.region);
-    setDistrict(row.district);
-    setAddress(row.address);
-    setPriceMillionValue(row.priceMillion ?? null);
-    setAreaSqm(String(row.areaSqm));
-    setBedrooms(
-      row.bedrooms !== null && row.bedrooms !== undefined ? String(row.bedrooms) : "",
-    );
-    setBathrooms(
-      row.bathrooms !== null && row.bathrooms !== undefined ? String(row.bathrooms) : "",
-    );
-    setOrientation(row.orientation || "");
-    setLegalStatus(row.legalStatus);
-    setDescription(row.description || "");
-    setImages(safeParseJsonArray<string>(row.imagesJson));
-    setPrivateDocs(safeParseJsonArray<string>(row.privateDocImagesJson));
+    setSelectedIssues(safeParseJsonArray<string>(row.moderationIssuesJson));
     setModerationNote(row.moderationNote || "");
-    setProjectId(row.projectId || "");
   };
 
-  const handleAction = async (nextStatus: "PUBLISHED" | "NEEDS_INFO" | "REJECTED") => {
+  const toggleIssue = (issueId: string) => {
+    setSelectedIssues((prev) =>
+      prev.includes(issueId) ? prev.filter((x) => x !== issueId) : [...prev, issueId],
+    );
+  };
+
+  const handleDecision = async (nextStatus: "PUBLISHED" | "NEEDS_INFO" | "REJECTED") => {
     if (!selected) return;
+
+    if (
+      (nextStatus === "NEEDS_INFO" || nextStatus === "REJECTED") &&
+      selectedIssues.length === 0 &&
+      !moderationNote.trim()
+    ) {
+      toast.warning("Vui lòng tick ít nhất 1 mục chưa đạt hoặc nhập lời nhắn cho chủ nhà.");
+      return;
+    }
+
     setSaving(true);
     try {
       const res = await fetch(`/api/admin/listings/${selected.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title,
-          transactionType,
-          propertyType,
-          region,
-          district,
-          address,
-          priceMillion: priceMillionValue,
-          areaSqm: Number(areaSqm),
-          bedrooms: bedrooms.trim() ? Number(bedrooms) : null,
-          bathrooms: bathrooms.trim() ? Number(bathrooms) : null,
-          orientation,
-          legalStatus,
-          description,
-          images,
-          privateDocImages: privateDocs,
-          moderationNote,
-          projectId: projectId || null,
           status: nextStatus,
+          moderationIssues: nextStatus === "PUBLISHED" ? [] : selectedIssues,
+          moderationNote: moderationNote.trim(),
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Không thể cập nhật hồ sơ.");
+        toast.error(data.error || "Không thể cập nhật trạng thái duyệt.");
         return;
       }
 
@@ -202,64 +201,178 @@ export function ModerationWorkbench({
         ...selected,
         ...data.item,
         createdAt: selected.createdAt,
+        trackingToken: selected.trackingToken,
+        project: selected.project,
       };
       const nextList = items.map((x) => (x.id === updated.id ? updated : x));
       setItems(nextList);
 
-      toast.success(
-        nextStatus === "PUBLISHED"
-          ? "Đã duyệt và đăng tin công khai lên website!"
-          : nextStatus === "NEEDS_INFO"
-            ? "Đã lưu ghi chú và chuyển sang Cần bổ sung."
-            : "Đã từ chối hồ sơ tin này.",
-      );
+      if (data.notification) {
+        setLastNotification({
+          listingId: updated.id,
+          emailResult: data.notification.emailResult,
+          trackingUrl: data.notification.trackingUrl,
+          zaloLink: data.notification.zaloLink,
+          message: data.notification.message,
+        });
+      }
 
-      const nextSameTab = nextList.find((x) => x.status === statusTab && x.id !== updated.id);
-      if (nextSameTab) {
-        loadIntoEditor(nextSameTab);
+      if (nextStatus === "PUBLISHED") {
+        toast.success("Đã duyệt và đăng tin công khai lên website.");
+      } else if (nextStatus === "NEEDS_INFO") {
+        const emailDelivered = data.notification?.emailResult?.delivered;
+        toast.success(
+          emailDelivered
+            ? "Đã lưu yêu cầu bổ sung và gửi email cho chủ nhà."
+            : "Đã lưu yêu cầu bổ sung. Bấm nút gửi Zalo bên dưới để báo chủ nhà.",
+        );
+      } else {
+        toast.success("Đã cập nhật trạng thái Từ chối tin.");
+      }
+
+      setStatusTab(nextStatus);
+      setSelectedId(updated.id);
+      if (nextStatus === "PUBLISHED") {
+        setSelectedIssues([]);
       }
       router.refresh();
     } catch {
-      toast.error("Lỗi kết nối khi lưu.");
+      toast.error("Lỗi kết nối khi lưu quyết định kiểm duyệt.");
     } finally {
       setSaving(false);
     }
   };
 
+  const publicImages = selected ? safeParseJsonArray<string>(selected.imagesJson) : [];
+  const privateDocs = selected
+    ? safeParseJsonArray<string>(selected.privateDocImagesJson)
+    : [];
+
+  const liveTrackingPath =
+    selected?.submissionCode && selected?.trackingToken
+      ? buildTrackingPath(selected.submissionCode, selected.trackingToken)
+      : "/tra-cuu-tin";
+  const liveTrackingUrl = `${origin}${liveTrackingPath}`;
+  const livePublicUrl = selected ? `${origin}/san-pham/${selected.slug}` : "";
+  const zaloLink = selected ? buildCustomerZaloLink(selected.ownerPhone) : "https://zalo.me/";
+
+  const previewStatus: "NEEDS_INFO" | "REJECTED" | "PUBLISHED" =
+    selected?.status === "REJECTED"
+      ? "REJECTED"
+      : selected?.status === "PUBLISHED"
+        ? "PUBLISHED"
+        : "NEEDS_INFO";
+
+  const activeNotification =
+    lastNotification && selected && lastNotification.listingId === selected.id
+      ? lastNotification
+      : null;
+
+  const composedMessage = selected
+    ? activeNotification?.message ||
+      buildCustomerNotificationMessage({
+        brandName,
+        ownerName: selected.ownerName,
+        submissionCode: selected.submissionCode || selected.code,
+        title: selected.title,
+        status: previewStatus,
+        issueIds: previewStatus === "PUBLISHED" ? [] : selectedIssues,
+        moderationNote,
+        trackingUrl: liveTrackingUrl,
+        publicUrl: livePublicUrl,
+        hotline,
+      })
+    : "";
+
+  const shouldShowNotificationBox = Boolean(
+    selected &&
+      (selectedIssues.length > 0 ||
+        moderationNote.trim().length > 0 ||
+        selected.status === "NEEDS_INFO" ||
+        selected.status === "REJECTED" ||
+        selected.status === "PUBLISHED" ||
+        activeNotification),
+  );
+
+  const copyText = async (text: string, okMsg: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(okMsg);
+    } catch {
+      toast.error("Trình duyệt không cho phép copy tự động.");
+    }
+  };
+
+  const handleCopyAndOpenZalo = async () => {
+    await copyText(composedMessage, "Đã copy nội dung phản hồi và mở Zalo khách.");
+    window.open(activeNotification?.zaloLink || zaloLink, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
             Bàn duyệt tin chủ nhà gửi
           </h1>
           <p className="mt-1 text-sm text-[var(--ink-600)]">
-            Kiểm tra giấy tờ riêng tư bên trái, chuẩn hóa nội dung công khai bên phải rồi bấm duyệt.
+            Xem hồ sơ khách gửi ở chế độ chỉ đọc. Nếu thiếu hoặc chưa khớp, tick lỗi để gửi link cho khách tự bổ sung.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {FILTER_TABS.map((t) => {
-            const count = items.filter((i) => i.status === t.id).length;
-            return (
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <div className="flex flex-wrap gap-2">
+            {FILTER_TABS.map((t) => {
+              const count = items.filter((i) => i.status === t.id).length;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    setStatusTab(t.id);
+                    const first = items.find(
+                      (i) =>
+                        i.status === t.id &&
+                        (txFilter === "ALL" || i.transactionType === txFilter),
+                    );
+                    if (first) selectRow(first);
+                  }}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                    statusTab === t.id
+                      ? "bg-[var(--navy-900)] text-white"
+                      : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-700)]"
+                  }`}
+                >
+                  {t.label} ({count})
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {TRANSACTION_FILTERS.map((tf) => (
               <button
-                key={t.id}
+                key={tf.id}
                 type="button"
                 onClick={() => {
-                  setStatusTab(t.id);
-                  const first = items.find((i) => i.status === t.id);
-                  if (first) loadIntoEditor(first);
+                  setTxFilter(tf.id);
+                  const first = items.find(
+                    (i) =>
+                      i.status === statusTab &&
+                      (tf.id === "ALL" || i.transactionType === tf.id),
+                  );
+                  if (first) selectRow(first);
                 }}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                  statusTab === t.id
-                    ? "bg-[var(--navy-900)] text-white"
-                    : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-700)]"
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
+                  txFilter === tf.id
+                    ? "bg-[var(--gold-500)] font-semibold text-[var(--navy-950)]"
+                    : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-600)]"
                 }`}
               >
-                {t.label} ({count})
+                {tf.label}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
       </div>
 
@@ -270,56 +383,273 @@ export function ModerationWorkbench({
             Không có hồ sơ nào ở trạng thái &ldquo;{LISTING_STATUS_LABELS[statusTab]}&rdquo;.
           </p>
         ) : (
-          visibleList.map((row) => (
-            <button
-              key={row.id}
-              type="button"
-              onClick={() => loadIntoEditor(row)}
-              className={`w-[250px] shrink-0 rounded-xl border p-3 text-left transition-colors ${
-                selected?.id === row.id
-                  ? "border-[var(--navy-900)] bg-[var(--navy-900)] text-white"
-                  : "border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--gold-100)]/40"
-              }`}
-            >
-              <p className="truncate text-xs font-bold">
-                {row.submissionCode || row.code}
-              </p>
-              <p className="mt-0.5 truncate text-sm font-semibold">{row.title}</p>
-              <p
-                className={`mt-1 flex flex-wrap gap-x-2 text-xs ${
-                  selected?.id === row.id ? "text-white/75" : "text-[var(--ink-600)]"
+          visibleList.map((row) => {
+            const isSelected = selected?.id === row.id;
+            const wasResubmitted = row.status === "PENDING" && Boolean(row.customerNotifiedAt);
+            return (
+              <button
+                key={row.id}
+                type="button"
+                onClick={() => selectRow(row)}
+                className={`w-[250px] shrink-0 rounded-xl border p-3 text-left transition-colors ${
+                  isSelected
+                    ? "border-[var(--navy-900)] bg-[var(--navy-900)] text-white"
+                    : "border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--gold-100)]/40"
                 }`}
               >
-                <span>{row.ownerName || "Nội bộ đăng"}</span>
-                <span>{formatPriceMillion(row.priceMillion, row.transactionType)}</span>
-              </p>
-            </button>
-          ))
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate text-xs font-bold">
+                    {row.submissionCode || row.code}
+                  </span>
+                  <span
+                    className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                      isSelected
+                        ? "bg-white/15 text-white"
+                        : "bg-[var(--surface-muted)] text-[var(--navy-900)]"
+                    }`}
+                  >
+                    {TRANSACTION_LABELS[row.transactionType] || row.transactionType}
+                  </span>
+                </div>
+                <p className="mt-1 truncate text-sm font-semibold">{row.title}</p>
+                <p
+                  className={`mt-1 flex flex-wrap gap-x-2 text-xs ${
+                    isSelected ? "text-white/75" : "text-[var(--ink-600)]"
+                  }`}
+                >
+                  <span>{row.ownerName || "Khách gửi"}</span>
+                  <span>{formatPriceMillion(row.priceMillion, row.transactionType)}</span>
+                </p>
+                {wasResubmitted && (
+                  <span className="mt-1.5 inline-block rounded-full bg-[var(--gold-500)] px-2 py-0.5 text-[10px] font-bold text-[var(--navy-950)]">
+                    Chủ nhà đã bổ sung
+                  </span>
+                )}
+              </button>
+            );
+          })
         )}
       </div>
 
       {selected && (
-        <div className="grid gap-6 xl:grid-cols-[1fr_1.45fr]">
-          {/* Left Column: Private Owner & Legal Docs */}
-          <div className="space-y-5">
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-bold text-[var(--navy-900)]">
-                  Thông tin chủ nhà (Nội bộ)
-                </h2>
-                <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 text-xs font-semibold">
-                  {LISTING_STATUS_LABELS[selected.status]}
-                </span>
+        <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
+          {/* Left Column: 100% Read-Only Customer Dossier */}
+          <div className="space-y-5 min-w-0">
+            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-[var(--navy-900)] px-3 py-1 text-xs font-semibold text-white">
+                    {TRANSACTION_LABELS[selected.transactionType] || selected.transactionType}
+                  </span>
+                  <span className="rounded-full bg-[var(--surface-muted)] px-3 py-1 text-xs font-semibold text-[var(--ink-700)]">
+                    {LISTING_STATUS_LABELS[selected.status] || selected.status}
+                  </span>
+                  <span className="text-xs font-semibold text-[var(--ink-600)]">
+                    {selected.submissionCode || selected.code}
+                  </span>
+                </div>
+
+                {selected.status === "PUBLISHED" && (
+                  <Link
+                    href={`/san-pham/${selected.slug}`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--navy-900)] hover:underline"
+                  >
+                    <span>Xem trên web</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
 
-              <div className="mt-4 space-y-2.5 text-sm">
+              <h2 className="mt-3 font-display text-xl font-bold leading-snug text-[var(--navy-900)]">
+                {selected.title}
+              </h2>
+
+              <dl className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-[var(--surface-bg)] p-4 text-sm sm:grid-cols-3">
+                <div>
+                  <dt className="text-xs text-[var(--ink-600)]">Mức giá</dt>
+                  <dd className="mt-0.5 font-bold text-[var(--navy-900)]">
+                    {formatPriceMillion(selected.priceMillion, selected.transactionType)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[var(--ink-600)]">Diện tích</dt>
+                  <dd className="mt-0.5 font-semibold text-[var(--ink-900)]">
+                    {selected.areaSqm} m²
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[var(--ink-600)]">Loại hình</dt>
+                  <dd className="mt-0.5 font-semibold text-[var(--ink-900)]">
+                    {selected.propertyType}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[var(--ink-600)]">Pháp lý</dt>
+                  <dd className="mt-0.5 font-semibold text-[var(--ink-900)]">
+                    {selected.legalStatus}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[var(--ink-600)]">Khu vực</dt>
+                  <dd className="mt-0.5 font-semibold text-[var(--ink-900)]">
+                    {selected.district}, {selected.region}
+                  </dd>
+                </div>
+                {selected.propertyType !== "Đất nền" && (
+                  <div>
+                    <dt className="text-xs text-[var(--ink-600)]">Phòng ngủ / WC</dt>
+                    <dd className="mt-0.5 font-semibold text-[var(--ink-900)]">
+                      {selected.bedrooms ?? "Chưa rõ"} PN · {selected.bathrooms ?? "Chưa rõ"} WC
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt className="text-xs text-[var(--ink-600)]">Hướng</dt>
+                  <dd className="mt-0.5 font-semibold text-[var(--ink-900)]">
+                    {selected.orientation || "Chưa rõ"}
+                  </dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="text-xs text-[var(--ink-600)]">Địa chỉ tài sản</dt>
+                  <dd className="mt-0.5 font-semibold text-[var(--ink-900)]">
+                    {selected.address}
+                  </dd>
+                </div>
+                {selected.project?.name && (
+                  <div className="col-span-2 sm:col-span-3">
+                    <dt className="text-xs text-[var(--ink-600)]">Thuộc dự án</dt>
+                    <dd className="mt-0.5 font-semibold text-[var(--ink-900)]">
+                      {selected.project.name}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className="mt-5">
+                <h3 className="text-xs font-bold text-[var(--ink-600)]">
+                  Mô tả của chủ nhà
+                </h3>
+                {selected.description.trim() ? (
+                  <p className="mt-2 whitespace-pre-line rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-3.5 text-sm leading-relaxed text-[var(--ink-700)]">
+                    {selected.description}
+                  </p>
+                ) : (
+                  <p className="mt-2 rounded-xl border border-dashed border-[var(--warning-700)]/40 bg-[var(--warning-100)]/50 p-3 text-xs text-[var(--warning-700)]">
+                    Chủ nhà chưa nhập mô tả chi tiết.
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-5">
+                <h3 className="text-xs font-bold text-[var(--ink-600)]">
+                  Ảnh thực tế chủ nhà gửi ({publicImages.length})
+                </h3>
+                {publicImages.length > 0 ? (
+                  <div className="mt-2.5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {publicImages.map((src, idx) => (
+                      <button
+                        key={`${src}-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          setLightboxImages(publicImages);
+                          setLightboxAltPrefix("Ảnh bất động sản");
+                          setLightboxIndex(idx);
+                        }}
+                        className="group overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] transition-colors hover:border-[var(--gold-500)]"
+                      >
+                        <div className="aspect-[4/3] w-full overflow-hidden">
+                          <img
+                            src={src}
+                            alt={`Ảnh tài sản ${idx + 1}`}
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <span className="block border-t border-[var(--border-subtle)] bg-[var(--surface-card)] py-1 text-[11px] font-medium text-[var(--ink-600)]">
+                          {idx === 0 ? "Ảnh bìa" : `Ảnh ${idx + 1}`}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-2 flex items-center gap-2 rounded-xl border border-dashed border-[var(--warning-700)]/40 bg-[var(--warning-100)]/50 p-3 text-xs text-[var(--warning-700)]">
+                    <ImageOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>Chưa có ảnh thực tế nào được đính kèm.</span>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Private Legal Docs Viewer (Read-only) */}
+            <section className="rounded-2xl border border-[var(--gold-500)]/40 bg-[var(--surface-card)] p-5">
+              <div className="flex items-center gap-2">
+                <ShieldAlert className="h-5 w-5 text-[var(--gold-600)]" aria-hidden="true" />
+                <h3 className="font-display text-base font-bold text-[var(--navy-900)]">
+                  Ảnh giấy tờ pháp lý (Riêng tư) ({privateDocs.length})
+                </h3>
+              </div>
+              <p className="mt-1 text-xs text-[var(--ink-600)]">
+                Chỉ hiển thị trong cổng quản trị để đối chiếu trước khi duyệt. Nếu còn thiếu, yêu cầu chủ nhà bổ sung qua link tra cứu.
+              </p>
+
+              {privateDocs.length > 0 ? (
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {privateDocs.map((key, idx) => {
+                    const url = `/api/admin/private-files/${key}`;
+                    return (
+                      <button
+                        key={`${key}-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          setLightboxImages(privateDocs.map((k) => `/api/admin/private-files/${k}`));
+                          setLightboxAltPrefix("Giấy tờ nội bộ");
+                          setLightboxIndex(idx);
+                        }}
+                        className="group overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-left transition-colors hover:border-[var(--gold-500)]"
+                      >
+                        <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--surface-muted)]">
+                          <img
+                            src={url}
+                            alt={`Giấy tờ nội bộ ${idx + 1}`}
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <span className="block whitespace-nowrap border-t border-[var(--border-subtle)] px-2 py-1 text-[11px] font-medium text-[var(--ink-600)]">
+                          Nội bộ
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="mt-3 rounded-xl border border-dashed border-[var(--warning-700)]/40 bg-[var(--warning-100)]/50 p-3 text-xs text-[var(--warning-700)]">
+                  Chủ nhà chưa đính kèm ảnh giấy tờ pháp lý.
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right Column: Contact + Checklist + Decision + Notify */}
+          <div className="space-y-5 min-w-0">
+            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
+              <h3 className="font-display text-base font-bold text-[var(--navy-900)]">
+                Thông tin chủ nhà (Nội bộ)
+              </h3>
+
+              <div className="mt-3 space-y-2.5 text-sm">
                 <p>
                   <span className="text-[var(--ink-600)]">Người gửi: </span>
-                  <strong className="text-[var(--ink-900)]">{selected.ownerName || "Chưa rõ"}</strong>
+                  <strong className="text-[var(--ink-900)]">
+                    {selected.ownerName || "Chưa rõ"}
+                  </strong>
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[var(--ink-600)]">Điện thoại: </span>
-                  <strong className="text-[var(--navy-900)]">{selected.ownerPhone || "Chưa có"}</strong>
+                  <span className="text-[var(--ink-600)]">SĐT: </span>
+                  <strong className="text-[var(--navy-900)]">
+                    {selected.ownerPhone || "Chưa có"}
+                  </strong>
                   {selected.ownerPhone && (
                     <>
                       <a
@@ -331,10 +661,7 @@ export function ModerationWorkbench({
                       </a>
                       <button
                         type="button"
-                        onClick={() => {
-                          navigator.clipboard.writeText(selected.ownerPhone);
-                          toast.success("Đã copy số điện thoại.");
-                        }}
+                        onClick={() => copyText(selected.ownerPhone, "Đã copy số điện thoại.")}
                         className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-xs"
                       >
                         <Copy className="h-3 w-3" aria-hidden="true" />
@@ -343,262 +670,191 @@ export function ModerationWorkbench({
                     </>
                   )}
                 </div>
-                {selected.ownerEmail && (
-                  <p>
-                    <span className="text-[var(--ink-600)]">Email: </span>
-                    <span>{selected.ownerEmail}</span>
-                  </p>
-                )}
-                {selected.submissionCode && (
-                  <p className="text-xs text-[var(--ink-600)]">
-                    Mã hồ sơ: <strong>{selected.submissionCode}</strong>
-                  </p>
-                )}
+                <p className="text-xs">
+                  <span className="text-[var(--ink-600)]">Email: </span>
+                  <span className="font-medium text-[var(--ink-900)]">
+                    {selected.ownerEmail || "Khách không nhập email"}
+                  </span>
+                </p>
               </div>
             </section>
 
-            {/* Private Legal Doc Viewer + Admin Upload */}
-            <section className="rounded-2xl border border-[var(--gold-500)]/40 bg-[var(--surface-card)] p-5">
-              <div className="mb-3 flex items-center gap-2">
-                <ShieldAlert className="h-5 w-5 text-[var(--gold-600)]" aria-hidden="true" />
-                <h2 className="font-display text-base font-bold text-[var(--navy-900)]">
-                  Ảnh giấy tờ pháp lý (Riêng tư)
-                </h2>
+            <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
+              <div>
+                <h3 className="font-display text-base font-bold text-[var(--navy-900)]">
+                  Kiểm tra & Gửi phản hồi cho chủ nhà
+                </h3>
+                <p className="mt-1 text-xs text-[var(--ink-600)]">
+                  Tick các điểm chưa đạt hoặc còn thiếu để hệ thống báo lại cho chủ nhà tự sửa.
+                </p>
               </div>
-              <ImageUploader
-                mode="private"
-                values={privateDocs}
-                maxFiles={8}
-                previewBaseUrl="/api/admin/private-files"
-                helperText="Ảnh tải qua cổng bảo mật nội bộ. Bạn có thể tải thêm giấy tờ sau khi chủ nhà gửi qua Zalo."
-                onChange={setPrivateDocs}
-              />
+
+              <div className="space-y-2">
+                {MODERATION_ISSUES.map((opt) => {
+                  const checked = selectedIssues.includes(opt.id);
+                  return (
+                    <label
+                      key={opt.id}
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 text-xs transition-colors ${
+                        checked
+                          ? "border-[var(--warning-700)]/50 bg-[var(--warning-100)]/50 text-[var(--ink-900)]"
+                          : "border-[var(--border-subtle)] bg-[var(--surface-bg)] text-[var(--ink-700)]"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleIssue(opt.id)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--navy-900)]"
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="mod-note"
+                  className="block text-xs font-semibold text-[var(--navy-900)]"
+                >
+                  Lời nhắn gửi chủ nhà (chi tiết cần sửa hoặc lý do)
+                </label>
+                <textarea
+                  id="mod-note"
+                  rows={3}
+                  value={moderationNote}
+                  onChange={(e) => setModerationNote(e.target.value)}
+                  placeholder="VD: Nhờ anh/chị bổ sung ảnh phòng bếp, đường trước nhà và ghi rõ tiền cọc…"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--border-subtle)] pt-4">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => handleDecision("PUBLISHED")}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--success-700)] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-60"
+                >
+                  {saving ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>Duyệt & Đăng lên web</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => handleDecision("NEEDS_INFO")}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--warning-100)] px-4 py-2.5 text-sm font-bold text-[var(--warning-700)] hover:opacity-90 disabled:opacity-60"
+                >
+                  <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Yêu cầu bổ sung</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => handleDecision("REJECTED")}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--danger-100)] px-4 py-2.5 text-sm font-bold text-[var(--danger-700)] hover:opacity-90 disabled:opacity-60"
+                >
+                  <XCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Từ chối tin</span>
+                </button>
+              </div>
             </section>
 
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
-              <label
-                htmlFor="mod-note"
-                className="block font-display text-sm font-bold text-[var(--navy-900)]"
-              >
-                Ghi chú kiểm duyệt nội bộ
-              </label>
-              <textarea
-                id="mod-note"
-                rows={3}
-                value={moderationNote}
-                onChange={(e) => setModerationNote(e.target.value)}
-                placeholder="Ghi lại kết quả gọi xác minh, những giấy tờ còn thiếu hoặc lý do từ chối…"
-                className="mt-2 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
-              />
-            </section>
-          </div>
+            {shouldShowNotificationBox && (
+              <section className="space-y-3 rounded-2xl border border-[var(--navy-900)]/20 bg-[var(--surface-card)] p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-display text-sm font-bold text-[var(--navy-900)]">
+                    Gửi thông báo về cho khách hàng
+                  </h3>
+                  {selected.customerNotifiedAt && (
+                    <span className="rounded-full bg-[var(--gold-100)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--navy-900)]">
+                      Đã lưu phản hồi
+                    </span>
+                  )}
+                </div>
 
-          {/* Right Column: Editable Public Fields */}
-          <div className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 sm:p-6">
-            <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
-              Chuẩn hóa nội dung công khai
-            </h2>
-
-            <div>
-              <label className="block text-xs font-semibold">Tiêu đề tin đăng</label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-              />
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div>
-                <label className="block text-xs font-semibold">Nhu cầu</label>
-                <select
-                  value={transactionType}
-                  onChange={(e) => setTransactionType(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                >
-                  <option value="BUY">Mua bán</option>
-                  <option value="RENT">Cho thuê</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold">Loại BĐS</label>
-                <input
-                  type="text"
-                  value={propertyType}
-                  onChange={(e) => setPropertyType(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold">Pháp lý</label>
-                <input
-                  type="text"
-                  value={legalStatus}
-                  onChange={(e) => setLegalStatus(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div>
-                <label className="block text-xs font-semibold">Khu vực</label>
-                <select
-                  value={region}
-                  onChange={(e) => setRegion(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                >
-                  {regionOptions.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold">Quận / Huyện</label>
-                <input
-                  type="text"
-                  value={district}
-                  onChange={(e) => setDistrict(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold">Thuộc dự án (nếu có)</label>
-                <select
-                  value={projectId}
-                  onChange={(e) => setProjectId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                >
-                  <option value="">Không gắn dự án</option>
-                  {projects.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold">Địa chỉ</label>
-              <input
-                type="text"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-              />
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-5">
-              <div className="sm:col-span-2">
-                <PriceMillionInput
-                  valueMillion={priceMillionValue}
-                  transactionType={transactionType}
-                  label="Mức giá"
-                  onChange={setPriceMillionValue}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold">Diện tích (m²)</label>
-                <input
-                  type="number"
-                  step="0.5"
-                  value={areaSqm}
-                  onChange={(e) => setAreaSqm(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold">PN</label>
-                <input
-                  type="number"
-                  value={bedrooms}
-                  onChange={(e) => setBedrooms(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold">WC</label>
-                <input
-                  type="number"
-                  value={bathrooms}
-                  onChange={(e) => setBathrooms(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold">Hướng</label>
-              <input
-                type="text"
-                value={orientation}
-                onChange={(e) => setOrientation(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold">Mô tả chi tiết</label>
-              <textarea
-                rows={4}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
-              />
-            </div>
-
-            <ImageUploader
-              mode="public"
-              values={images}
-              maxFiles={12}
-              label="Ảnh công khai hiển thị trên web"
-              helperText="Bạn có thể tải thêm ảnh mới, đặt ảnh bìa hoặc xóa ảnh kém chất lượng."
-              onChange={setImages}
-            />
-
-            {/* Sticky Action Bar */}
-            <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] pt-5">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => handleAction("PUBLISHED")}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--success-700)] px-5 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-60"
-              >
-                {saving ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                {activeNotification ? (
+                  <div
+                    className={`flex items-start gap-2 rounded-xl p-3 text-xs ${
+                      activeNotification.emailResult.delivered
+                        ? "bg-[var(--success-100)] text-[var(--success-700)]"
+                        : "bg-[var(--gold-100)]/60 text-[var(--ink-700)]"
+                    }`}
+                  >
+                    <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{activeNotification.emailResult.detail}</span>
+                  </div>
                 ) : (
-                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  selected.customerNotifyChannel && (
+                    <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-bg)] p-3 text-xs text-[var(--ink-600)]">
+                      <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        {selected.customerNotifyChannel === "EMAIL_SENT" ||
+                        selected.customerNotifyChannel === "EMAIL_WEBHOOK_SENT"
+                          ? "Đã gửi email thông báo tự động cho khách hàng."
+                          : "Thông báo qua Zalo hoặc link tra cứu trực tiếp bên dưới."}
+                      </span>
+                    </div>
+                  )
                 )}
-                <span>Duyệt & Đăng lên web</span>
-              </button>
 
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => handleAction("NEEDS_INFO")}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--warning-100)] px-4 py-2.5 text-sm font-bold text-[var(--warning-700)] hover:opacity-90 disabled:opacity-60"
-              >
-                <AlertCircle className="h-4 w-4" aria-hidden="true" />
-                <span>Lưu & Cần bổ sung</span>
-              </button>
+                <pre className="max-h-52 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-3 font-sans text-xs leading-relaxed text-[var(--ink-700)]">
+                  {composedMessage}
+                </pre>
 
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => handleAction("REJECTED")}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--danger-100)] px-4 py-2.5 text-sm font-bold text-[var(--danger-700)] hover:opacity-90 disabled:opacity-60"
-              >
-                <XCircle className="h-4 w-4" aria-hidden="true" />
-                <span>Từ chối</span>
-              </button>
-            </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopyAndOpenZalo}
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[var(--gold-500)] px-3.5 py-2 text-xs font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="whitespace-nowrap">Copy & mở Zalo khách</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => copyText(composedMessage, "Đã copy nội dung tin nhắn.")}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--navy-900)]"
+                  >
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Copy tin nhắn</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyText(
+                        activeNotification?.trackingUrl || liveTrackingUrl,
+                        "Đã copy link tra cứu & tự bổ sung.",
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--navy-900)]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Copy link bổ sung</span>
+                  </button>
+                </div>
+              </section>
+            )}
           </div>
         </div>
       )}
+
+      <ImageLightbox
+        images={lightboxImages}
+        activeIndex={lightboxIndex}
+        altPrefix={lightboxAltPrefix}
+        onClose={() => setLightboxIndex(null)}
+        onChangeIndex={(nextIdx) => setLightboxIndex(nextIdx)}
+      />
     </div>
   );
 }

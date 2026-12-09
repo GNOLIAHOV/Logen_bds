@@ -1,5 +1,6 @@
 import { ModerationWorkbench } from "@/components/admin/ModerationWorkbench";
 import { prisma } from "@/lib/db";
+import { signSubmissionToken } from "@/lib/moderation";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
@@ -12,14 +13,11 @@ export default async function AdminModerationPage({
   const sp = await searchParams;
   const selectedId = typeof sp.id === "string" ? sp.id : undefined;
 
-  const [items, projects, settings] = await Promise.all([
+  const [items, settings] = await Promise.all([
     prisma.listing.findMany({
       where: { source: "OWNER_SUBMISSION" },
+      include: { project: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.project.findMany({
-      select: { id: true, name: true },
-      orderBy: { sortOrder: "asc" },
     }),
     getSiteSettings(),
   ]);
@@ -27,13 +25,18 @@ export default async function AdminModerationPage({
   const serialized = items.map((i) => ({
     ...i,
     createdAt: i.createdAt.toISOString(),
+    customerNotifiedAt: i.customerNotifiedAt ? i.customerNotifiedAt.toISOString() : null,
+    trackingToken:
+      i.submissionCode && i.ownerPhone
+        ? signSubmissionToken(i.submissionCode, i.ownerPhone)
+        : "",
   }));
 
   return (
     <ModerationWorkbench
       initialItems={serialized}
-      projects={projects}
-      regions={settings.regions}
+      brandName={settings.brandName}
+      hotline={settings.hotline}
       initialSelectedId={selectedId}
     />
   );
