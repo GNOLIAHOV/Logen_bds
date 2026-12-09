@@ -232,7 +232,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
               ? "Tìm dự án"
               : tab === "LISTING"
                 ? "Tìm sản phẩm"
-                : "Mở bàn hồ sơ"}
+                : "Xem hồ sơ pháp lý"}
           </span>
         </button>
       </form>

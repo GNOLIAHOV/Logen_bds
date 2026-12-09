@@ -74,7 +74,7 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
       },
       {
         id: "bt-2",
-        name: "CCCD gắn chip của bên mua & bên bán",
+        name: "CCCD / Thẻ Căn cước của bên mua & bên bán",
         note: "Còn hiệu lực, khớp thông tin trên giấy chứng nhận.",
         stepNumbers: [2, 3, 4],
       },
@@ -298,3 +298,38 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
     ],
   },
 ];
+
+/**
+ * Formats a concise consultation note summarizing the selected legal scenario,
+ * checked documents, and remaining missing items to prefill `LeadForm`.
+ */
+export function buildLegalConsultationNote(
+  scenario: LegalScenario,
+  checkedIds: string[],
+): string {
+  const checkedSet = new Set(checkedIds);
+  const checkedDocs = scenario.documents.filter((d) => checkedSet.has(d.id));
+  const missingDocs = scenario.documents.filter((d) => !checkedSet.has(d.id));
+
+  const lines = [`Tình huống: ${scenario.label}`];
+  if (missingDocs.length === 0) {
+    lines.push(
+      `Đã chuẩn bị đủ ${scenario.documents.length}/${scenario.documents.length} giấy tờ cơ bản, cần tư vấn bước tiếp theo.`,
+    );
+    return lines.join("\n");
+  }
+
+  if (checkedDocs.length > 0) {
+    lines.push(
+      `Giấy tờ đã có (${checkedDocs.length}/${scenario.documents.length}): ${checkedDocs
+        .map((d) => d.name)
+        .join("; ")}.`,
+    );
+  }
+  lines.push(
+    `Giấy tờ còn thiếu / cần tư vấn thêm: ${missingDocs
+      .map((d) => d.name)
+      .join("; ")}.`,
+  );
+  return lines.join("\n");
+}

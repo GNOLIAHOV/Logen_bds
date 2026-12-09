@@ -72,7 +72,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
               </li>
               <li>
                 <Link href="/dich-vu" className="hover:text-white">
-                  Bàn hồ sơ pháp lý
+                  Hồ sơ & dịch vụ pháp lý
                 </Link>
               </li>
               <li>

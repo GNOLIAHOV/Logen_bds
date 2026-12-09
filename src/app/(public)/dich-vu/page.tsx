@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { FileCheck2, Landmark, Scale } from "lucide-react";
-import { LeadForm } from "@/components/public/LeadForm";
-import { LegalDossierWorkbench } from "@/components/public/LegalDossierWorkbench";
+import { ServicesExperience } from "@/components/public/ServicesExperience";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Dịch vụ pháp lý & Bàn hồ sơ giao dịch",
+  title: "Dịch vụ pháp lý & Hồ sơ giao dịch",
   description: "Hướng dẫn hồ sơ 5 bước cho mua bán, chuyển nhượng HĐMB, cho thuê và hỗ trợ công chứng đăng bộ.",
 };
 
@@ -28,7 +27,7 @@ export default async function ServicesPage({
             Kiểm tra hồ sơ và công chứng
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-            Sử dụng bàn hồ sơ giao dịch bên dưới để xem từng loại giấy tờ cần chuẩn bị, phần việc bạn tự làm và phần việc {settings.brandName} hỗ trợ.
+            Chọn tình huống giao dịch bên dưới để xem danh mục giấy tờ cần chuẩn bị, phần việc bạn tự làm và phần việc {settings.brandName} hỗ trợ.
           </p>
         </div>
 
@@ -62,26 +61,13 @@ export default async function ServicesPage({
           </div>
         </div>
 
-        <LegalDossierWorkbench
+        <ServicesExperience
           initialScenarioId={initialScenarioId}
           brandName={settings.brandName}
+          hotline={settings.hotline}
+          zaloUrl={settings.zaloUrl}
+          workingHours={settings.workingHours}
         />
-
-        <div className="mx-auto max-w-3xl">
-          <LeadForm
-            defaultType="LEGAL"
-            defaultTopic="Tư vấn pháp lý"
-            topics={[
-              "Tư vấn pháp lý",
-              "Hỗ trợ công chứng",
-              "Thủ tục giấy tờ bất động sản",
-            ]}
-            sourcePath="/dich-vu"
-            heading="Đặt câu hỏi trực tiếp cho bộ phận pháp lý"
-            subtitle="Mô tả ngắn gọn tình huống giấy tờ của bạn để được tư vấn bước xử lý phù hợp."
-            showPreferredDate={false}
-          />
-        </div>
       </div>
     </div>
   );

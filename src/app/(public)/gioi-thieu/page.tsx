@@ -123,7 +123,7 @@ export default async function AboutPage() {
                 Pháp lý & thủ tục công chứng
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink-600)]">
-                Hướng dẫn chi tiết qua Bàn hồ sơ giao dịch và trực tiếp hỗ trợ công chứng, khai thuế, sang tên sổ hồng hoặc chuyển nhượng HĐMB.
+                Hướng dẫn chi tiết hồ sơ theo từng tình huống và trực tiếp hỗ trợ công chứng, khai thuế, sang tên sổ hồng hoặc chuyển nhượng HĐMB.
               </p>
             </div>
           </div>

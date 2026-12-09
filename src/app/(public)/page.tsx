@@ -147,7 +147,7 @@ export default async function HomePage() {
               </li>
               <li className="flex items-center gap-2.5">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
-                <span>Bàn hồ sơ theo 4 tình huống thực tế</span>
+                <span>Hướng dẫn hồ sơ theo 4 tình huống thực tế</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
@@ -160,7 +160,7 @@ export default async function HomePage() {
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
               >
                 <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-                <span>Mở bàn hồ sơ</span>
+                <span>Xem hồ sơ pháp lý</span>
               </Link>
               <Link
                 href="/gioi-thieu"
