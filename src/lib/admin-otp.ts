@@ -231,7 +231,7 @@ export async function issueAdminOtpChallenge(params: {
       expiresInSec: Math.round(OTP_TTL_MS / 1000),
       resendCooldownSec: Math.round(OTP_RESEND_COOLDOWN_MS / 1000),
       deliveryChannel: channel,
-      message: `Đã gửi mã OTP 6 chữ số tới ${targetEmail}. Mã có hiệu lực trong 5 phút.`,
+      message: `Đã gửi mã 6 số tới ${targetEmail}.`,
     };
   }
 
@@ -282,7 +282,7 @@ export async function issueAdminOtpChallenge(params: {
       deliveryChannel: "LOCAL_PREVIEW",
       devOtpPreview: code,
       message:
-        "Đang chạy thử cục bộ (chưa cấu hình Resend hoặc Gmail SMTP). Mã OTP hiển thị ngay bên dưới để kiểm thử.",
+        "Chưa kết nối hộp thư gửi mail thật, mã 6 số hiển thị bên dưới để kiểm thử.",
     };
   }
 

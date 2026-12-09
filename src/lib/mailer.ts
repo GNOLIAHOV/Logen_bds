@@ -89,31 +89,31 @@ export function getEmailTransportSummary(): EmailTransportSummary {
       return {
         configured: true,
         provider: "RESEND",
-        label: "Đang dùng Resend API",
+        label: "Đã bật gửi mail (Resend)",
       };
     case "GMAIL_SMTP":
       return {
         configured: true,
         provider: "GMAIL_SMTP",
-        label: "Đang dùng Gmail SMTP (App Password)",
+        label: "Đã kết nối Gmail",
       };
     case "SMTP":
       return {
         configured: true,
         provider: "SMTP",
-        label: "Đang dùng máy chủ SMTP",
+        label: "Đã bật gửi mail (SMTP)",
       };
     case "WEBHOOK":
       return {
         configured: true,
         provider: "WEBHOOK",
-        label: "Đang dùng Email Webhook",
+        label: "Đã bật gửi mail",
       };
     default:
       return {
         configured: false,
         provider: "UNCONFIGURED",
-        label: "Chưa cấu hình Resend hoặc Gmail SMTP (bật xem thử OTP cục bộ)",
+        label: "Đang thử cục bộ",
       };
   }
 }

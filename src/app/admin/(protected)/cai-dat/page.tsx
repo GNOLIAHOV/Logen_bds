@@ -5,15 +5,25 @@ import { getSiteSettings } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminSettingsPage() {
-  const [admin, settings] = await Promise.all([getAdminSession(), getSiteSettings()]);
+export default async function AdminSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [admin, settings, sp] = await Promise.all([
+    getAdminSession(),
+    getSiteSettings(),
+    searchParams,
+  ]);
   const emailTransport = getEmailTransportSummary();
+  const initialTab = sp.tab === "tai-khoan" ? "security" : "site";
 
   return (
     <SettingsAdminForm
       initialSettings={settings}
       adminEmail={admin?.email || ""}
       emailTransport={emailTransport}
+      initialTab={initialTab}
     />
   );
 }

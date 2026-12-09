@@ -4,10 +4,18 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, CheckCircle2, KeyRound, Loader2, Lock, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { PasswordInput } from "@/components/admin/PasswordInput";
 
 interface AdminLoginFormProps {
   nextPath?: string;
   brandName?: string;
+}
+
+function formatCountdown(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
 export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLoginFormProps) {
@@ -28,18 +36,19 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
   const [forgotNewPassword, setForgotNewPassword] = useState("");
   const [forgotConfirmPassword, setForgotConfirmPassword] = useState("");
   const [forgotDevOtp, setForgotDevOtp] = useState("");
-  const [forgotStatusNote, setForgotStatusNote] = useState("");
   const [forgotError, setForgotError] = useState("");
   const [forgotLoading, setForgotLoading] = useState(false);
   const [forgotCooldown, setForgotCooldown] = useState(0);
+  const [forgotExpiresLeft, setForgotExpiresLeft] = useState(0);
 
   useEffect(() => {
-    if (forgotCooldown <= 0) return;
+    if (forgotCooldown <= 0 && forgotExpiresLeft <= 0) return;
     const timer = setInterval(() => {
       setForgotCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+      setForgotExpiresLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
-  }, [forgotCooldown]);
+  }, [forgotCooldown, forgotExpiresLeft]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,18 +89,18 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
         if (typeof data.retryAfterSec === "number") {
           setForgotCooldown(data.retryAfterSec);
         }
-        setForgotError(data.error || "Không thể gửi mã OTP khôi phục.");
+        setForgotError(data.error || "Không thể gửi mã khôi phục.");
         return;
       }
       setForgotChallengeId(data.challengeId || "");
       setForgotDevOtp(data.devOtpPreview || "");
-      setForgotStatusNote(data.message || "Đã gửi mã OTP khôi phục.");
       setForgotOtpCode("");
       setForgotCooldown(typeof data.resendCooldownSec === "number" ? data.resendCooldownSec : 60);
+      setForgotExpiresLeft(typeof data.expiresInSec === "number" ? data.expiresInSec : 300);
       setForgotStep(2);
-      toast.success("Đã xác minh email tồn tại và gửi mã OTP.");
+      toast.success(`Đã gửi mã xác minh 6 số tới ${forgotEmail}.`);
     } catch {
-      setForgotError("Lỗi kết nối máy chủ khi yêu cầu OTP.");
+      setForgotError("Lỗi kết nối máy chủ khi yêu cầu mã.");
     } finally {
       setForgotLoading(false);
     }
@@ -106,7 +115,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
     e.preventDefault();
     setForgotError("");
     if (forgotNewPassword !== forgotConfirmPassword) {
-      setForgotError("Mật khẩu xác nhận không khớp với mật khẩu mới.");
+      setForgotError("Mật khẩu nhập lại chưa khớp với mật khẩu mới.");
       return;
     }
     setForgotLoading(true);
@@ -135,8 +144,8 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
       setForgotNewPassword("");
       setForgotConfirmPassword("");
       setForgotDevOtp("");
-      setForgotStatusNote("");
       setForgotCooldown(0);
+      setForgotExpiresLeft(0);
       setErrorMsg("");
       setMode("login");
     } catch {
@@ -145,6 +154,11 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
       setForgotLoading(false);
     }
   };
+
+  const forgotMismatch =
+    forgotConfirmPassword.length > 0 && forgotNewPassword !== forgotConfirmPassword;
+  const forgotMatched =
+    forgotConfirmPassword.length >= 8 && forgotNewPassword === forgotConfirmPassword;
 
   if (mode === "forgot") {
     return (
@@ -156,7 +170,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
             </span>
             <div>
               <h1 className="font-display text-lg font-extrabold text-[var(--navy-900)]">
-                Khôi phục mật khẩu bằng OTP
+                Khôi phục mật khẩu
               </h1>
               <p className="text-xs text-[var(--ink-600)]">Bước {forgotStep}/2</p>
             </div>
@@ -185,7 +199,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
         {forgotStep === 1 ? (
           <form onSubmit={handleForgotStep1Submit} className="space-y-4">
             <p className="text-xs text-[var(--ink-600)]">
-              Nhập email tài khoản quản trị để hệ thống kiểm tra tồn tại và gửi mã OTP 6 chữ số.
+              Nhập email tài khoản quản trị để hệ thống kiểm tra và gửi mã xác minh 6 chữ số.
             </p>
             <div>
               <label htmlFor="forgot-admin-email" className="block text-xs font-semibold text-[var(--ink-900)]">
@@ -197,8 +211,8 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
                 required
                 value={forgotEmail}
                 onChange={(e) => setForgotEmail(e.target.value)}
-                placeholder="quan-tri@tenmien.vn"
-                className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] px-3.5 text-sm"
+                placeholder="tenban@gmail.com"
+                className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 text-sm"
               />
             </div>
 
@@ -208,22 +222,27 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--navy-900)] text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)] disabled:opacity-60"
             >
               {forgotLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-              <span>{forgotLoading ? "Đang kiểm tra…" : "Kiểm tra email & gửi mã OTP"}</span>
+              <span>{forgotLoading ? "Đang kiểm tra…" : "Gửi mã xác minh"}</span>
             </button>
           </form>
         ) : (
           <form onSubmit={handleForgotStep2Submit} className="space-y-4">
-            <div className="rounded-xl border border-[var(--success-700)]/25 bg-[var(--success-100)] px-3.5 py-2.5 text-xs text-[var(--success-700)]">
-              <div className="flex items-start gap-2 font-semibold">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Đã xác nhận email tồn tại. {forgotStatusNote}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--success-700)]/25 bg-[var(--success-100)] px-3.5 py-2.5 text-xs text-[var(--success-700)]">
+              <div className="flex items-center gap-2 font-semibold">
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Đã gửi mã 6 số tới {forgotEmail}.</span>
               </div>
+              <span className="font-mono font-semibold">
+                {forgotExpiresLeft > 0
+                  ? `Còn ${formatCountdown(forgotExpiresLeft)}`
+                  : "Mã đã hết hạn"}
+              </span>
             </div>
 
             {forgotDevOtp && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--warning-700)]/30 bg-[var(--warning-100)] px-3.5 py-2.5 text-xs text-[var(--warning-700)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--warning-700)]/30 bg-[var(--warning-100)] px-3.5 py-2 text-xs text-[var(--warning-700)]">
                 <div>
-                  <span className="font-medium">Mã OTP thử nghiệm: </span>
+                  <span className="font-medium">Mã thử cục bộ: </span>
                   <strong className="font-mono text-base font-bold text-[var(--navy-950)]">
                     {forgotDevOtp}
                   </strong>
@@ -240,7 +259,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
 
             <div>
               <label htmlFor="forgot-otp-code" className="block text-xs font-semibold text-[var(--ink-900)]">
-                Mã xác minh OTP (6 chữ số)
+                Mã xác minh (6 chữ số)
               </label>
               <input
                 id="forgot-otp-code"
@@ -251,8 +270,8 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
                 required
                 value={forgotOtpCode}
                 onChange={(e) => setForgotOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                placeholder="Nhập 6 số OTP"
-                className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] px-3.5 font-mono text-sm"
+                placeholder="Nhập 6 chữ số"
+                className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 font-mono text-sm"
               />
             </div>
 
@@ -260,14 +279,14 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
               <label htmlFor="forgot-new-password" className="block text-xs font-semibold text-[var(--ink-900)]">
                 Mật khẩu mới (tối thiểu 8 ký tự)
               </label>
-              <input
+              <PasswordInput
                 id="forgot-new-password"
-                type="password"
                 required
                 minLength={8}
+                autoComplete="new-password"
                 value={forgotNewPassword}
                 onChange={(e) => setForgotNewPassword(e.target.value)}
-                className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] px-3.5 text-sm"
+                className="mt-1.5 h-11 px-3.5 text-sm"
               />
             </div>
 
@@ -275,15 +294,25 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
               <label htmlFor="forgot-confirm-password" className="block text-xs font-semibold text-[var(--ink-900)]">
                 Nhập lại mật khẩu mới
               </label>
-              <input
+              <PasswordInput
                 id="forgot-confirm-password"
-                type="password"
                 required
                 minLength={8}
+                autoComplete="new-password"
                 value={forgotConfirmPassword}
                 onChange={(e) => setForgotConfirmPassword(e.target.value)}
-                className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] px-3.5 text-sm"
+                className="mt-1.5 h-11 px-3.5 text-sm"
               />
+              {forgotMismatch && (
+                <p className="mt-1 text-xs font-medium text-[var(--danger-700)]">
+                  Mật khẩu nhập lại chưa khớp.
+                </p>
+              )}
+              {forgotMatched && (
+                <p className="mt-1 text-xs font-medium text-[var(--success-700)]">
+                  Mật khẩu mới đã khớp.
+                </p>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -304,6 +333,20 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{forgotCooldown > 0 ? `${forgotCooldown}s` : "Gửi lại"}</span>
+              </button>
+            </div>
+
+            <div className="text-center">
+              <button
+                type="button"
+                disabled={forgotLoading}
+                onClick={() => {
+                  setForgotStep(1);
+                  setForgotError("");
+                }}
+                className="whitespace-nowrap text-xs font-semibold text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+              >
+                Quay lại bước 1
               </button>
             </div>
           </form>
@@ -348,8 +391,8 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="quan-tri@tenmien.vn"
-          className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] px-3.5 text-sm"
+          placeholder="tenban@gmail.com"
+          className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 text-sm"
         />
       </div>
 
@@ -371,14 +414,14 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
             Quên mật khẩu?
           </button>
         </div>
-        <input
+        <PasswordInput
           id="admin-password"
-          type="password"
           required
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
-          className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] px-3.5 text-sm"
+          className="mt-1.5 h-11 px-3.5 text-sm"
         />
       </div>
 

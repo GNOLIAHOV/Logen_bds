@@ -97,9 +97,9 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-screen bg-[var(--surface-bg)] lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-screen bg-[var(--surface-bg)] lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       {/* Desktop Sidebar */}
-      <aside className="hidden flex-col justify-between bg-[var(--navy-950)] p-5 text-white lg:flex">
+      <aside className="hidden flex-col justify-between bg-[var(--navy-950)] p-5 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-y-auto">
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 border-b border-white/10 pb-4">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--gold-500)] text-[var(--navy-950)]">
@@ -143,40 +143,42 @@ export function AdminShell({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 lg:hidden">
-          <span className="font-display text-base font-bold text-[var(--navy-900)]">
-            Quản trị {brandName}
-          </span>
-          <button
-            type="button"
-            aria-label="Mở menu quản trị"
-            onClick={() => setMobileNavOpen((v) => !v)}
-            className="rounded-lg border border-[var(--border-subtle)] p-2 text-[var(--navy-900)]"
-          >
-            {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </header>
+        <div className="sticky top-0 z-30 lg:hidden">
+          <header className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3">
+            <span className="font-display text-base font-bold text-[var(--navy-900)]">
+              Quản trị {brandName}
+            </span>
+            <button
+              type="button"
+              aria-label="Mở menu quản trị"
+              onClick={() => setMobileNavOpen((v) => !v)}
+              className="rounded-lg border border-[var(--border-subtle)] p-2 text-[var(--navy-900)]"
+            >
+              {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </header>
 
-        {mobileNavOpen && (
-          <div className="bg-[var(--navy-950)] p-4 text-white lg:hidden">
-            {renderLinks()}
-            <div className="mt-4 flex gap-2 border-t border-white/10 pt-3">
-              <Link
-                href="/"
-                className="flex-1 rounded-lg border border-white/20 py-2 text-center text-xs"
-              >
-                Xem web
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex-1 rounded-lg bg-white/10 py-2 text-xs"
-              >
-                Đăng xuất
-              </button>
+          {mobileNavOpen && (
+            <div className="border-b border-white/10 bg-[var(--navy-950)] p-4 text-white shadow-lg">
+              {renderLinks()}
+              <div className="mt-4 flex gap-2 border-t border-white/10 pt-3">
+                <Link
+                  href="/"
+                  className="flex-1 rounded-lg border border-white/20 py-2 text-center text-xs"
+                >
+                  Xem web
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex-1 rounded-lg bg-white/10 py-2 text-xs"
+                >
+                  Đăng xuất
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
