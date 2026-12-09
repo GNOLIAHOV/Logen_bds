@@ -1,0 +1,30 @@
+# Dependencies & build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# Local databases
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-shm
+prisma/*.db-wal
+
+# Environment secrets
+.env
+.env.local
+.env.*.local
+
+# Uploaded files (keep seed sample private doc)
+storage/uploads/*
+storage/private/*
+!storage/private/seed/
+!storage/private/seed/**
+!storage/uploads/.gitkeep
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+.superpowers/

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <rect width="800" height="520" fill="#F8F7F4"/>
+  <rect x="40" y="40" width="720" height="440" rx="12" fill="#FFFFFF" stroke="#0F2437" stroke-width="4"/>
+  <rect x="60" y="60" width="320" height="250" fill="#F5ECDC" fill-opacity="0.45" stroke="#16314A" stroke-width="2"/>
+  <rect x="380" y="60" width="360" height="170" fill="#EDF2F7" stroke="#16314A" stroke-width="2"/>
+  <rect x="380" y="230" width="360" height="140" fill="#EDF2F7" stroke="#16314A" stroke-width="2"/>
+  <rect x="60" y="310" width="320" height="150" fill="#FFFFFF" stroke="#16314A" stroke-width="2"/>
+  <rect x="380" y="370" width="180" height="90" fill="#FFFFFF" stroke="#16314A" stroke-width="2"/>
+  <rect x="560" y="370" width="180" height="90" fill="#F5ECDC" fill-opacity="0.3" stroke="#16314A" stroke-width="2"/>
+  <line x1="80" y1="60" x2="340" y2="60" stroke="#C8A262" stroke-width="8"/>
+  <text x="220" y="185" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="22" font-weight="700">PHÒNG KHÁCH</text>
+  <text x="220" y="212" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="15">30.0 m² + Ban công</text>
+  <text x="560" y="148" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="20" font-weight="700">PHÒNG NGỦ MASTER</text>
+  <text x="560" y="174" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="15">19.5 m²</text>
+  <text x="560" y="302" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="20" font-weight="700">PHÒNG NGỦ 02</text>
+  <text x="560" y="328" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="15">13.8 m²</text>
+  <text x="220" y="388" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">BẾP + LOGIA GIẶT</text>
+  <text x="470" y="422" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="16" font-weight="700">WC 01</text>
+  <text x="650" y="422" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="16" font-weight="700">WC 02</text>
+  <text x="400" y="505" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="14">MẶT BẰNG ĐIỂN HÌNH CĂN 2 PHÒNG NGỦ — 78 m²</text>
+</svg>

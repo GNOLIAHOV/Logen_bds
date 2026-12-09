@@ -1,0 +1,116 @@
+/* hallmark-stamp: theme=logen-editorial; fonts=Plus Jakarta Sans, Be Vietnam Pro; floor=v2 */
+/* critique: deep navy architectural authority paired with warm champagne gold and off-white paper surfaces */
+@import "tailwindcss";
+
+:root {
+  --navy-950: #0b1b2b;
+  --navy-900: #0f2437;
+  --navy-800: #16314a;
+  --navy-700: #214262;
+  --gold-600: #9f7a3c;
+  --gold-500: #c8a262;
+  --gold-400: #d8b77c;
+  --gold-100: #f5ecdc;
+  --surface-bg: #f8f7f4;
+  --surface-card: #ffffff;
+  --surface-muted: #f0eee8;
+  --ink-900: #18222f;
+  --ink-700: #334254;
+  --ink-600: #526275;
+  --ink-400: #7f8d9c;
+  --border-subtle: #e4e1da;
+  --success-700: #166534;
+  --success-100: #dcfce7;
+  --warning-700: #9a5b13;
+  --warning-100: #fef3c7;
+  --danger-700: #b91c1c;
+  --danger-100: #fee2e2;
+}
+
+@theme inline {
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --color-navy-950: var(--navy-950);
+  --color-navy-900: var(--navy-900);
+  --color-navy-800: var(--navy-800);
+  --color-navy-700: var(--navy-700);
+  --color-gold-600: var(--gold-600);
+  --color-gold-500: var(--gold-500);
+  --color-gold-400: var(--gold-400);
+  --color-gold-100: var(--gold-100);
+  --color-surface-bg: var(--surface-bg);
+  --color-surface-card: var(--surface-card);
+  --color-surface-muted: var(--surface-muted);
+  --color-ink-900: var(--ink-900);
+  --color-ink-700: var(--ink-700);
+  --color-ink-600: var(--ink-600);
+  --color-border-subtle: var(--border-subtle);
+}
+
+html,
+body {
+  overflow-x: clip;
+  background-color: var(--surface-bg);
+  color: var(--ink-900);
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+}
+
+.container-logen {
+  width: 100%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .container-logen {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+.grid-cards-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .grid-cards-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid-cards-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <rect width="800" height="520" fill="#F8F7F4"/>
+  <rect x="40" y="40" width="720" height="440" rx="12" fill="#FFFFFF" stroke="#0F2437" stroke-width="4"/>
+  <rect x="60" y="60" width="320" height="220" fill="#F5ECDC" fill-opacity="0.45" stroke="#16314A" stroke-width="2"/>
+  <rect x="380" y="60" width="360" height="145" fill="#EDF2F7" stroke="#16314A" stroke-width="2"/>
+  <rect x="380" y="205" width="180" height="135" fill="#EDF2F7" stroke="#16314A" stroke-width="2"/>
+  <rect x="560" y="205" width="180" height="135" fill="#EDF2F7" stroke="#16314A" stroke-width="2"/>
+  <rect x="60" y="280" width="320" height="180" fill="#FFFFFF" stroke="#16314A" stroke-width="2"/>
+  <rect x="380" y="340" width="180" height="120" fill="#FFFFFF" stroke="#16314A" stroke-width="2"/>
+  <rect x="560" y="340" width="180" height="120" fill="#F5ECDC" fill-opacity="0.3" stroke="#16314A" stroke-width="2"/>
+  <line x1="80" y1="60" x2="340" y2="60" stroke="#C8A262" stroke-width="8"/>
+  <text x="220" y="170" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="22" font-weight="700">PHÒNG KHÁCH GÓC</text>
+  <text x="220" y="198" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="15">38.0 m² + 2 Mặt thoáng</text>
+  <text x="560" y="135" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="20" font-weight="700">MASTER SUITE + WC</text>
+  <text x="470" y="278" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="17" font-weight="700">PHÒNG NGỦ 02</text>
+  <text x="650" y="278" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="17" font-weight="700">PHÒNG NGỦ 03</text>
+  <text x="220" y="372" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">BẾP + PHÒNG ĂN + LOGIA</text>
+  <text x="470" y="405" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="16" font-weight="700">WC CHUNG</text>
+  <text x="650" y="405" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="16" font-weight="700">SẢNH RIÊNG</text>
+  <text x="400" y="505" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="14">MẶT BẰNG ĐIỂN HÌNH CĂN GÓC 3 PHÒNG NGỦ — 112 m²</text>
+</svg>
