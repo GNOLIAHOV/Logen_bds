@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+
+export const metadata: Metadata = {
+  title: "Đăng nhập Quản trị",
+};
+
+export default async function AdminLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const nextPath = typeof sp.next === "string" ? sp.next : "/admin";
+
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--navy-950)] px-4 py-12">
+      <AdminLoginForm nextPath={nextPath} />
+      <Link
+        href="/"
+        className="mt-6 text-xs font-medium text-white/75 hover:text-white"
+      >
+        ← Quay lại trang công khai
+      </Link>
+    </main>
+  );
+}
