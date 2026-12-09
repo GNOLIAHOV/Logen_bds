@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutGrid, List, RotateCcw, Search } from "lucide-react";
 import { ListingCard, type PublicListingCardItem } from "@/components/public/ListingCard";
+import { convertPriceInputUnit, parsePriceBucketToUnit } from "@/lib/format";
 
 export interface ListingCatalogRecord extends PublicListingCardItem {
   publishedAt: string | null;
@@ -36,23 +37,13 @@ export function ListingsCatalogClient({
   const [region, setRegion] = useState(initialFilters.region);
   const [district, setDistrict] = useState(initialFilters.district);
   const [propertyType, setPropertyType] = useState(initialFilters.propertyType);
-  const [priceUnit, setPriceUnit] = useState<"TY" | "TRIEU">(
-    initialFilters.transactionType === "RENT" ? "TRIEU" : "TY",
-  );
-  const [minPriceInput, setMinPriceInput] = useState(() => {
-    if (initialFilters.priceBucket) {
-      const [a] = initialFilters.priceBucket.split("-");
-      return a || "";
-    }
-    return "";
-  });
-  const [maxPriceInput, setMaxPriceInput] = useState(() => {
-    if (initialFilters.priceBucket) {
-      const [, b] = initialFilters.priceBucket.split("-");
-      return b || "";
-    }
-    return "";
-  });
+  const initialUnit: "TY" | "TRIEU" =
+    initialFilters.transactionType === "RENT" ? "TRIEU" : "TY";
+  const initialRange = parsePriceBucketToUnit(initialFilters.priceBucket, initialUnit);
+
+  const [priceUnit, setPriceUnit] = useState<"TY" | "TRIEU">(initialUnit);
+  const [minPriceInput, setMinPriceInput] = useState(initialRange.min);
+  const [maxPriceInput, setMaxPriceInput] = useState(initialRange.max);
   const [legalStatus, setLegalStatus] = useState(initialFilters.legalStatus);
   const [bedrooms, setBedrooms] = useState(initialFilters.bedrooms);
   const [sort, setSort] = useState(initialFilters.sort || "newest");
@@ -71,6 +62,18 @@ export function ListingsCatalogClient({
     return Array.from(new Set(listings.map((l) => l.legalStatus))).sort();
   }, [listings]);
 
+  const buildPriceBucket = (
+    minStr: string,
+    maxStr: string,
+    unit: "TY" | "TRIEU",
+  ): string => {
+    if (!minStr.trim() && !maxStr.trim()) return "";
+    const mult = unit === "TY" ? 1000 : 1;
+    const minM = minStr.trim() ? Math.round(Number(minStr) * mult) : 0;
+    const maxM = maxStr.trim() ? Math.round(Number(maxStr) * mult) : 999999;
+    return `${minM}-${maxM}`;
+  };
+
   const syncUrl = (next: {
     q: string;
     transactionType: string;
@@ -80,6 +83,9 @@ export function ListingsCatalogClient({
     legalStatus: string;
     bedrooms: string;
     sort: string;
+    minPrice?: string;
+    maxPrice?: string;
+    unit?: "TY" | "TRIEU";
   }) => {
     const params = new URLSearchParams();
     if (next.q.trim()) params.set("q", next.q.trim());
@@ -89,9 +95,24 @@ export function ListingsCatalogClient({
     if (next.propertyType) params.set("loai", next.propertyType);
     if (next.legalStatus) params.set("phap_ly", next.legalStatus);
     if (next.bedrooms) params.set("pn", next.bedrooms);
+    const bucket = buildPriceBucket(
+      next.minPrice ?? minPriceInput,
+      next.maxPrice ?? maxPriceInput,
+      next.unit ?? priceUnit,
+    );
+    if (bucket) params.set("gia", bucket);
     if (next.sort && next.sort !== "newest") params.set("sap_xep", next.sort);
     const qs = params.toString();
     router.replace(qs ? `/san-pham?${qs}` : "/san-pham", { scroll: false });
+  };
+
+  const handleUnitSwitch = (targetUnit: "TY" | "TRIEU") => {
+    if (targetUnit === priceUnit) return;
+    const nextMin = convertPriceInputUnit(minPriceInput, priceUnit, targetUnit);
+    const nextMax = convertPriceInputUnit(maxPriceInput, priceUnit, targetUnit);
+    setPriceUnit(targetUnit);
+    setMinPriceInput(nextMin);
+    setMaxPriceInput(nextMax);
   };
 
   const filtered = useMemo(() => {
@@ -180,8 +201,25 @@ export function ListingsCatalogClient({
               type="button"
               onClick={() => {
                 setTransactionType(tab.id);
-                if (tab.id === "RENT") setPriceUnit("TRIEU");
-                if (tab.id === "BUY") setPriceUnit("TY");
+                let nextUnit = priceUnit;
+                let nextMin = minPriceInput;
+                let nextMax = maxPriceInput;
+                if (tab.id === "RENT" && priceUnit !== "TRIEU") {
+                  nextUnit = "TRIEU";
+                  nextMin = convertPriceInputUnit(minPriceInput, priceUnit, "TRIEU");
+                  nextMax = convertPriceInputUnit(maxPriceInput, priceUnit, "TRIEU");
+                  setPriceUnit("TRIEU");
+                  setMinPriceInput(nextMin);
+                  setMaxPriceInput(nextMax);
+                }
+                if (tab.id === "BUY" && priceUnit !== "TY") {
+                  nextUnit = "TY";
+                  nextMin = convertPriceInputUnit(minPriceInput, priceUnit, "TY");
+                  nextMax = convertPriceInputUnit(maxPriceInput, priceUnit, "TY");
+                  setPriceUnit("TY");
+                  setMinPriceInput(nextMin);
+                  setMaxPriceInput(nextMax);
+                }
                 syncUrl({
                   q,
                   transactionType: tab.id,
@@ -191,6 +229,9 @@ export function ListingsCatalogClient({
                   legalStatus,
                   bedrooms,
                   sort,
+                  minPrice: nextMin,
+                  maxPrice: nextMax,
+                  unit: nextUnit,
                 });
               }}
               className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
@@ -221,11 +262,11 @@ export function ListingsCatalogClient({
                 sort: e.target.value,
               });
             }}
-            className="h-10 rounded-xl border border-[var(--border-subtle)] bg-white px-3 text-sm"
+            className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm leading-5"
           >
             <option value="newest">Mới nhất</option>
-            <option value="price_asc">Giá: Thấp → Cao</option>
-            <option value="price_desc">Giá: Cao → Thấp</option>
+            <option value="price_asc">Giá từ thấp đến cao</option>
+            <option value="price_desc">Giá từ cao xuống thấp</option>
             <option value="area_desc">Diện tích lớn nhất</option>
           </select>
 
@@ -317,7 +358,7 @@ export function ListingsCatalogClient({
                   sort,
                 });
               }}
-              className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
             >
               <option value="">Tất cả khu vực</option>
               {regions.map((r) => (
@@ -348,7 +389,7 @@ export function ListingsCatalogClient({
                   sort,
                 });
               }}
-              className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
             >
               <option value="">Tất cả quận/huyện</option>
               {districts.map((d) => (
@@ -379,7 +420,7 @@ export function ListingsCatalogClient({
                   sort,
                 });
               }}
-              className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
             >
               <option value="">Tất cả loại hình</option>
               {propertyTypes.map((t) => (
@@ -397,7 +438,7 @@ export function ListingsCatalogClient({
               <div className="flex rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-0.5 text-[11px] font-semibold">
                 <button
                   type="button"
-                  onClick={() => setPriceUnit("TRIEU")}
+                  onClick={() => handleUnitSwitch("TRIEU")}
                   className={`rounded-md px-2 py-0.5 ${
                     priceUnit === "TRIEU" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)]"
                   }`}
@@ -406,7 +447,7 @@ export function ListingsCatalogClient({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPriceUnit("TY")}
+                  onClick={() => handleUnitSwitch("TY")}
                   className={`rounded-md px-2 py-0.5 ${
                     priceUnit === "TY" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)]"
                   }`}
@@ -420,7 +461,23 @@ export function ListingsCatalogClient({
                 type="number"
                 min={0}
                 value={minPriceInput}
-                onChange={(e) => setMinPriceInput(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setMinPriceInput(val);
+                  syncUrl({
+                    q,
+                    transactionType,
+                    region,
+                    district,
+                    propertyType,
+                    legalStatus,
+                    bedrooms,
+                    sort,
+                    minPrice: val,
+                    maxPrice: maxPriceInput,
+                    unit: priceUnit,
+                  });
+                }}
                 placeholder={`Từ (${priceUnit === "TY" ? "tỷ" : "tr"})`}
                 className="h-9 rounded-xl border border-[var(--border-subtle)] px-2.5 text-sm"
               />
@@ -428,7 +485,23 @@ export function ListingsCatalogClient({
                 type="number"
                 min={0}
                 value={maxPriceInput}
-                onChange={(e) => setMaxPriceInput(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setMaxPriceInput(val);
+                  syncUrl({
+                    q,
+                    transactionType,
+                    region,
+                    district,
+                    propertyType,
+                    legalStatus,
+                    bedrooms,
+                    sort,
+                    minPrice: minPriceInput,
+                    maxPrice: val,
+                    unit: priceUnit,
+                  });
+                }}
                 placeholder={`Đến (${priceUnit === "TY" ? "tỷ" : "tr"})`}
                 className="h-9 rounded-xl border border-[var(--border-subtle)] px-2.5 text-sm"
               />
@@ -455,7 +528,7 @@ export function ListingsCatalogClient({
                   sort,
                 });
               }}
-              className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
             >
               <option value="">Tất cả tình trạng</option>
               {legalStatuses.map((ls) => (
@@ -486,7 +559,7 @@ export function ListingsCatalogClient({
                   sort,
                 });
               }}
-              className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
             >
               <option value="">Không giới hạn</option>
               <option value="1">Từ 1 PN</option>

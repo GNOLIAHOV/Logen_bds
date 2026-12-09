@@ -2,16 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { CheckSquare, Clock, FileCheck2, Square } from "lucide-react";
+import { applyBrandName } from "@/lib/format";
 import { LEGAL_SCENARIOS } from "@/lib/legal-dossier-data";
 
 const CHECKLIST_STORAGE_KEY = "logen_legal_checklist_v1";
 
 interface LegalDossierWorkbenchProps {
   initialScenarioId?: string;
+  brandName?: string;
 }
 
 export function LegalDossierWorkbench({
   initialScenarioId,
+  brandName = "LOGEN",
 }: LegalDossierWorkbenchProps) {
   const validInitial = LEGAL_SCENARIOS.some((s) => s.id === initialScenarioId)
     ? (initialScenarioId as string)
@@ -57,9 +60,8 @@ export function LegalDossierWorkbench({
     >
       <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-6 lg:flex-row lg:items-end">
         <div>
-          <p className="text-xs font-bold text-[var(--gold-600)]">BÀN HỒ SƠ GIAO DỊCH</p>
-          <h2 className="mt-1 font-display text-2xl font-bold text-[var(--navy-900)]">
-            Chuẩn bị hồ sơ & quy trình theo từng tình huống
+          <h2 className="font-display text-2xl font-bold text-[var(--navy-900)]">
+            Bàn hồ sơ giao dịch: chuẩn bị giấy tờ theo từng tình huống
           </h2>
           <p className="mt-1.5 text-sm text-[var(--ink-600)]">
             Chọn tình huống của bạn để xem rõ từng bước thực hiện và tự đánh dấu giấy tờ đã sẵn sàng.
@@ -119,11 +121,15 @@ export function LegalDossierWorkbench({
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl bg-white p-3 text-xs leading-relaxed">
                     <p className="font-bold text-[var(--ink-900)]">Bạn làm</p>
-                    <p className="mt-1 text-[var(--ink-600)]">{step.youDo}</p>
+                    <p className="mt-1 text-[var(--ink-600)]">
+                      {applyBrandName(step.youDo, brandName)}
+                    </p>
                   </div>
                   <div className="rounded-xl border border-[var(--gold-500)]/30 bg-[var(--gold-100)]/35 p-3 text-xs leading-relaxed">
-                    <p className="font-bold text-[var(--navy-900)]">Logen làm thay</p>
-                    <p className="mt-1 text-[var(--ink-700)]">{step.logenDoes}</p>
+                    <p className="font-bold text-[var(--navy-900)]">{brandName} làm thay</p>
+                    <p className="mt-1 text-[var(--ink-700)]">
+                      {applyBrandName(step.logenDoes, brandName)}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -170,8 +176,12 @@ export function LegalDossierWorkbench({
                     />
                   )}
                   <div className="flex-1">
-                    <p className="text-sm font-semibold text-[var(--ink-900)]">{doc.name}</p>
-                    <p className="mt-1 text-xs text-[var(--ink-600)]">{doc.note}</p>
+                    <p className="text-sm font-semibold text-[var(--ink-900)]">
+                      {applyBrandName(doc.name, brandName)}
+                    </p>
+                    <p className="mt-1 text-xs text-[var(--ink-600)]">
+                      {applyBrandName(doc.note, brandName)}
+                    </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {doc.stepNumbers.map((sn) => (
                         <span

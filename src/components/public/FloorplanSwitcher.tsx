@@ -63,8 +63,7 @@ export function FloorplanSwitcher({ floorplans }: FloorplanSwitcherProps) {
 
         <div className="space-y-4">
           <div>
-            <p className="text-xs font-semibold text-[var(--gold-600)]">Thông số mặt bằng</p>
-            <h3 className="mt-1 font-display text-xl font-bold text-[var(--navy-900)]">
+            <h3 className="font-display text-xl font-bold text-[var(--navy-900)]">
               {active.label}
             </h3>
           </div>

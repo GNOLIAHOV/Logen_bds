@@ -50,7 +50,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
   };
 
   return (
-    <div className="w-full rounded-2xl border border-white/20 bg-[var(--navy-950)]/85 p-3 shadow-2xl backdrop-blur-md sm:p-4">
+    <div className="w-full rounded-2xl border border-white/20 bg-[var(--navy-950)]/85 p-3 shadow-lg backdrop-blur-md sm:p-4">
       <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Chọn nhóm tìm kiếm">
         <button
           type="button"
@@ -185,13 +185,13 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                 {tab === "LISTING" && transactionType === "RENT" ? (
                   <>
                     <option value="0-15">Dưới 15 triệu/tháng</option>
-                    <option value="15-30">15 – 30 triệu/tháng</option>
+                    <option value="15-30">Từ 15 đến 30 triệu/tháng</option>
                     <option value="30-999">Trên 30 triệu/tháng</option>
                   </>
                 ) : (
                   <>
                     <option value="0-5000">Dưới 5 tỷ</option>
-                    <option value="5000-10000">5 – 10 tỷ</option>
+                    <option value="5000-10000">Từ 5 đến 10 tỷ</option>
                     <option value="10000-999999">Trên 10 tỷ</option>
                   </>
                 )}

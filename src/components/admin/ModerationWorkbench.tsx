@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { ImageUploader } from "@/components/ui/ImageUploader";
+import { PriceMillionInput } from "@/components/admin/PriceMillionInput";
 import {
   formatPriceMillion,
   LISTING_STATUS_LABELS,
@@ -95,10 +96,8 @@ export function ModerationWorkbench({
   const [region, setRegion] = useState(selected?.region || regions[0] || "TP.HCM");
   const [district, setDistrict] = useState(selected?.district || "");
   const [address, setAddress] = useState(selected?.address || "");
-  const [priceMillion, setPriceMillion] = useState(
-    selected?.priceMillion !== null && selected?.priceMillion !== undefined
-      ? String(selected.priceMillion)
-      : "",
+  const [priceMillionValue, setPriceMillionValue] = useState<number | null>(
+    selected?.priceMillion ?? null,
   );
   const [areaSqm, setAreaSqm] = useState(selected ? String(selected.areaSqm) : "");
   const [bedrooms, setBedrooms] = useState(
@@ -131,11 +130,7 @@ export function ModerationWorkbench({
     setRegion(row.region);
     setDistrict(row.district);
     setAddress(row.address);
-    setPriceMillion(
-      row.priceMillion !== null && row.priceMillion !== undefined
-        ? String(row.priceMillion)
-        : "",
-    );
+    setPriceMillionValue(row.priceMillion ?? null);
     setAreaSqm(String(row.areaSqm));
     setBedrooms(
       row.bedrooms !== null && row.bedrooms !== undefined ? String(row.bedrooms) : "",
@@ -166,7 +161,7 @@ export function ModerationWorkbench({
           region,
           district,
           address,
-          priceMillion: priceMillion.trim() ? Number(priceMillion) : null,
+          priceMillion: priceMillionValue,
           areaSqm: Number(areaSqm),
           bedrooms: bedrooms.trim() ? Number(bedrooms) : null,
           bathrooms: bathrooms.trim() ? Number(bathrooms) : null,
@@ -274,12 +269,12 @@ export function ModerationWorkbench({
               </p>
               <p className="mt-0.5 truncate text-sm font-semibold">{row.title}</p>
               <p
-                className={`mt-1 text-xs ${
+                className={`mt-1 flex flex-wrap gap-x-2 text-xs ${
                   selected?.id === row.id ? "text-white/75" : "text-[var(--ink-600)]"
                 }`}
               >
-                {row.ownerName || "Admin tạo"} ·{" "}
-                {formatPriceMillion(row.priceMillion, row.transactionType)}
+                <span>{row.ownerName || "Nội bộ đăng"}</span>
+                <span>{formatPriceMillion(row.priceMillion, row.transactionType)}</span>
               </p>
             </button>
           ))
@@ -292,7 +287,9 @@ export function ModerationWorkbench({
           <div className="space-y-5">
             <section className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[var(--gold-600)]">THÔNG TIN CHỦ NHÀ (NỘI BỘ)</span>
+                <h2 className="font-display text-base font-bold text-[var(--navy-900)]">
+                  Thông tin chủ nhà (Nội bộ)
+                </h2>
                 <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 text-xs font-semibold">
                   {LISTING_STATUS_LABELS[selected.status]}
                 </span>
@@ -301,11 +298,11 @@ export function ModerationWorkbench({
               <div className="mt-4 space-y-2.5 text-sm">
                 <p>
                   <span className="text-[var(--ink-600)]">Người gửi: </span>
-                  <strong className="text-[var(--ink-900)]">{selected.ownerName || "—"}</strong>
+                  <strong className="text-[var(--ink-900)]">{selected.ownerName || "Chưa rõ"}</strong>
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[var(--ink-600)]">Điện thoại: </span>
-                  <strong className="text-[var(--navy-900)]">{selected.ownerPhone || "—"}</strong>
+                  <strong className="text-[var(--navy-900)]">{selected.ownerPhone || "Chưa có"}</strong>
                   {selected.ownerPhone && (
                     <>
                       <a
@@ -356,7 +353,7 @@ export function ModerationWorkbench({
                 values={privateDocs}
                 maxFiles={8}
                 previewBaseUrl="/api/admin/private-files"
-                helperText="Ảnh tải qua cổng bảo mật Admin. Bạn có thể upload bổ sung giấy tờ sau khi chủ nhà gửi qua Zalo."
+                helperText="Ảnh tải qua cổng bảo mật nội bộ. Bạn có thể tải thêm giấy tờ sau khi chủ nhà gửi qua Zalo."
                 onChange={setPrivateDocs}
               />
             </section>
@@ -401,7 +398,7 @@ export function ModerationWorkbench({
                 <select
                   value={transactionType}
                   onChange={(e) => setTransactionType(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 >
                   <option value="BUY">Mua bán</option>
                   <option value="RENT">Cho thuê</option>
@@ -433,7 +430,7 @@ export function ModerationWorkbench({
                 <select
                   value={region}
                   onChange={(e) => setRegion(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 >
                   {regions.map((r) => (
                     <option key={r} value={r}>
@@ -456,7 +453,7 @@ export function ModerationWorkbench({
                 <select
                   value={projectId}
                   onChange={(e) => setProjectId(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 >
                   <option value="">Không gắn dự án</option>
                   {projects.map((p) => (
@@ -480,15 +477,11 @@ export function ModerationWorkbench({
 
             <div className="grid gap-3 sm:grid-cols-5">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold">
-                  Giá (triệu VNĐ, trống = Thỏa thuận)
-                </label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={priceMillion}
-                  onChange={(e) => setPriceMillion(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                <PriceMillionInput
+                  valueMillion={priceMillionValue}
+                  transactionType={transactionType}
+                  label="Mức giá"
+                  onChange={setPriceMillionValue}
                 />
               </div>
               <div>
@@ -546,7 +539,7 @@ export function ModerationWorkbench({
               values={images}
               maxFiles={12}
               label="Ảnh công khai hiển thị trên web"
-              helperText="Admin có thể tải thêm ảnh mới, đặt ảnh bìa hoặc xóa ảnh kém chất lượng."
+              helperText="Bạn có thể tải thêm ảnh mới, đặt ảnh bìa hoặc xóa ảnh kém chất lượng."
               onChange={setImages}
             />
 

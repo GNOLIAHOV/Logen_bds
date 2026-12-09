@@ -5,6 +5,9 @@ import {
   slugifyVi,
   generateCode,
   safeParseJsonArray,
+  parsePriceBucketToUnit,
+  convertPriceInputUnit,
+  applyBrandName,
 } from "@/lib/format";
 
 describe("formatPriceMillion", () => {
@@ -53,5 +56,27 @@ describe("generateCode & safeParseJsonArray", () => {
     expect(safeParseJsonArray<string>('["a","b"]')).toEqual(["a", "b"]);
     expect(safeParseJsonArray<string>("invalid-json", ["x"])).toEqual(["x"]);
     expect(safeParseJsonArray<string>('{"not":"array"}', [])).toEqual([]);
+  });
+});
+
+describe("parsePriceBucketToUnit & convertPriceInputUnit", () => {
+  it("converts million-VND URL buckets into TY or TRIEU input values accurately", () => {
+    expect(parsePriceBucketToUnit("5000-10000", "TY")).toEqual({ min: "5", max: "10" });
+    expect(parsePriceBucketToUnit("0-5000", "TY")).toEqual({ min: "0", max: "5" });
+    expect(parsePriceBucketToUnit("10000-999999", "TY")).toEqual({ min: "10", max: "" });
+    expect(parsePriceBucketToUnit("15-30", "TRIEU")).toEqual({ min: "15", max: "30" });
+    expect(parsePriceBucketToUnit("30-999", "TRIEU")).toEqual({ min: "30", max: "" });
+  });
+
+  it("converts price inputs when switching between TY and TRIEU", () => {
+    expect(convertPriceInputUnit("5", "TY", "TRIEU")).toBe("5000");
+    expect(convertPriceInputUnit("5600", "TRIEU", "TY")).toBe("5.6");
+    expect(convertPriceInputUnit("", "TY", "TRIEU")).toBe("");
+  });
+});
+
+describe("applyBrandName", () => {
+  it("replaces default Logen brand name dynamically", () => {
+    expect(applyBrandName("Để Logen kiểm tra", "An Gia")).toBe("Để An Gia kiểm tra");
   });
 });

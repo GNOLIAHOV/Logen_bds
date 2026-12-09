@@ -41,9 +41,8 @@ export default async function NewsPage({
     <div className="py-10 sm:py-14">
       <div className="container-logen space-y-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold text-[var(--gold-600)]">Thư viện kiến thức</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Tin tức thị trường & kinh nghiệm giao dịch
+          <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
+            Tin tức và kinh nghiệm
           </h1>
           <p className="mt-2.5 text-sm text-[var(--ink-600)] sm:text-base">
             Tổng hợp bài phân tích thực tế về hạ tầng, thủ tục pháp lý và cách tính toán dòng tiền an toàn.
@@ -116,7 +115,7 @@ export default async function NewsPage({
                 {rest.map((art) => (
                   <article
                     key={art.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm"
+                    className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md"
                   >
                     <Link
                       href={`/tin-tuc/${art.slug}`}
@@ -125,7 +124,7 @@ export default async function NewsPage({
                       <img
                         src={art.coverImage}
                         alt={art.title}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover"
                       />
                     </Link>
                     <div className="flex flex-1 flex-col justify-between p-5">

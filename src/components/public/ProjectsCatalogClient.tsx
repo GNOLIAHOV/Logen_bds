@@ -146,11 +146,11 @@ export function ProjectsCatalogClient({
               setSort(e.target.value);
               syncUrl({ q, status, region, propertyType, priceBucket, sort: e.target.value });
             }}
-            className="h-10 rounded-xl border border-[var(--border-subtle)] bg-white px-3 text-sm"
+            className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm leading-5"
           >
             <option value="order">Thứ tự nổi bật</option>
-            <option value="price_asc">Giá khởi điểm: Thấp → Cao</option>
-            <option value="price_desc">Giá khởi điểm: Cao → Thấp</option>
+            <option value="price_asc">Giá khởi điểm: Thấp đến cao</option>
+            <option value="price_desc">Giá khởi điểm: Cao xuống thấp</option>
           </select>
 
           <div className="hidden overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white sm:flex">
@@ -222,7 +222,7 @@ export function ProjectsCatalogClient({
                 setRegion(e.target.value);
                 syncUrl({ q, status, region: e.target.value, propertyType, priceBucket, sort });
               }}
-              className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
             >
               <option value="">Tất cả khu vực</option>
               {regions.map((r) => (
@@ -244,7 +244,7 @@ export function ProjectsCatalogClient({
                 setPropertyType(e.target.value);
                 syncUrl({ q, status, region, propertyType: e.target.value, priceBucket, sort });
               }}
-              className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
             >
               <option value="">Tất cả loại hình</option>
               {propertyTypes.map((t) => (
@@ -266,11 +266,11 @@ export function ProjectsCatalogClient({
                 setPriceBucket(e.target.value);
                 syncUrl({ q, status, region, propertyType, priceBucket: e.target.value, sort });
               }}
-              className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
             >
               <option value="">Tất cả mức giá</option>
               <option value="0-5000">Dưới 5 tỷ</option>
-              <option value="5000-10000">5 – 10 tỷ</option>
+              <option value="5000-10000">Từ 5 đến 10 tỷ</option>
               <option value="10000-999999">Trên 10 tỷ</option>
             </select>
           </div>

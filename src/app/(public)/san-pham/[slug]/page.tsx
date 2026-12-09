@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowRight,
   Bath,
   BedDouble,
   Building2,
@@ -175,7 +176,7 @@ export default async function ListingDetailPage({
                     <BedDouble className="h-3.5 w-3.5" aria-hidden="true" /> Phòng ngủ
                   </p>
                   <p className="mt-1 font-display text-base font-bold text-[var(--navy-900)]">
-                    {listing.bedrooms ? `${listing.bedrooms} PN` : "—"}
+                    {listing.bedrooms ? `${listing.bedrooms} PN` : "Chưa rõ"}
                   </p>
                 </div>
                 <div className="rounded-xl bg-[var(--surface-bg)] p-3.5">
@@ -183,7 +184,7 @@ export default async function ListingDetailPage({
                     <Bath className="h-3.5 w-3.5" aria-hidden="true" /> Phòng tắm
                   </p>
                   <p className="mt-1 font-display text-base font-bold text-[var(--navy-900)]">
-                    {listing.bathrooms ? `${listing.bathrooms} WC` : "—"}
+                    {listing.bathrooms ? `${listing.bathrooms} WC` : "Chưa rõ"}
                   </p>
                 </div>
                 <div className="rounded-xl bg-[var(--surface-bg)] p-3.5">
@@ -257,9 +258,10 @@ export default async function ListingDetailPage({
               </h2>
               <Link
                 href="/san-pham"
-                className="text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
               >
-                Xem toàn bộ →
+                <span>Xem toàn bộ</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
             <div className="grid-cards-3 mt-6">

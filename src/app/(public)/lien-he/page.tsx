@@ -35,12 +35,11 @@ export default async function ContactPage() {
     <div className="py-10 sm:py-14">
       <div className="container-logen space-y-12">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold text-[var(--gold-600)]">Liên hệ trực tiếp</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Nhận tư vấn & đặt lịch xem nhà
+          <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
+            Nhận tư vấn và đặt lịch xem nhà
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-            Yêu cầu của bạn được lưu thẳng vào hệ thống quản lý để phản hồi nhanh — không cần gửi email thủ công.
+            Yêu cầu của bạn được lưu thẳng vào hệ thống quản lý để phản hồi nhanh, không cần gửi email thủ công.
           </p>
         </div>
 
@@ -88,7 +87,9 @@ export default async function ContactPage() {
             </div>
 
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
-              <p className="text-xs font-bold text-[var(--gold-600)]">SAU KHI GỬI YÊU CẦU</p>
+              <h2 className="font-display text-base font-bold text-[var(--navy-900)]">
+                Sau khi gửi yêu cầu
+              </h2>
               <div className="mt-4 space-y-4">
                 {AFTER_STEPS.map((item) => (
                   <div key={item.step} className="flex items-start gap-3">

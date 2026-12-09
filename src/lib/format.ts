@@ -82,6 +82,50 @@ export function safeParseJsonArray<T>(
   }
 }
 
+export function parsePriceBucketToUnit(
+  bucket: string,
+  unit: "TY" | "TRIEU",
+): { min: string; max: string } {
+  if (!bucket || !bucket.includes("-")) return { min: "", max: "" };
+  const [rawMin, rawMax] = bucket.split("-");
+  const minVal = Number(rawMin);
+  const maxVal = Number(rawMax);
+  const divisor = unit === "TY" ? 1000 : 1;
+
+  const min =
+    rawMin !== "" && Number.isFinite(minVal)
+      ? String(Math.round((minVal / divisor) * 1000) / 1000)
+      : "";
+  // Values >= 999 (for RENT) or >= 999999 (for BUY) denote open upper bound
+  const isUnbounded =
+    rawMax === "" ||
+    !Number.isFinite(maxVal) ||
+    maxVal >= 999999 ||
+    (unit === "TRIEU" && maxVal === 999);
+  const max = isUnbounded
+    ? ""
+    : String(Math.round((maxVal / divisor) * 1000) / 1000);
+
+  return { min, max };
+}
+
+export function convertPriceInputUnit(
+  value: string,
+  fromUnit: "TY" | "TRIEU",
+  toUnit: "TY" | "TRIEU",
+): string {
+  if (!value.trim() || fromUnit === toUnit) return value;
+  const num = Number(value);
+  if (!Number.isFinite(num)) return "";
+  const converted = fromUnit === "TY" ? num * 1000 : num / 1000;
+  return String(Math.round(converted * 10000) / 10000);
+}
+
+export function applyBrandName(text: string, brandName: string): string {
+  if (!brandName || brandName === "Logen") return text;
+  return text.replace(/LOGEN/g, brandName).replace(/Logen/g, brandName);
+}
+
 export const TRANSACTION_LABELS: Record<string, string> = {
   BUY: "Mua bán",
   RENT: "Cho thuê",

@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { KeyRound, Loader2, Plus, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import type { SiteSettingDTO } from "@/lib/site-settings";
 
 export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSettingDTO }) {
+  const router = useRouter();
   const [brandName, setBrandName] = useState(initialSettings.brandName);
   const [tagline, setTagline] = useState(initialSettings.tagline);
   const [hotline, setHotline] = useState(initialSettings.hotline);
@@ -66,6 +68,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
         return;
       }
       toast.success("Đã cập nhật cài đặt website.");
+      router.refresh();
     } finally {
       setSavingSettings(false);
     }
@@ -97,7 +100,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-          Cài đặt thương hiệu & Tài khoản Admin
+          Cài đặt trang web và tài khoản quản trị
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-600)]">
           Chỉnh sửa tên thương hiệu, số Hotline, Zalo, khu vực hoạt động và thông điệp trang chủ mà không cần đụng code.
@@ -131,7 +134,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
         </div>
 
         <div>
-          <label className="block text-xs font-semibold">Khẩu hiệu (Tagline)</label>
+          <label className="block text-xs font-semibold">Mô tả ngắn thương hiệu</label>
           <input
             required
             value={tagline}
@@ -226,7 +229,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
         </div>
 
         <div>
-          <label className="block text-xs font-semibold">Tiêu đề Hero Trang chủ</label>
+          <label className="block text-xs font-semibold">Tiêu đề lớn ở đầu trang chủ</label>
           <input
             required
             value={heroHeadline}
@@ -236,7 +239,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
         </div>
 
         <div>
-          <label className="block text-xs font-semibold">Mô tả ngắn Hero Trang chủ</label>
+          <label className="block text-xs font-semibold">Đoạn giới thiệu ở đầu trang chủ</label>
           <textarea
             required
             rows={2}
@@ -268,7 +271,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
         <div className="flex items-center gap-2">
           <KeyRound className="h-5 w-5 text-[var(--gold-600)]" aria-hidden="true" />
           <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
-            Đổi mật khẩu Admin
+            Đổi mật khẩu đăng nhập
           </h2>
         </div>
         <p className="text-xs text-[var(--ink-600)]">

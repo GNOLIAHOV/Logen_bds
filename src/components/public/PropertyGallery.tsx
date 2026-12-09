@@ -20,12 +20,12 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
         <button
           type="button"
           onClick={() => setActiveIndex(0)}
-          className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[var(--surface-muted)] text-left"
+          className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[var(--surface-muted)] text-left"
         >
           <img
             src={safeImages[0]}
             alt={`${title} - ảnh chính`}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover"
           />
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--navy-950)]/85 px-3.5 py-1.5 text-xs font-semibold text-white">
             <Images className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
@@ -40,12 +40,12 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
                 key={`${src}-${idx}`}
                 type="button"
                 onClick={() => setActiveIndex(idx + 1)}
-                className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[var(--surface-muted)] md:aspect-auto md:h-full"
+                className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[var(--surface-muted)] md:aspect-auto md:h-full"
               >
                 <img
                   src={src}
                   alt={`${title} - ảnh ${idx + 2}`}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="h-full w-full object-cover"
                 />
               </button>
             ))}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Be_Vietnam_Pro } from "next/font/google";
 import { Toaster } from "sonner";
 import { SavedCompareProvider } from "@/components/providers/SavedCompareProvider";
+import { getSiteSettings } from "@/lib/site-settings";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -18,14 +19,16 @@ const beVietnam = Be_Vietnam_Pro({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "LOGEN | Dự án, Bất động sản & Pháp lý Giao dịch",
-    template: "%s | LOGEN",
-  },
-  description:
-    "Nền tảng giới thiệu dự án, mua bán cho thuê bất động sản đã kiểm duyệt hồ sơ và tư vấn pháp lý giao dịch minh bạch tại TP.HCM và Đồng Nai.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    title: {
+      default: `${settings.brandName} | Dự án, Bất động sản & Pháp lý Giao dịch`,
+      template: `%s | ${settings.brandName}`,
+    },
+    description: settings.tagline,
+  };
+}
 
 export default function RootLayout({
   children,

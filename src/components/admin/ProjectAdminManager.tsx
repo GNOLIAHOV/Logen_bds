@@ -2,10 +2,34 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import { PriceMillionInput } from "@/components/admin/PriceMillionInput";
 import { ImageUploader } from "@/components/ui/ImageUploader";
 import { PROJECT_STATUS_LABELS, safeParseJsonArray } from "@/lib/format";
+
+interface CommuteItem {
+  destination: string;
+  duration: string;
+}
+
+interface FloorplanItem {
+  id: string;
+  label: string;
+  bedrooms: number;
+  areaSqm: number;
+  priceHint: string;
+  image: string;
+  notes: string;
+}
+
+interface TimelineItem {
+  phase: string;
+  title: string;
+  status: "DONE" | "IN_PROGRESS" | "UPCOMING";
+  detail: string;
+}
 
 export interface AdminProjectRecord {
   id: string;
@@ -43,6 +67,7 @@ interface ProjectAdminManagerProps {
 }
 
 export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManagerProps) {
+  const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -54,15 +79,18 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
   const [district, setDistrict] = useState("");
   const [address, setAddress] = useState("");
   const [propertyType, setPropertyType] = useState("Căn hộ cao tầng");
-  const [priceFromMillion, setPriceFromMillion] = useState("");
-  const [priceLabel, setPriceLabel] = useState("");
+  const [priceFromMillion, setPriceFromMillion] = useState<number | null>(5000);
+  const [priceLabel, setPriceLabel] = useState("Từ 5 tỷ");
   const [areaScale, setAreaScale] = useState("");
-  const [legalStatus, setLegalStatus] = useState("Sổ hồng riêng");
-  const [handoverTime, setHandoverTime] = useState("");
+  const [legalStatus, setLegalStatus] = useState("Giấy phép xây dựng & HĐMB");
+  const [handoverTime, setHandoverTime] = useState("Quý 4/2027");
   const [summary, setSummary] = useState("");
   const [description, setDescription] = useState("");
   const [highlightsText, setHighlightsText] = useState("");
   const [amenitiesText, setAmenitiesText] = useState("");
+  const [commuteTimes, setCommuteTimes] = useState<CommuteItem[]>([]);
+  const [floorplans, setFloorplans] = useState<FloorplanItem[]>([]);
+  const [timeline, setTimeline] = useState<TimelineItem[]>([]);
   const [mapQuery, setMapQuery] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
@@ -78,7 +106,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
     setDistrict("");
     setAddress("");
     setPropertyType("Căn hộ cao tầng");
-    setPriceFromMillion("");
+    setPriceFromMillion(5000);
     setPriceLabel("Từ 5 tỷ");
     setAreaScale("");
     setLegalStatus("Giấy phép xây dựng & HĐMB");
@@ -87,6 +115,9 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
     setDescription("");
     setHighlightsText("");
     setAmenitiesText("");
+    setCommuteTimes([]);
+    setFloorplans([]);
+    setTimeline([]);
     setMapQuery("");
     setLatitude("");
     setLongitude("");
@@ -104,7 +135,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
     setDistrict(p.district);
     setAddress(p.address);
     setPropertyType(p.propertyType);
-    setPriceFromMillion(p.priceFromMillion !== null ? String(p.priceFromMillion) : "");
+    setPriceFromMillion(p.priceFromMillion ?? null);
     setPriceLabel(p.priceLabel);
     setAreaScale(p.areaScale);
     setLegalStatus(p.legalStatus);
@@ -113,6 +144,14 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
     setDescription(p.description);
     setHighlightsText(safeParseJsonArray<string>(p.highlightsJson).join("\n"));
     setAmenitiesText(safeParseJsonArray<string>(p.amenitiesJson).join("\n"));
+    setCommuteTimes(safeParseJsonArray<CommuteItem>(p.commuteTimesJson));
+    setFloorplans(
+      safeParseJsonArray<FloorplanItem>(p.floorplansJson).map((fp) => ({
+        ...fp,
+        notes: fp.notes || "",
+      })),
+    );
+    setTimeline(safeParseJsonArray<TimelineItem>(p.timelineJson));
     setMapQuery(p.mapQuery || "");
     setLatitude(p.latitude !== null ? String(p.latitude) : "");
     setLongitude(p.longitude !== null ? String(p.longitude) : "");
@@ -132,7 +171,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
       district,
       address,
       propertyType,
-      priceFromMillion: priceFromMillion.trim() ? Number(priceFromMillion) : null,
+      priceFromMillion,
       priceLabel,
       areaScale,
       legalStatus,
@@ -147,6 +186,11 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
         .split(/\r?\n/)
         .map((s) => s.trim())
         .filter(Boolean),
+      commuteTimes: commuteTimes.filter(
+        (c) => c.destination.trim() && c.duration.trim(),
+      ),
+      floorplans: floorplans.filter((fp) => fp.label.trim() && fp.areaSqm > 0),
+      timeline: timeline.filter((t) => t.phase.trim() && t.title.trim()),
       mapQuery,
       latitude: latitude.trim() ? Number(latitude) : null,
       longitude: longitude.trim() ? Number(longitude) : null,
@@ -178,6 +222,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
         toast.success("Đã tạo dự án mới.");
       }
       setModalOpen(false);
+      router.refresh();
     } finally {
       setSaving(false);
     }
@@ -189,6 +234,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
     if (res.ok) {
       setItems((prev) => prev.filter((x) => x.id !== id));
       toast.success("Đã xóa dự án.");
+      router.refresh();
     }
   };
 
@@ -200,7 +246,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
             Quản lý dự án ({items.length})
           </h1>
           <p className="mt-1 text-sm text-[var(--ink-600)]">
-            Cập nhật thông tin mở bán, pháp lý, hình ảnh và tọa độ bản đồ của từng dự án.
+            Cập nhật thông tin mở bán, pháp lý, mặt bằng, tiến độ và hình ảnh của từng dự án.
           </p>
         </div>
 
@@ -231,8 +277,9 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
               <tr key={p.id}>
                 <td className="p-3.5">
                   <p className="font-semibold text-[var(--navy-900)]">{p.name}</p>
-                  <p className="text-xs text-[var(--ink-600)]">
-                    {p.code} · {p.legalStatus}
+                  <p className="flex flex-wrap gap-x-2 text-xs text-[var(--ink-600)]">
+                    <span>{p.code}</span>
+                    <span>{p.legalStatus}</span>
                   </p>
                 </td>
                 <td className="p-3.5 text-xs text-[var(--ink-700)]">
@@ -282,7 +329,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+          <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-lg">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
               <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
                 {editingId ? "Chỉnh sửa dự án" : "Thêm dự án mới"}
@@ -292,7 +339,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="mt-4 space-y-4">
+            <form onSubmit={handleSave} className="mt-4 space-y-5">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold">Tên dự án *</label>
@@ -308,7 +355,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                   >
                     <option value="OPENING">Đang mở bán</option>
                     <option value="UPCOMING">Sắp mở bán</option>
@@ -323,7 +370,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                   <select
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                   >
                     {regions.map((r) => (
                       <option key={r} value={r}>
@@ -364,16 +411,15 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-semibold">Giá từ (triệu VNĐ)</label>
-                  <input
-                    type="number"
-                    value={priceFromMillion}
-                    onChange={(e) => setPriceFromMillion(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  <PriceMillionInput
+                    valueMillion={priceFromMillion}
+                    transactionType="BUY"
+                    label="Giá khởi điểm"
+                    onChange={setPriceFromMillion}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold">Nhãn giá *</label>
+                  <label className="block text-xs font-semibold">Nhãn giá hiển thị *</label>
                   <input
                     required
                     value={priceLabel}
@@ -457,9 +503,270 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                 </div>
               </div>
 
+              {/* Commute Times Editor */}
+              <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-[var(--navy-900)]">
+                    Thời gian di chuyển tới các điểm trọng yếu
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCommuteTimes((prev) => [...prev, { destination: "", duration: "" }])
+                    }
+                    className="rounded-lg border border-[var(--navy-900)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                  >
+                    + Thêm điểm đến
+                  </button>
+                </div>
+                {commuteTimes.map((c, idx) => (
+                  <div key={idx} className="grid gap-2 sm:grid-cols-[1fr_140px_36px]">
+                    <input
+                      value={c.destination}
+                      onChange={(e) =>
+                        setCommuteTimes((prev) =>
+                          prev.map((row, i) =>
+                            i === idx ? { ...row, destination: e.target.value } : row,
+                          ),
+                        )
+                      }
+                      placeholder="VD: Trung tâm Quận 1"
+                      className="h-9 rounded-lg border border-[var(--border-subtle)] bg-white px-2.5 text-xs"
+                    />
+                    <input
+                      value={c.duration}
+                      onChange={(e) =>
+                        setCommuteTimes((prev) =>
+                          prev.map((row, i) =>
+                            i === idx ? { ...row, duration: e.target.value } : row,
+                          ),
+                        )
+                      }
+                      placeholder="VD: 12 phút"
+                      className="h-9 rounded-lg border border-[var(--border-subtle)] bg-white px-2.5 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCommuteTimes((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      aria-label="Xóa điểm đến"
+                      className="flex h-9 items-center justify-center rounded-lg text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Floorplans Editor */}
+              <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-[var(--navy-900)]">
+                    Mặt bằng các loại căn ({floorplans.length})
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFloorplans((prev) => [
+                        ...prev,
+                        {
+                          id: `fp-${Date.now()}`,
+                          label: "Căn 2 phòng ngủ",
+                          bedrooms: 2,
+                          areaSqm: 78,
+                          priceHint: "Từ 5 tỷ",
+                          image: "/images/seed/floorplan-2pn.svg",
+                          notes: "",
+                        },
+                      ])
+                    }
+                    className="rounded-lg border border-[var(--navy-900)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                  >
+                    + Thêm mặt bằng
+                  </button>
+                </div>
+                {floorplans.map((fp, idx) => (
+                  <div
+                    key={fp.id}
+                    className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-white p-3"
+                  >
+                    <div className="grid gap-2 sm:grid-cols-4">
+                      <input
+                        value={fp.label}
+                        onChange={(e) =>
+                          setFloorplans((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, label: e.target.value } : r)),
+                          )
+                        }
+                        placeholder="Tên loại căn"
+                        className="h-9 rounded-lg border border-[var(--border-subtle)] px-2.5 text-xs sm:col-span-2"
+                      />
+                      <input
+                        type="number"
+                        value={fp.areaSqm}
+                        onChange={(e) =>
+                          setFloorplans((prev) =>
+                            prev.map((r, i) =>
+                              i === idx ? { ...r, areaSqm: Number(e.target.value) || 0 } : r,
+                            ),
+                          )
+                        }
+                        placeholder="Diện tích m²"
+                        className="h-9 rounded-lg border border-[var(--border-subtle)] px-2.5 text-xs"
+                      />
+                      <input
+                        value={fp.priceHint}
+                        onChange={(e) =>
+                          setFloorplans((prev) =>
+                            prev.map((r, i) =>
+                              i === idx ? { ...r, priceHint: e.target.value } : r,
+                            ),
+                          )
+                        }
+                        placeholder="Giá tham chiếu"
+                        className="h-9 rounded-lg border border-[var(--border-subtle)] px-2.5 text-xs"
+                      />
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-[100px_1fr_1fr_36px]">
+                      <input
+                        type="number"
+                        value={fp.bedrooms}
+                        onChange={(e) =>
+                          setFloorplans((prev) =>
+                            prev.map((r, i) =>
+                              i === idx ? { ...r, bedrooms: Number(e.target.value) || 0 } : r,
+                            ),
+                          )
+                        }
+                        placeholder="Số PN"
+                        className="h-9 rounded-lg border border-[var(--border-subtle)] px-2.5 text-xs"
+                      />
+                      <input
+                        value={fp.image}
+                        onChange={(e) =>
+                          setFloorplans((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, image: e.target.value } : r)),
+                          )
+                        }
+                        placeholder="Đường dẫn ảnh sơ đồ"
+                        className="h-9 rounded-lg border border-[var(--border-subtle)] px-2.5 text-xs"
+                      />
+                      <input
+                        value={fp.notes}
+                        onChange={(e) =>
+                          setFloorplans((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, notes: e.target.value } : r)),
+                          )
+                        }
+                        placeholder="Ghi chú thiết kế"
+                        className="h-9 rounded-lg border border-[var(--border-subtle)] px-2.5 text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFloorplans((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        aria-label="Xóa mặt bằng"
+                        className="flex h-9 items-center justify-center rounded-lg text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Timeline Editor */}
+              <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-[var(--navy-900)]">
+                    Các mốc tiến độ xây dựng & pháp lý ({timeline.length})
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTimeline((prev) => [
+                        ...prev,
+                        { phase: "Quý 1/2027", title: "", status: "UPCOMING", detail: "" },
+                      ])
+                    }
+                    className="rounded-lg border border-[var(--navy-900)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                  >
+                    + Thêm mốc tiến độ
+                  </button>
+                </div>
+                {timeline.map((tl, idx) => (
+                  <div
+                    key={idx}
+                    className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-white p-3"
+                  >
+                    <div className="grid gap-2 sm:grid-cols-[120px_1fr_140px_36px]">
+                      <input
+                        value={tl.phase}
+                        onChange={(e) =>
+                          setTimeline((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, phase: e.target.value } : r)),
+                          )
+                        }
+                        placeholder="Thời điểm"
+                        className="h-9 rounded-lg border border-[var(--border-subtle)] px-2.5 text-xs"
+                      />
+                      <input
+                        value={tl.title}
+                        onChange={(e) =>
+                          setTimeline((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, title: e.target.value } : r)),
+                          )
+                        }
+                        placeholder="Tên mốc tiến độ"
+                        className="h-9 rounded-lg border border-[var(--border-subtle)] px-2.5 text-xs"
+                      />
+                      <select
+                        value={tl.status}
+                        onChange={(e) =>
+                          setTimeline((prev) =>
+                            prev.map((r, i) =>
+                              i === idx
+                                ? { ...r, status: e.target.value as TimelineItem["status"] }
+                                : r,
+                            ),
+                          )
+                        }
+                        className="rounded-lg border border-[var(--border-subtle)] px-2 py-1.5 text-xs leading-4"
+                      >
+                        <option value="DONE">Đã xong</option>
+                        <option value="IN_PROGRESS">Đang làm</option>
+                        <option value="UPCOMING">Dự kiến</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTimeline((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        aria-label="Xóa mốc tiến độ"
+                        className="flex h-9 items-center justify-center rounded-lg text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <input
+                      value={tl.detail}
+                      onChange={(e) =>
+                        setTimeline((prev) =>
+                          prev.map((r, i) => (i === idx ? { ...r, detail: e.target.value } : r)),
+                        )
+                      }
+                      placeholder="Mô tả chi tiết hạng mục"
+                      className="h-9 w-full rounded-lg border border-[var(--border-subtle)] px-2.5 text-xs"
+                    />
+                  </div>
+                ))}
+              </div>
+
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-semibold">Từ khóa Google Maps</label>
+                  <label className="block text-xs font-semibold">Từ khóa tìm bản đồ</label>
                   <input
                     value={mapQuery}
                     onChange={(e) => setMapQuery(e.target.value)}
@@ -467,7 +774,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold">Vĩ độ (Latitude)</label>
+                  <label className="block text-xs font-semibold">Vĩ độ bản đồ (tùy chọn)</label>
                   <input
                     type="number"
                     step="0.0001"
@@ -477,7 +784,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold">Kinh độ (Longitude)</label>
+                  <label className="block text-xs font-semibold">Kinh độ bản đồ (tùy chọn)</label>
                   <input
                     type="number"
                     step="0.0001"

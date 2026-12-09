@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Phone, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { LEAD_STATUS_LABELS, LEAD_TYPE_LABELS } from "@/lib/format";
@@ -29,6 +30,7 @@ interface LeadAdminManagerProps {
 }
 
 export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
+  const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [typeFilter, setTypeFilter] = useState("ALL");
@@ -55,6 +57,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
       prev.map((x) => (x.id === id ? { ...x, ...data.item, createdAt: x.createdAt } : x)),
     );
     toast.success(msg);
+    router.refresh();
   };
 
   const handleDelete = async (id: string) => {
@@ -63,6 +66,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
     if (res.ok) {
       setItems((prev) => prev.filter((x) => x.id !== id));
       toast.success("Đã xóa yêu cầu.");
+      router.refresh();
     }
   };
 
@@ -88,7 +92,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-10 rounded-xl border border-[var(--border-subtle)] bg-white px-3 text-sm"
+            className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm leading-5"
           >
             <option value="ALL">Tất cả loại yêu cầu</option>
             {Object.entries(LEAD_TYPE_LABELS).map(([k, l]) => (
@@ -101,7 +105,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-10 rounded-xl border border-[var(--border-subtle)] bg-white px-3 text-sm"
+            className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm leading-5"
           >
             <option value="ALL">Tất cả trạng thái</option>
             {Object.entries(LEAD_STATUS_LABELS).map(([k, l]) => (
@@ -180,7 +184,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                         target="_blank"
                         className="font-medium text-[var(--navy-800)] hover:underline"
                       >
-                        Sản phẩm: {lead.listing.code} — {lead.listing.title}
+                        Sản phẩm: {lead.listing.code} ({lead.listing.title})
                       </Link>
                     )}
                   </div>
@@ -193,7 +197,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                       onChange={(e) =>
                         updateLead(lead.id, { status: e.target.value }, "Đã đổi trạng thái.")
                       }
-                      className="h-9 flex-1 rounded-xl border border-[var(--border-subtle)] bg-white px-3 text-xs font-semibold"
+                      className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs font-semibold leading-4"
                     >
                       {Object.entries(LEAD_STATUS_LABELS).map(([k, l]) => (
                         <option key={k} value={k}>

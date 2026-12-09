@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus, Search, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { ImageUploader } from "@/components/ui/ImageUploader";
+import { PriceMillionInput } from "@/components/admin/PriceMillionInput";
 import {
   formatPriceMillion,
   LISTING_STATUS_LABELS,
@@ -24,6 +26,7 @@ export function ListingAdminManager({
   projects,
   regions,
 }: ListingAdminManagerProps) {
+  const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -38,7 +41,7 @@ export function ListingAdminManager({
   const [region, setRegion] = useState(regions[0] || "TP.HCM");
   const [district, setDistrict] = useState("");
   const [address, setAddress] = useState("");
-  const [priceMillion, setPriceMillion] = useState("");
+  const [priceMillionValue, setPriceMillionValue] = useState<number | null>(null);
   const [areaSqm, setAreaSqm] = useState("75");
   const [bedrooms, setBedrooms] = useState("2");
   const [bathrooms, setBathrooms] = useState("2");
@@ -58,7 +61,7 @@ export function ListingAdminManager({
     setRegion(regions[0] || "TP.HCM");
     setDistrict("");
     setAddress("");
-    setPriceMillion("");
+    setPriceMillionValue(null);
     setAreaSqm("75");
     setBedrooms("2");
     setBathrooms("2");
@@ -80,11 +83,7 @@ export function ListingAdminManager({
     setRegion(item.region);
     setDistrict(item.district);
     setAddress(item.address);
-    setPriceMillion(
-      item.priceMillion !== null && item.priceMillion !== undefined
-        ? String(item.priceMillion)
-        : "",
-    );
+    setPriceMillionValue(item.priceMillion ?? null);
     setAreaSqm(String(item.areaSqm));
     setBedrooms(item.bedrooms !== null ? String(item.bedrooms) : "");
     setBathrooms(item.bathrooms !== null ? String(item.bathrooms) : "");
@@ -108,7 +107,7 @@ export function ListingAdminManager({
       region,
       district,
       address,
-      priceMillion: priceMillion.trim() ? Number(priceMillion) : null,
+      priceMillion: priceMillionValue,
       areaSqm: Number(areaSqm),
       bedrooms: bedrooms.trim() ? Number(bedrooms) : null,
       bathrooms: bathrooms.trim() ? Number(bathrooms) : null,
@@ -144,6 +143,7 @@ export function ListingAdminManager({
         toast.success("Đã tạo sản phẩm mới.");
       }
       setModalOpen(false);
+      router.refresh();
     } finally {
       setSaving(false);
     }
@@ -162,6 +162,7 @@ export function ListingAdminManager({
     }
     setItems((prev) => prev.map((x) => (x.id === id ? { ...x, ...data.item } : x)));
     toast.success(okText);
+    router.refresh();
   };
 
   const handleDelete = async (id: string, itemTitle: string) => {
@@ -170,6 +171,7 @@ export function ListingAdminManager({
     if (res.ok) {
       setItems((prev) => prev.filter((x) => x.id !== id));
       toast.success("Đã xóa sản phẩm.");
+      router.refresh();
     }
   };
 
@@ -218,7 +220,7 @@ export function ListingAdminManager({
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 rounded-xl border border-[var(--border-subtle)] bg-white px-3 text-sm"
+          className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm leading-5"
         >
           <option value="ALL">Tất cả trạng thái</option>
           {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
@@ -246,8 +248,10 @@ export function ListingAdminManager({
               <tr key={item.id} className="hover:bg-[var(--surface-bg)]/50">
                 <td className="p-3.5">
                   <p className="font-semibold text-[var(--navy-900)]">{item.title}</p>
-                  <p className="text-xs text-[var(--ink-600)]">
-                    {item.code} · {TRANSACTION_LABELS[item.transactionType]} · {item.areaSqm} m²
+                  <p className="flex flex-wrap gap-x-2.5 text-xs text-[var(--ink-600)]">
+                    <span>{item.code}</span>
+                    <span>{TRANSACTION_LABELS[item.transactionType]}</span>
+                    <span>{item.areaSqm} m²</span>
                   </p>
                 </td>
                 <td className="p-3.5 text-xs text-[var(--ink-700)]">
@@ -263,7 +267,7 @@ export function ListingAdminManager({
                     onChange={(e) =>
                       quickPatch(item.id, { status: e.target.value }, "Đã cập nhật trạng thái.")
                     }
-                    className="h-8 rounded-lg border border-[var(--border-subtle)] bg-white px-2 text-xs font-medium"
+                    className="rounded-lg border border-[var(--border-subtle)] bg-white px-2 py-1.5 text-xs font-medium leading-4"
                   >
                     {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
                       <option key={k} value={k}>
@@ -352,7 +356,7 @@ export function ListingAdminManager({
                   <select
                     value={transactionType}
                     onChange={(e) => setTransactionType(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                   >
                     <option value="BUY">Mua bán</option>
                     <option value="RENT">Cho thuê</option>
@@ -372,7 +376,7 @@ export function ListingAdminManager({
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                   >
                     {Object.entries(LISTING_STATUS_LABELS).map(([k, l]) => (
                       <option key={k} value={k}>
@@ -389,7 +393,7 @@ export function ListingAdminManager({
                   <select
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                   >
                     {regions.map((r) => (
                       <option key={r} value={r}>
@@ -412,7 +416,7 @@ export function ListingAdminManager({
                   <select
                     value={projectId}
                     onChange={(e) => setProjectId(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                   >
                     <option value="">Không gắn dự án</option>
                     {projects.map((p) => (
@@ -435,15 +439,12 @@ export function ListingAdminManager({
               </div>
 
               <div className="grid gap-3 sm:grid-cols-4">
-                <div>
-                  <label className="block text-xs font-semibold">Giá (triệu VNĐ)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={priceMillion}
-                    onChange={(e) => setPriceMillion(e.target.value)}
-                    placeholder="Thỏa thuận nếu trống"
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                <div className="sm:col-span-2">
+                  <PriceMillionInput
+                    valueMillion={priceMillionValue}
+                    transactionType={transactionType}
+                    label="Mức giá"
+                    onChange={setPriceMillionValue}
                   />
                 </div>
                 <div>
@@ -457,23 +458,25 @@ export function ListingAdminManager({
                     className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold">PN</label>
-                  <input
-                    type="number"
-                    value={bedrooms}
-                    onChange={(e) => setBedrooms(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">WC</label>
-                  <input
-                    type="number"
-                    value={bathrooms}
-                    onChange={(e) => setBathrooms(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-semibold">PN</label>
+                    <input
+                      type="number"
+                      value={bedrooms}
+                      onChange={(e) => setBedrooms(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-2.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold">WC</label>
+                    <input
+                      type="number"
+                      value={bathrooms}
+                      onChange={(e) => setBathrooms(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-2.5 text-sm"
+                    />
+                  </div>
                 </div>
               </div>
 

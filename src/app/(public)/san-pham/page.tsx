@@ -44,9 +44,8 @@ export default async function ListingsPage({
     <div className="py-10 sm:py-14">
       <div className="container-logen">
         <div className="mb-8 max-w-2xl">
-          <p className="text-xs font-semibold text-[var(--gold-600)]">Giỏ hàng đã kiểm duyệt</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Sản phẩm mua bán & cho thuê
+          <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
+            Sản phẩm mua bán và cho thuê
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
             Mỗi bất động sản đều hiển thị rõ tình trạng pháp lý, diện tích thực và được xác minh thông tin trước khi đăng tải.

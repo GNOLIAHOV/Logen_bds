@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { FileCheck2, Landmark, Scale } from "lucide-react";
 import { LeadForm } from "@/components/public/LeadForm";
 import { LegalDossierWorkbench } from "@/components/public/LegalDossierWorkbench";
+import { getSiteSettings } from "@/lib/site-settings";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Dịch vụ pháp lý & Bàn hồ sơ giao dịch",
@@ -13,7 +16,7 @@ export default async function ServicesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const sp = await searchParams;
+  const [sp, settings] = await Promise.all([searchParams, getSiteSettings()]);
   const initialScenarioId =
     typeof sp.tinh_huong === "string" ? sp.tinh_huong : undefined;
 
@@ -21,12 +24,11 @@ export default async function ServicesPage({
     <div className="py-10 sm:py-14">
       <div className="container-logen space-y-12">
         <div className="max-w-3xl">
-          <p className="text-xs font-semibold text-[var(--gold-600)]">Dịch vụ pháp lý giao dịch</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Kiểm tra hồ sơ, công chứng & đăng bộ trọn quy trình
+          <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
+            Kiểm tra hồ sơ, công chứng và đăng bộ
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-            Sử dụng Bàn hồ sơ giao dịch bên dưới để xem rõ từng loại giấy tờ cần chuẩn bị, phần việc bạn tự làm và phần việc đội ngũ chuyên môn đảm nhận.
+            Sử dụng bàn hồ sơ giao dịch bên dưới để xem từng loại giấy tờ cần chuẩn bị, phần việc bạn tự làm và phần việc {settings.brandName} hỗ trợ.
           </p>
         </div>
 
@@ -60,7 +62,10 @@ export default async function ServicesPage({
           </div>
         </div>
 
-        <LegalDossierWorkbench initialScenarioId={initialScenarioId} />
+        <LegalDossierWorkbench
+          initialScenarioId={initialScenarioId}
+          brandName={settings.brandName}
+        />
 
         <div className="mx-auto max-w-3xl">
           <LeadForm

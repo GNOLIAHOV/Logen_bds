@@ -74,7 +74,7 @@ export const leadCreateSchema = z.object({
   projectId: z.string().trim().optional().nullable(),
   listingId: z.string().trim().optional().nullable(),
   consent: z.literal(true, {
-    errorMap: () => ({ message: "Bạn cần đồng ý để Logen liên hệ hỗ trợ." }),
+    errorMap: () => ({ message: "Bạn cần đồng ý để được liên hệ hỗ trợ." }),
   }),
   website: z.string().max(0, "Invalid submission").optional().default(""),
 });

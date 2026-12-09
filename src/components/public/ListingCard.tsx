@@ -51,7 +51,7 @@ export function ListingCard({ listing, layout = "grid" }: ListingCardProps) {
 
   return (
     <article
-      className={`group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm transition-shadow hover:shadow-md ${
+      className={`overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md ${
         layout === "list" ? "grid md:grid-cols-[300px_1fr]" : "flex flex-col"
       }`}
     >
@@ -60,7 +60,7 @@ export function ListingCard({ listing, layout = "grid" }: ListingCardProps) {
           <img
             src={coverImage}
             alt={listing.title}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover"
           />
         </Link>
 

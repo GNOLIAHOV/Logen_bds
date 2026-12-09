@@ -40,15 +40,12 @@ export default async function HomePage() {
         <div className="absolute inset-0">
           <img
             src="/images/seed/hero-tower.png"
-            alt="Kiến trúc dự án bất động sản LOGEN"
+            alt={`Kiến trúc dự án bất động sản ${settings.brandName}`}
             className="h-full w-full object-cover object-center opacity-80"
           />
           <div
             className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(95deg, rgba(11,27,43,0.92) 0%, rgba(11,27,43,0.72) 50%, rgba(11,27,43,0.22) 100%)",
-            }}
+            style={{ background: "var(--hero-scrim)" }}
           />
         </div>
 
@@ -92,8 +89,7 @@ export default async function HomePage() {
         <div className="container-logen">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold text-[var(--gold-600)]">Danh mục sản phẩm</p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
                 Sản phẩm đang mở ({activeListingCount} tin đã duyệt)
               </h2>
             </div>
@@ -119,8 +115,7 @@ export default async function HomePage() {
         <div className="container-logen">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold text-[var(--gold-600)]">Dự án tiêu biểu</p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
                 Dự án nổi bật ({projectCount} dự án)
               </h2>
             </div>
@@ -145,9 +140,6 @@ export default async function HomePage() {
       <section className="bg-[var(--navy-950)] py-14 text-white sm:py-16">
         <div className="container-logen grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-5">
-            <p className="text-xs font-semibold text-[var(--gold-400)]">
-              Pháp lý giao dịch minh bạch
-            </p>
             <h2 className="font-display text-2xl font-bold leading-snug sm:text-3xl">
               Rà soát hồ sơ trước khi đặt cọc và đồng hành trọn quy trình công chứng
             </h2>
@@ -225,9 +217,8 @@ export default async function HomePage() {
         <div className="container-logen">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold text-[var(--gold-600)]">Góc nhìn & Hướng dẫn</p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
-                Tin tức & kinh nghiệm giao dịch
+              <h2 className="font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
+                Tin tức và kinh nghiệm giao dịch
               </h2>
             </div>
             <Link
@@ -243,7 +234,7 @@ export default async function HomePage() {
             {latestArticles.map((art) => (
               <article
                 key={art.id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm"
+                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md"
               >
                 <Link
                   href={`/tin-tuc/${art.slug}`}
@@ -252,7 +243,7 @@ export default async function HomePage() {
                   <img
                     src={art.coverImage}
                     alt={art.title}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full object-cover"
                   />
                 </Link>
                 <div className="flex flex-1 flex-col justify-between p-5">

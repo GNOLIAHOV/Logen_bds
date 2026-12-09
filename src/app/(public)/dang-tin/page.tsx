@@ -17,7 +17,7 @@ const SUBMISSION_STEPS = [
   },
   {
     num: "02",
-    title: "Admin gọi xác minh",
+    title: "Chuyên viên gọi xác minh",
     desc: "Bộ phận phụ trách liên hệ qua số điện thoại bạn cung cấp để xác nhận quyền đăng bán và giá kỳ vọng.",
   },
   {
@@ -28,7 +28,7 @@ const SUBMISSION_STEPS = [
   {
     num: "04",
     title: "Tin hiển thị công khai",
-    desc: "Chỉ khi đạt thẩm định mới mở hiển thị lên giỏ hàng; nếu thiếu thông tin, Admin sẽ báo để bổ sung giúp bạn.",
+    desc: "Chỉ khi đạt thẩm định mới mở hiển thị lên giỏ hàng; nếu thiếu thông tin, bộ phận kiểm duyệt sẽ báo để bổ sung giúp bạn.",
   },
 ];
 
@@ -39,8 +39,7 @@ export default async function SubmitListingPage() {
     <div className="py-10 sm:py-14">
       <div className="container-logen space-y-10">
         <div className="max-w-3xl">
-          <p className="text-xs font-semibold text-[var(--gold-600)]">Dành cho chủ sở hữu</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
+          <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
             Gửi tin bất động sản kiểm duyệt
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
@@ -48,9 +47,10 @@ export default async function SubmitListingPage() {
           </p>
         </div>
 
-        {/* 4-stage journey */}
         <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--navy-950)] p-6 text-white">
-          <p className="text-xs font-bold text-[var(--gold-400)]">ĐƯỜNG ĐI CỦA MỘT TIN</p>
+          <h2 className="font-display text-lg font-bold text-[var(--gold-400)]">
+            Đường đi của một tin đăng
+          </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SUBMISSION_STEPS.map((s) => (
               <div key={s.num} className="rounded-xl border border-white/10 bg-white/5 p-4">
@@ -65,6 +65,7 @@ export default async function SubmitListingPage() {
         </section>
 
         <ListingSubmissionForm
+          brandName={settings.brandName}
           regions={settings.regions}
           hotline={settings.hotline}
           zaloUrl={settings.zaloUrl}

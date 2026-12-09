@@ -51,10 +51,10 @@ export function AdminLoginForm({ nextPath = "/admin" }: AdminLoginFormProps) {
           <Building2 className="h-6 w-6" aria-hidden="true" />
         </span>
         <div>
-          <p className="text-xs font-bold text-[var(--gold-600)]">CỔNG QUẢN TRỊ NỘI BỘ</p>
           <h1 className="font-display text-xl font-extrabold text-[var(--navy-900)]">
-            Đăng nhập Admin
+            Đăng nhập cổng quản trị
           </h1>
+          <p className="text-xs text-[var(--ink-600)]">Khu vực quản lý nội bộ</p>
         </div>
       </div>
 

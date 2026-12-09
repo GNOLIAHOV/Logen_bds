@@ -17,6 +17,7 @@ import { ImageUploader } from "@/components/ui/ImageUploader";
 import { formatPriceMillion } from "@/lib/format";
 
 interface ListingSubmissionFormProps {
+  brandName?: string;
   regions: string[];
   hotline: string;
   zaloUrl: string;
@@ -57,12 +58,13 @@ const PREP_LEGAL_OPTIONS = [
     label: "Giấy tờ khác / Cần kiểm tra thêm",
     docs: [
       "Chụp hiện có giấy tờ mua bán, biên bản bàn giao hoặc vi bằng (nếu có)",
-      "Địa chỉ cụ thể để Logen hỗ trợ kiểm tra quy hoạch sơ bộ",
+      "Địa chỉ cụ thể để chuyên viên hỗ trợ kiểm tra quy hoạch sơ bộ",
     ],
   },
 ];
 
 export function ListingSubmissionForm({
+  brandName = "LOGEN",
   regions,
   hotline,
   zaloUrl,
@@ -108,8 +110,8 @@ export function ListingSubmissionForm({
 
   const previewTitle =
     title.trim() ||
-    `${transactionType === "BUY" ? "Bán" : "Cho thuê"} ${propertyType} ${areaSqm || "—"}m² tại ${
-      district.trim() || "..."
+    `${transactionType === "BUY" ? "Bán" : "Cho thuê"} ${propertyType} ${areaSqm || "..."}m² tại ${
+      district.trim() || "…"
     }, ${region}`;
 
   const activePrep =
@@ -171,7 +173,7 @@ export function ListingSubmissionForm({
         return;
       }
 
-      toast.success("Đã gửi tin đăng thành công! Hồ sơ đang chờ Admin duyệt.");
+      toast.success("Đã gửi tin đăng thành công! Hồ sơ đang chờ bộ phận kiểm duyệt.");
       setSubmittedResult({
         submissionCode: data.submissionCode,
         title: data.title,
@@ -200,7 +202,7 @@ export function ListingSubmissionForm({
             </strong>
           </p>
           <p className="mt-3 text-sm leading-relaxed text-[var(--ink-700)]">
-            Tin <strong>{submittedResult.title}</strong> đang ở trạng thái <strong>Chờ kiểm duyệt</strong>. Admin sẽ gọi điện xác minh thông tin, đối chiếu giấy tờ pháp lý trước khi đăng công khai lên giỏ hàng.
+            Tin <strong>{submittedResult.title}</strong> đang ở trạng thái <strong>Chờ kiểm duyệt</strong>. Chuyên viên của {brandName} sẽ gọi điện xác minh thông tin, đối chiếu giấy tờ pháp lý trước khi đăng công khai lên giỏ hàng.
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -237,9 +239,8 @@ export function ListingSubmissionForm({
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-bold text-[var(--gold-600)]">TRƯỚC KHI GỬI</p>
-            <h2 className="mt-1 font-display text-xl font-bold text-[var(--navy-900)]">
-              Chuẩn bị nhanh giấy tờ theo hiện trạng tài sản
+            <h2 className="font-display text-xl font-bold text-[var(--navy-900)]">
+              Chuẩn bị nhanh giấy tờ trước khi gửi
             </h2>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold-100)] px-3 py-1 text-xs font-semibold text-[var(--navy-900)]">
@@ -340,7 +341,7 @@ export function ListingSubmissionForm({
                   id="sub-type"
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 >
                   <option value="Căn hộ">Căn hộ</option>
                   <option value="Nhà phố">Nhà phố</option>
@@ -360,7 +361,7 @@ export function ListingSubmissionForm({
                   id="sub-region"
                   value={region}
                   onChange={(e) => setRegion(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 >
                   {regions.map((r) => (
                     <option key={r} value={r}>
@@ -380,7 +381,7 @@ export function ListingSubmissionForm({
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
                   placeholder="VD: TP. Thủ Đức hoặc Quận 7"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 />
                 {errors.district && (
                   <p className="mt-1 text-xs text-[var(--danger-700)]">{errors.district}</p>
@@ -417,7 +418,7 @@ export function ListingSubmissionForm({
                   step={0.5}
                   value={areaSqm}
                   onChange={(e) => setAreaSqm(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 />
                 {errors.areaSqm && (
                   <p className="mt-1 text-xs text-[var(--danger-700)]">{errors.areaSqm}</p>
@@ -435,7 +436,7 @@ export function ListingSubmissionForm({
                   max={20}
                   value={bedrooms}
                   onChange={(e) => setBedrooms(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 />
               </div>
 
@@ -450,7 +451,7 @@ export function ListingSubmissionForm({
                   max={20}
                   value={bathrooms}
                   onChange={(e) => setBathrooms(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 />
               </div>
 
@@ -462,7 +463,7 @@ export function ListingSubmissionForm({
                   id="sub-orient"
                   value={orientation}
                   onChange={(e) => setOrientation(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-2.5 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-2.5 py-2 text-sm leading-5"
                 >
                   <option value="">Chưa rõ</option>
                   <option value="Đông">Đông</option>
@@ -536,7 +537,7 @@ export function ListingSubmissionForm({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Để trống để hệ thống tự gợi ý tiêu đề chuẩn"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 />
               </div>
             </div>
@@ -579,8 +580,8 @@ export function ListingSubmissionForm({
                 mode="private"
                 values={privateDocImages}
                 maxFiles={4}
-                label="Ảnh giấy tờ pháp lý để Admin đối chiếu (tùy chọn — tuyệt đối bảo mật)"
-                helperText="Ảnh này được lưu ở vùng riêng tư, chỉ Admin xem khi thẩm định và không bao giờ hiển thị công khai."
+                label="Ảnh giấy tờ pháp lý để bộ phận kiểm duyệt đối chiếu (tùy chọn, bảo mật riêng)"
+                helperText="Ảnh này được lưu ở vùng riêng tư, chỉ bộ phận kiểm duyệt xem khi thẩm định và không bao giờ hiển thị công khai."
                 onChange={setPrivateDocImages}
               />
             </div>
@@ -606,7 +607,7 @@ export function ListingSubmissionForm({
               3. Thông tin liên hệ chủ nhà (bảo mật nội bộ)
             </h2>
             <p className="text-xs text-[var(--ink-600)]">
-              Số điện thoại và email của bạn chỉ dùng để Admin gọi xác minh và làm việc trực tiếp, không hiển thị công khai trên website.
+              Số điện thoại và email của bạn chỉ dùng để chuyên viên gọi xác minh và làm việc trực tiếp, không hiển thị công khai trên website.
             </p>
 
             <div className="grid gap-3 sm:grid-cols-3">
@@ -620,7 +621,7 @@ export function ListingSubmissionForm({
                   value={ownerName}
                   onChange={(e) => setOwnerName(e.target.value)}
                   placeholder="Nguyễn Văn A"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 />
                 {errors.ownerName && (
                   <p className="mt-1 text-xs text-[var(--danger-700)]">{errors.ownerName}</p>
@@ -637,7 +638,7 @@ export function ListingSubmissionForm({
                   value={ownerPhone}
                   onChange={(e) => setOwnerPhone(e.target.value)}
                   placeholder="0901 234 567"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 />
                 {errors.ownerPhone && (
                   <p className="mt-1 text-xs text-[var(--danger-700)]">{errors.ownerPhone}</p>
@@ -654,7 +655,7 @@ export function ListingSubmissionForm({
                   value={ownerEmail}
                   onChange={(e) => setOwnerEmail(e.target.value)}
                   placeholder="email@example.com"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 />
               </div>
             </div>
@@ -668,7 +669,7 @@ export function ListingSubmissionForm({
                   className="mt-0.5 h-4 w-4 accent-[var(--navy-900)]"
                 />
                 <span>
-                  Tôi xác nhận mình là chủ sở hữu hoặc người được ủy quyền hợp pháp và đồng ý để Admin kiểm duyệt trước khi hiển thị tin lên website.
+                  Tôi xác nhận mình là chủ sở hữu hoặc người được ủy quyền hợp pháp và đồng ý để bộ phận kiểm duyệt xác minh trước khi hiển thị tin lên website.
                 </span>
               </label>
               {errors.consent && (
@@ -695,9 +696,11 @@ export function ListingSubmissionForm({
         <aside className="h-fit space-y-4 lg:sticky lg:top-24">
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-bold text-[var(--gold-600)]">XEM TRƯỚC THẺ TIN</span>
+              <h2 className="font-display text-sm font-bold text-[var(--navy-900)]">
+                Xem trước thẻ tin
+              </h2>
               <span className="rounded-full bg-[var(--warning-100)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--warning-700)]">
-                Chưa đăng — Chờ duyệt
+                Chưa đăng (Chờ duyệt)
               </span>
             </div>
 
@@ -732,7 +735,7 @@ export function ListingSubmissionForm({
                   <span className="font-display text-lg font-bold text-[var(--navy-900)]">
                     {formatPriceMillion(computedPriceMillion, transactionType)}
                   </span>
-                  <span className="text-xs text-[var(--ink-600)]">{areaSqm || "—"} m²</span>
+                  <span className="text-xs text-[var(--ink-600)]">{areaSqm || "Chưa rõ"} m²</span>
                 </div>
               </div>
             </div>

@@ -31,7 +31,7 @@ export function ProjectCard({ project, layout = "grid" }: ProjectCardProps) {
 
   return (
     <article
-      className={`group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm transition-shadow hover:shadow-md ${
+      className={`overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md ${
         layout === "list" ? "grid md:grid-cols-[320px_1fr]" : "flex flex-col"
       }`}
     >
@@ -40,7 +40,7 @@ export function ProjectCard({ project, layout = "grid" }: ProjectCardProps) {
           <img
             src={coverImage}
             alt={project.name}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover"
           />
         </Link>
         <div className="absolute left-3 top-3">

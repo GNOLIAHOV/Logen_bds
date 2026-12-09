@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { ImageUploader } from "@/components/ui/ImageUploader";
@@ -22,6 +23,7 @@ export interface AdminArticleRecord {
 }
 
 export function ArticleAdminManager({ initialItems }: { initialItems: AdminArticleRecord[] }) {
+  const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -100,6 +102,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
         toast.success("Đã tạo bài viết mới.");
       }
       setModalOpen(false);
+      router.refresh();
     } finally {
       setSaving(false);
     }
@@ -111,6 +114,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
     if (res.ok) {
       setItems((prev) => prev.filter((x) => x.id !== id));
       toast.success("Đã xóa bài viết.");
+      router.refresh();
     }
   };
 
@@ -218,7 +222,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                   >
                     <option value="THI_TRUONG">Thị trường</option>
                     <option value="PHAP_LY">Pháp lý và thủ tục</option>
@@ -230,7 +234,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                   >
                     <option value="PUBLISHED">Xuất bản</option>
                     <option value="DRAFT">Bản nháp</option>
@@ -243,7 +247,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                     min={1}
                     value={readingMinutes}
                     onChange={(e) => setReadingMinutes(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                   />
                 </div>
               </div>
@@ -261,7 +265,9 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
 
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold">Nội dung (Markdown) *</label>
+                  <label className="text-xs font-semibold">
+                    Nội dung bài viết (dùng ## cho tiêu đề mục, dấu - cho danh sách) *
+                  </label>
                   <button
                     type="button"
                     onClick={() => setPreviewTab((v) => !v)}

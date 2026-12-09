@@ -208,7 +208,7 @@ export function ImageUploader({
                       <span>{idx === 0 ? "Ảnh bìa" : "Đặt bìa"}</span>
                     </button>
                   ) : (
-                    <span className="text-[11px] text-[var(--ink-600)]">Chỉ Admin xem</span>
+                    <span className="text-[11px] text-[var(--ink-600)]">Chỉ bộ phận kiểm duyệt xem</span>
                   )}
                   <button
                     type="button"

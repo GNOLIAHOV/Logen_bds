@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, ClipboardCheck, Home, Users } from "lucide-react";
+import { ArrowRight, Building2, ClipboardCheck, Home, Users } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { formatPriceMillion, LEAD_TYPE_LABELS, LISTING_STATUS_LABELS } from "@/lib/format";
 
@@ -107,9 +107,10 @@ export default async function AdminDashboardPage() {
             </h2>
             <Link
               href="/admin/duyet-tin"
-              className="text-xs font-semibold text-[var(--navy-700)] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--navy-700)] hover:underline"
             >
-              Mở bàn duyệt tin →
+              <span>Mở bàn duyệt tin</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -125,9 +126,10 @@ export default async function AdminDashboardPage() {
                     <p className="truncate text-sm font-semibold text-[var(--ink-900)]">
                       {item.title}
                     </p>
-                    <p className="mt-0.5 text-xs text-[var(--ink-600)]">
-                      {item.submissionCode || item.code} · {item.ownerName} ({item.ownerPhone}) ·{" "}
-                      {formatPriceMillion(item.priceMillion, item.transactionType)}
+                    <p className="mt-0.5 flex flex-wrap gap-x-2.5 text-xs text-[var(--ink-600)]">
+                      <span>{item.submissionCode || item.code}</span>
+                      <span>{item.ownerName} ({item.ownerPhone})</span>
+                      <span>{formatPriceMillion(item.priceMillion, item.transactionType)}</span>
                     </p>
                   </div>
                   <Link
@@ -150,9 +152,10 @@ export default async function AdminDashboardPage() {
             </h2>
             <Link
               href="/admin/khach-hang"
-              className="text-xs font-semibold text-[var(--navy-700)] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--navy-700)] hover:underline"
             >
-              Xem tất cả khách →
+              <span>Xem tất cả khách</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -166,12 +169,13 @@ export default async function AdminDashboardPage() {
                 <li key={lead.id} className="flex items-center justify-between gap-3 py-3.5">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[var(--ink-900)]">
-                      {lead.fullName} — {lead.phone}
+                      {lead.fullName} ({lead.phone})
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-[var(--ink-600)]">
-                      {LEAD_TYPE_LABELS[lead.type] || lead.type} · {lead.topic}
-                      {lead.listing ? ` · ${lead.listing.code}` : ""}
-                      {lead.project ? ` · ${lead.project.name}` : ""}
+                    <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-[var(--ink-600)]">
+                      <span>{LEAD_TYPE_LABELS[lead.type] || lead.type}</span>
+                      <span>{lead.topic}</span>
+                      {lead.listing && <span>{lead.listing.code}</span>}
+                      {lead.project && <span>{lead.project.name}</span>}
                     </p>
                   </div>
                   <Link

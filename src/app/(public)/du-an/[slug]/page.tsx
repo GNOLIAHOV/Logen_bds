@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  ArrowRight,
   Building2,
   Calendar,
   CheckCircle2,
   Clock,
-  ExternalLink,
   MapPin,
   ShieldCheck,
 } from "lucide-react";
@@ -14,6 +14,7 @@ import { FloorplanSwitcher, type ProjectFloorplan } from "@/components/public/Fl
 import { LeadForm } from "@/components/public/LeadForm";
 import { ListingCard } from "@/components/public/ListingCard";
 import { MortgageCalculator } from "@/components/public/MortgageCalculator";
+import { ProjectMapBox } from "@/components/public/ProjectMapBox";
 import { PropertyGallery } from "@/components/public/PropertyGallery";
 import { prisma } from "@/lib/db";
 import { PROJECT_STATUS_LABELS, safeParseJsonArray } from "@/lib/format";
@@ -208,20 +209,9 @@ export default async function ProjectDetailPage({
 
             {/* Location & Commute */}
             <section id="vi-tri" className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-display text-xl font-bold text-[var(--navy-900)]">
-                  Vị trí & thời gian di chuyển
-                </h2>
-                <a
-                  href={googleMapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--navy-900)] px-3.5 py-1.5 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--navy-900)] hover:text-white"
-                >
-                  <span>Mở trên Google Maps</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
+              <h2 className="font-display text-xl font-bold text-[var(--navy-900)]">
+                Vị trí và thời gian di chuyển
+              </h2>
 
               {commuteTimes.length > 0 && (
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -240,16 +230,12 @@ export default async function ProjectDetailPage({
                 </div>
               )}
 
-              {osmEmbedUrl && (
-                <div className="mt-5 overflow-hidden rounded-xl border border-[var(--border-subtle)]">
-                  <iframe
-                    title={`Bản đồ vị trí ${project.name}`}
-                    src={osmEmbedUrl}
-                    className="h-72 w-full border-0"
-                    loading="lazy"
-                  />
-                </div>
-              )}
+              <ProjectMapBox
+                projectName={project.name}
+                address={project.address}
+                googleMapsUrl={googleMapsUrl}
+                osmEmbedUrl={osmEmbedUrl}
+              />
             </section>
 
             {/* Amenities */}
@@ -354,9 +340,10 @@ export default async function ProjectDetailPage({
               </h2>
               <Link
                 href="/san-pham"
-                className="text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
               >
-                Xem thêm sản phẩm →
+                <span>Xem thêm sản phẩm</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
             <div className="grid-cards-3 mt-6">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 
 export const metadata: Metadata = {
@@ -19,9 +20,10 @@ export default async function AdminLoginPage({
       <AdminLoginForm nextPath={nextPath} />
       <Link
         href="/"
-        className="mt-6 text-xs font-medium text-white/75 hover:text-white"
+        className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-white/75 hover:text-white"
       >
-        ← Quay lại trang công khai
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Quay lại trang công khai</span>
       </Link>
     </main>
   );

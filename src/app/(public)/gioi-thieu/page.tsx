@@ -7,10 +7,13 @@ import { getSiteSettings } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Giới thiệu",
-  description: "Cách LOGEN làm việc, thẩm định hồ sơ pháp lý và đồng hành trong từng giao dịch bất động sản.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    title: "Giới thiệu",
+    description: `Cách ${settings.brandName} làm việc, thẩm định hồ sơ pháp lý và đồng hành trong từng giao dịch bất động sản.`,
+  };
+}
 
 const PROCESS_STEPS = [
   {
@@ -50,13 +53,12 @@ export default async function AboutPage() {
       <section className="bg-[var(--navy-950)] py-14 text-white sm:py-20">
         <div className="container-logen grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="text-xs font-semibold text-[var(--gold-400)]">Về {settings.brandName}</p>
-            <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-              Môi giới bất động sản đặt pháp lý và sự rõ ràng lên hàng đầu
+            <h1 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+              Môi giới đặt pháp lý lên hàng đầu
             </h1>
             <p className="mt-4 text-base leading-relaxed text-white/80">
-              {settings.brandName} tập trung phục vụ khách hàng tại{" "}
-              <strong className="text-white">{settings.regions.join(" và ")}</strong> với triết lý đơn giản: thông tin rao bán phải khớp thực tế, hồ sơ phải kiểm tra trước khi xuống tiền và người mua lẫn chủ nhà đều được bảo vệ công bằng.
+              {settings.brandName} phục vụ tại{" "}
+              <strong className="text-white">{settings.regions.join(" và ")}</strong>: thông tin khớp thực tế, kiểm tra hồ sơ trước khi cọc và bảo vệ công bằng hai bên.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -79,7 +81,7 @@ export default async function AboutPage() {
             <div className="aspect-[16/10] w-full overflow-hidden">
               <img
                 src="/images/seed/project-river-city.png"
-                alt="Không gian dự án bất động sản do LOGEN tư vấn"
+                alt={`Không gian dự án bất động sản do ${settings.brandName} tư vấn`}
                 className="h-full w-full object-cover"
               />
             </div>
@@ -91,9 +93,8 @@ export default async function AboutPage() {
       <section className="py-14 sm:py-16">
         <div className="container-logen">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[var(--gold-600)]">Ba mảng hoạt động chính</p>
-            <h2 className="mt-1 font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
-              Đồng hành trọn vòng đời một giao dịch
+            <h2 className="font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
+              Ba mảng hoạt động chính
             </h2>
           </div>
 
@@ -134,7 +135,6 @@ export default async function AboutPage() {
         <div className="container-logen">
           <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.4fr]">
             <div className="space-y-4">
-              <p className="text-xs font-semibold text-[var(--gold-600)]">Cách {settings.brandName} làm việc</p>
               <h2 className="font-display text-2xl font-bold leading-snug text-[var(--navy-900)] sm:text-3xl">
                 Quy trình một giao dịch tại {settings.brandName}
               </h2>

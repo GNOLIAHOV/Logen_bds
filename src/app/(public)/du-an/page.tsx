@@ -29,9 +29,8 @@ export default async function ProjectsPage({
     <div className="py-10 sm:py-14">
       <div className="container-logen">
         <div className="mb-8 max-w-2xl">
-          <p className="text-xs font-semibold text-[var(--gold-600)]">Danh mục dự án</p>
-          <h1 className="mt-1 font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Các dự án tại {settings.regions.join(" & ")}
+          <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
+            Dự án tại {settings.regions.join(" và ")}
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
             Lọc theo trạng thái mở bán, khu vực, loại hình và xem đầy đủ thông số pháp lý, mặt bằng và tiến độ thực tế.

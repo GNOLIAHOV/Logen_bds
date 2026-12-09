@@ -21,7 +21,9 @@ const PRODUCT_SUBMENU = [
   { href: "/san-pham?nhu_cau=BUY", label: "Mua bán" },
   { href: "/san-pham?nhu_cau=RENT", label: "Cho thuê" },
   { href: "/san-pham?loai=Căn hộ", label: "Căn hộ" },
-  { href: "/san-pham?loai=Nhà phố", label: "Nhà phố & Biệt thự" },
+  { href: "/san-pham?loai=Nhà phố", label: "Nhà phố" },
+  { href: "/san-pham?loai=Biệt thự", label: "Biệt thự" },
+  { href: "/san-pham?loai=Đất nền", label: "Đất nền" },
 ];
 
 const TRAILING_LINKS = [
@@ -90,7 +92,7 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
               <ChevronDown className="h-4 w-4" aria-hidden="true" />
             </button>
             {dropdownOpen && (
-              <div className="absolute left-0 top-full w-56 rounded-xl border border-white/15 bg-[var(--navy-900)] p-1.5 shadow-xl">
+              <div className="absolute left-0 top-full w-56 rounded-xl border border-white/15 bg-[var(--navy-900)] p-1.5 shadow-lg">
                 {PRODUCT_SUBMENU.map((sub) => (
                   <Link
                     key={sub.href}

@@ -115,7 +115,7 @@ export function CompareClient() {
       {loading && (
         <div className="flex items-center gap-2 rounded-xl bg-white p-6 text-sm text-[var(--ink-600)]">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-          <span>Đang đồng bộ thông tin mới nhất từ hệ thống...</span>
+          <span>Đang đồng bộ thông tin mới nhất từ hệ thống…</span>
         </div>
       )}
 
@@ -208,7 +208,7 @@ export function CompareClient() {
                     {compareItems.map((item) => (
                       <td key={item.id} className="p-4 text-[var(--ink-700)]">
                         {item.transactionType === "BUY"
-                          ? formatPricePerSqm(item.priceMillion, item.areaSqm) || "—"
+                          ? formatPricePerSqm(item.priceMillion, item.areaSqm) || "Chưa rõ"
                           : "Theo tháng"}
                       </td>
                     ))}
@@ -217,7 +217,7 @@ export function CompareClient() {
                     <td className="p-4 font-semibold text-[var(--ink-700)]">Nhu cầu & Loại hình</td>
                     {compareItems.map((item) => (
                       <td key={item.id} className="p-4 text-[var(--ink-700)]">
-                        {TRANSACTION_LABELS[item.transactionType]} · {item.propertyType}
+                        {TRANSACTION_LABELS[item.transactionType]} ({item.propertyType})
                       </td>
                     ))}
                   </tr>
@@ -241,7 +241,7 @@ export function CompareClient() {
                     <td className="p-4 font-semibold text-[var(--ink-700)]">Phòng ngủ / WC</td>
                     {compareItems.map((item) => (
                       <td key={item.id} className="p-4 text-[var(--ink-700)]">
-                        {item.bedrooms ?? "—"} PN / {item.bathrooms ?? "—"} WC
+                        {item.bedrooms ?? "-"} PN / {item.bathrooms ?? "-"} WC
                       </td>
                     ))}
                   </tr>
@@ -249,7 +249,7 @@ export function CompareClient() {
                     <td className="p-4 font-semibold text-[var(--ink-700)]">Hướng nhà</td>
                     {compareItems.map((item) => (
                       <td key={item.id} className="p-4 text-[var(--ink-700)]">
-                        {item.orientation || "—"}
+                        {item.orientation || "Chưa rõ"}
                       </td>
                     ))}
                   </tr>
