@@ -1,0 +1,105 @@
+import { revalidatePath } from "next/cache";
+import { NextResponse } from "next/server";
+import { requireAdminApi } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { generateCode, slugifyVi } from "@/lib/format";
+import { adminListingSchema } from "@/lib/validation";
+
+export async function GET(req: Request) {
+  const auth = await requireAdminApi(req);
+  if ("errorResponse" in auth) return auth.errorResponse;
+
+  const { searchParams } = new URL(req.url);
+  const status = searchParams.get("status")?.trim();
+  const source = searchParams.get("source")?.trim();
+  const q = searchParams.get("q")?.trim();
+
+  const items = await prisma.listing.findMany({
+    where: {
+      ...(status && status !== "ALL" ? { status } : {}),
+      ...(source && source !== "ALL" ? { source } : {}),
+      ...(q
+        ? {
+            OR: [
+              { title: { contains: q } },
+              { code: { contains: q } },
+              { submissionCode: { contains: q } },
+              { district: { contains: q } },
+              { ownerPhone: { contains: q } },
+            ],
+          }
+        : {}),
+    },
+    include: {
+      project: { select: { id: true, name: true, slug: true } },
+    },
+    orderBy: [{ createdAt: "desc" }],
+  });
+
+  return NextResponse.json({ items }, { status: 200 });
+}
+
+export async function POST(req: Request) {
+  const auth = await requireAdminApi(req);
+  if ("errorResponse" in auth) return auth.errorResponse;
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
+  }
+
+  const parsed = adminListingSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Thông tin tin đăng chưa hợp lệ.", fieldErrors: parsed.error.flatten().fieldErrors },
+      { status: 400 },
+    );
+  }
+
+  const d = parsed.data;
+  const code = generateCode(d.transactionType === "BUY" ? "LG-MB" : "LG-CT");
+  const slugBase = slugifyVi(d.slug || d.title) || "bat-dong-san";
+  const slug = `${slugBase}-${Date.now().toString(36).slice(-4)}`;
+
+  const created = await prisma.listing.create({
+    data: {
+      slug,
+      code,
+      title: d.title,
+      transactionType: d.transactionType,
+      propertyType: d.propertyType,
+      region: d.region,
+      district: d.district,
+      address: d.address,
+      priceMillion: d.priceMillion ?? null,
+      areaSqm: d.areaSqm,
+      bedrooms: d.bedrooms ?? null,
+      bathrooms: d.bathrooms ?? null,
+      orientation: d.orientation,
+      legalStatus: d.legalStatus,
+      description: d.description,
+      imagesJson: JSON.stringify(d.images),
+      privateDocImagesJson: JSON.stringify(d.privateDocImages),
+      status: d.status,
+      source: "ADMIN",
+      ownerName: d.ownerName,
+      ownerPhone: d.ownerPhone,
+      ownerEmail: d.ownerEmail,
+      moderationNote: d.moderationNote,
+      featured: d.featured,
+      projectId: d.projectId || null,
+      publishedAt: d.status === "PUBLISHED" ? new Date() : null,
+    },
+  });
+
+  try {
+    revalidatePath("/");
+    revalidatePath("/san-pham");
+  } catch {
+    // No-op in unit test context
+  }
+
+  return NextResponse.json({ item: created }, { status: 201 });
+}

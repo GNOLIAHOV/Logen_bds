@@ -1,0 +1,61 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireAdminApi } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+
+const leadPatchSchema = z.object({
+  status: z.enum(["NEW", "CONTACTED", "SCHEDULED", "DONE", "CLOSED"]).optional(),
+  adminNote: z.string().trim().max(2000).optional(),
+});
+
+export async function PATCH(
+  req: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  const auth = await requireAdminApi(req);
+  if ("errorResponse" in auth) return auth.errorResponse;
+
+  const { id } = await context.params;
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
+  }
+
+  const parsed = leadPatchSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Trạng thái hoặc ghi chú chưa hợp lệ." }, { status: 400 });
+  }
+
+  const existing = await prisma.lead.findUnique({ where: { id } });
+  if (!existing) {
+    return NextResponse.json({ error: "Không tìm thấy yêu cầu khách hàng." }, { status: 404 });
+  }
+
+  const updated = await prisma.lead.update({
+    where: { id },
+    data: {
+      ...(parsed.data.status !== undefined ? { status: parsed.data.status } : {}),
+      ...(parsed.data.adminNote !== undefined ? { adminNote: parsed.data.adminNote } : {}),
+    },
+    include: {
+      project: { select: { id: true, name: true, slug: true } },
+      listing: { select: { id: true, title: true, slug: true, code: true } },
+    },
+  });
+
+  return NextResponse.json({ item: updated }, { status: 200 });
+}
+
+export async function DELETE(
+  req: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  const auth = await requireAdminApi(req);
+  if ("errorResponse" in auth) return auth.errorResponse;
+
+  const { id } = await context.params;
+  await prisma.lead.delete({ where: { id } }).catch(() => null);
+  return NextResponse.json({ ok: true }, { status: 200 });
+}

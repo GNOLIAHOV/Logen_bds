@@ -1,0 +1,75 @@
+import { revalidatePath } from "next/cache";
+import { NextResponse } from "next/server";
+import { requireAdminApi } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { getSiteSettings } from "@/lib/site-settings";
+import { siteSettingsSchema } from "@/lib/validation";
+
+export async function GET(req: Request) {
+  const auth = await requireAdminApi(req);
+  if ("errorResponse" in auth) return auth.errorResponse;
+
+  const settings = await getSiteSettings();
+  return NextResponse.json({ settings }, { status: 200 });
+}
+
+export async function PATCH(req: Request) {
+  const auth = await requireAdminApi(req);
+  if ("errorResponse" in auth) return auth.errorResponse;
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
+  }
+
+  const parsed = siteSettingsSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Thông tin cài đặt chưa hợp lệ.", fieldErrors: parsed.error.flatten().fieldErrors },
+      { status: 400 },
+    );
+  }
+
+  const d = parsed.data;
+  await prisma.siteSetting.upsert({
+    where: { id: "default" },
+    update: {
+      brandName: d.brandName,
+      tagline: d.tagline,
+      hotline: d.hotline,
+      zaloPhone: d.zaloPhone,
+      zaloUrl: d.zaloUrl,
+      contactEmail: d.contactEmail,
+      officeAddress: d.officeAddress,
+      workingHours: d.workingHours,
+      regionsJson: JSON.stringify(d.regions),
+      heroHeadline: d.heroHeadline,
+      heroSubtitle: d.heroSubtitle,
+    },
+    create: {
+      id: "default",
+      brandName: d.brandName,
+      tagline: d.tagline,
+      hotline: d.hotline,
+      zaloPhone: d.zaloPhone,
+      zaloUrl: d.zaloUrl,
+      contactEmail: d.contactEmail,
+      officeAddress: d.officeAddress,
+      workingHours: d.workingHours,
+      regionsJson: JSON.stringify(d.regions),
+      heroHeadline: d.heroHeadline,
+      heroSubtitle: d.heroSubtitle,
+    },
+  });
+
+  try {
+    revalidatePath("/", "layout");
+  } catch {
+    // Ignore revalidatePath when running outside Next request store in unit tests
+  }
+
+  const settings = await getSiteSettings();
+  return NextResponse.json({ settings }, { status: 200 });
+}

@@ -1,0 +1,81 @@
+import { revalidatePath } from "next/cache";
+import { NextResponse } from "next/server";
+import { requireAdminApi } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { adminArticleSchema } from "@/lib/validation";
+
+export async function PATCH(
+  req: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  const auth = await requireAdminApi(req);
+  if ("errorResponse" in auth) return auth.errorResponse;
+
+  const { id } = await context.params;
+  const existing = await prisma.article.findUnique({ where: { id } });
+  if (!existing) {
+    return NextResponse.json({ error: "Không tìm thấy bài viết." }, { status: 404 });
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
+  }
+
+  const parsed = adminArticleSchema.partial().safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Dữ liệu cập nhật chưa hợp lệ.", fieldErrors: parsed.error.flatten().fieldErrors },
+      { status: 400 },
+    );
+  }
+
+  const d = parsed.data;
+  const nextPublishedAt =
+    d.status === "PUBLISHED" && !existing.publishedAt ? new Date() : existing.publishedAt;
+
+  const updated = await prisma.article.update({
+    where: { id },
+    data: {
+      ...(d.title !== undefined ? { title: d.title } : {}),
+      ...(d.category !== undefined ? { category: d.category } : {}),
+      ...(d.excerpt !== undefined ? { excerpt: d.excerpt } : {}),
+      ...(d.content !== undefined ? { content: d.content } : {}),
+      ...(d.coverImage !== undefined ? { coverImage: d.coverImage } : {}),
+      ...(d.readingMinutes !== undefined ? { readingMinutes: d.readingMinutes } : {}),
+      ...(d.featured !== undefined ? { featured: d.featured } : {}),
+      ...(d.status !== undefined ? { status: d.status } : {}),
+      publishedAt: nextPublishedAt,
+    },
+  });
+
+  try {
+    revalidatePath("/");
+    revalidatePath("/tin-tuc");
+    revalidatePath(`/tin-tuc/${updated.slug}`);
+  } catch {
+    // No-op
+  }
+
+  return NextResponse.json({ item: updated }, { status: 200 });
+}
+
+export async function DELETE(
+  req: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  const auth = await requireAdminApi(req);
+  if ("errorResponse" in auth) return auth.errorResponse;
+
+  const { id } = await context.params;
+  await prisma.article.delete({ where: { id } }).catch(() => null);
+  try {
+    revalidatePath("/");
+    revalidatePath("/tin-tuc");
+  } catch {
+    // No-op
+  }
+  return NextResponse.json({ ok: true }, { status: 200 });
+}
