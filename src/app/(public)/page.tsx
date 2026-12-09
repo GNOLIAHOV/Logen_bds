@@ -41,13 +41,13 @@ export default async function HomePage() {
           <img
             src="/images/seed/hero-tower.png"
             alt="Kiến trúc dự án bất động sản LOGEN"
-            className="h-full w-full object-cover object-center opacity-65"
+            className="h-full w-full object-cover object-center opacity-80"
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(95deg, rgba(11,27,43,0.94) 0%, rgba(11,27,43,0.82) 52%, rgba(11,27,43,0.45) 100%)",
+                "linear-gradient(95deg, rgba(11,27,43,0.92) 0%, rgba(11,27,43,0.72) 50%, rgba(11,27,43,0.22) 100%)",
             }}
           />
         </div>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Home, Search, ShieldCheck } from "lucide-react";
+import { Building2, ChevronDown, Home, Search, ShieldCheck } from "lucide-react";
 
 interface HeroSearchBarProps {
   regions: string[];
@@ -118,7 +118,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
             </div>
 
             {tab === "PROJECT" ? (
-              <div>
+              <div className="relative">
                 <label htmlFor="hero-project-status" className="sr-only">
                   Trạng thái dự án
                 </label>
@@ -126,16 +126,20 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                   id="hero-project-status"
                   value={projectStatus}
                   onChange={(e) => setProjectStatus(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-white/15 bg-white px-3 text-sm text-[var(--ink-900)]"
+                  className="h-11 w-full appearance-none rounded-xl border border-white/15 bg-white pl-3.5 pr-9 text-sm text-[var(--ink-900)]"
                 >
                   <option value="">Tất cả trạng thái</option>
                   <option value="OPENING">Đang mở bán</option>
                   <option value="UPCOMING">Sắp mở bán</option>
                   <option value="HANDED_OVER">Đã bàn giao</option>
                 </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-600)]"
+                  aria-hidden="true"
+                />
               </div>
             ) : (
-              <div>
+              <div className="relative">
                 <label htmlFor="hero-transaction-type" className="sr-only">
                   Nhu cầu
                 </label>
@@ -143,16 +147,20 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                   id="hero-transaction-type"
                   value={transactionType}
                   onChange={(e) => setTransactionType(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-white/15 bg-white px-3 text-sm text-[var(--ink-900)]"
+                  className="h-11 w-full appearance-none rounded-xl border border-white/15 bg-white pl-3.5 pr-9 text-sm text-[var(--ink-900)]"
                 >
                   <option value="">Mua bán & Cho thuê</option>
                   <option value="BUY">Mua bán</option>
                   <option value="RENT">Cho thuê</option>
                 </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-600)]"
+                  aria-hidden="true"
+                />
               </div>
             )}
 
-            <div>
+            <div className="relative">
               <label htmlFor="hero-region" className="sr-only">
                 Khu vực
               </label>
@@ -160,7 +168,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                 id="hero-region"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="h-11 w-full rounded-xl border border-white/15 bg-white px-3 text-sm text-[var(--ink-900)]"
+                className="h-11 w-full appearance-none rounded-xl border border-white/15 bg-white pl-3.5 pr-9 text-sm text-[var(--ink-900)]"
               >
                 <option value="">Tất cả khu vực</option>
                 {regions.map((r) => (
@@ -169,9 +177,13 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                   </option>
                 ))}
               </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-600)]"
+                aria-hidden="true"
+              />
             </div>
 
-            <div>
+            <div className="relative">
               <label htmlFor="hero-price" className="sr-only">
                 Mức giá
               </label>
@@ -179,7 +191,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                 id="hero-price"
                 value={priceBucket}
                 onChange={(e) => setPriceBucket(e.target.value)}
-                className="h-11 w-full rounded-xl border border-white/15 bg-white px-3 text-sm text-[var(--ink-900)]"
+                className="h-11 w-full appearance-none rounded-xl border border-white/15 bg-white pl-3.5 pr-9 text-sm text-[var(--ink-900)]"
               >
                 <option value="">Mức giá dự kiến</option>
                 {tab === "LISTING" && transactionType === "RENT" ? (
@@ -196,10 +208,14 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                   </>
                 )}
               </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-600)]"
+                aria-hidden="true"
+              />
             </div>
           </>
         ) : (
-          <div className="md:col-span-2 lg:col-span-4">
+          <div className="relative md:col-span-2 lg:col-span-4">
             <label htmlFor="hero-legal-situation" className="sr-only">
               Chọn tình huống giao dịch
             </label>
@@ -207,13 +223,17 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
               id="hero-legal-situation"
               value={legalSituation}
               onChange={(e) => setLegalSituation(e.target.value)}
-              className="h-11 w-full rounded-xl border border-white/15 bg-white px-3.5 text-sm text-[var(--ink-900)]"
+              className="h-11 w-full appearance-none rounded-xl border border-white/15 bg-white pl-3.5 pr-9 text-sm text-[var(--ink-900)]"
             >
               <option value="buy-titled">Mua nhà đất đã có sổ hồng / sổ đỏ</option>
               <option value="buy-spa">Mua lại căn hộ đang Hợp đồng mua bán</option>
               <option value="sell-property">Chuẩn bị hồ sơ bán bất động sản</option>
               <option value="rent-property">Kiểm tra hợp đồng thuê nhà, căn hộ</option>
             </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-600)]"
+              aria-hidden="true"
+            />
           </div>
         )}
 

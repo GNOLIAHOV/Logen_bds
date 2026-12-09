@@ -11,30 +11,30 @@ export function StickyContactBar({ settings }: StickyContactBarProps) {
 
   return (
     <>
-      {/* Desktop floating action bar */}
-      <div className="fixed bottom-5 right-5 z-30 hidden flex-col gap-2 md:flex">
+      {/* Desktop compact floating action dock */}
+      <div className="fixed bottom-4 right-4 z-30 hidden items-center gap-1.5 rounded-full border border-white/15 bg-[var(--navy-950)]/92 p-1.5 shadow-xl backdrop-blur-md md:flex">
         <a
           href={telHref}
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--navy-800)] bg-[var(--navy-900)] px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[var(--navy-800)]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
         >
-          <Phone className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
+          <Phone className="h-3.5 w-3.5 text-[var(--gold-400)]" aria-hidden="true" />
           <span>{settings.hotline}</span>
         </a>
         <a
           href={settings.zaloUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--navy-900)] shadow-lg transition-colors hover:bg-[var(--gold-100)]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[var(--navy-900)] transition-colors hover:bg-[var(--gold-100)]"
         >
-          <MessageCircle className="h-4 w-4 text-[var(--navy-800)]" aria-hidden="true" />
-          <span>Nhắn Zalo</span>
+          <MessageCircle className="h-3.5 w-3.5 text-[var(--navy-800)]" aria-hidden="true" />
+          <span>Zalo</span>
         </a>
         <Link
           href="/lien-he"
-          className="inline-flex items-center gap-2 rounded-full bg-[var(--gold-500)] px-4 py-2.5 text-sm font-semibold text-[var(--navy-950)] shadow-lg transition-colors hover:bg-[var(--gold-400)]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold-500)] px-3.5 py-2 text-xs font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
         >
-          <CalendarCheck className="h-4 w-4" aria-hidden="true" />
-          <span>Đặt lịch / Tư vấn</span>
+          <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Tư vấn</span>
         </Link>
       </div>
 
