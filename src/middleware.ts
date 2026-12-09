@@ -5,10 +5,9 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (pathname === "/admin/login") {
-    const token = req.cookies.get(SESSION_COOKIE_NAME)?.value;
-    if (token && (await verifySessionToken(token))) {
-      return NextResponse.redirect(new URL("/admin", req.url));
-    }
+    // Never redirect here from Edge middleware: DB sessionVersion verification
+    // happens on the server in /admin/login/page.tsx to prevent redirect loops
+    // when a stale cookie exists after password rotation or DB reset.
     return NextResponse.next();
   }
 

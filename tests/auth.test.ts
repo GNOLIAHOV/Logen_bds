@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
+import { NextRequest } from "next/server";
 import { hashPassword, verifyPassword } from "@/lib/password";
-import { signSessionToken, verifySessionToken } from "@/lib/session-token";
+import {
+  SESSION_COOKIE_NAME,
+  signSessionToken,
+  verifySessionToken,
+} from "@/lib/session-token";
+import { middleware } from "@/middleware";
 
 describe("password hashing", () => {
   it("hashes and verifies scrypt passwords", () => {
@@ -55,5 +61,20 @@ describe("HMAC session tokens", () => {
       secret,
     );
     expect(await verifySessionToken(expired, secret)).toBeNull();
+  });
+
+  it("never redirects /admin/login in middleware even if a stale HMAC cookie is present", async () => {
+    const staleToken = await signSessionToken({
+      sub: "old-revoked-admin-id",
+      email: "admin@logen.vn",
+      v: 1,
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+    const req = new NextRequest("http://localhost:3055/admin/login", {
+      headers: { cookie: `${SESSION_COOKIE_NAME}=${staleToken}` },
+    });
+    const res = await middleware(req);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("location")).toBeNull();
   });
 });

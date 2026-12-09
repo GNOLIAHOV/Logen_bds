@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+import { getAdminSession } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Đăng nhập Quản trị",
@@ -12,6 +16,11 @@ export default async function AdminLoginPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const admin = await getAdminSession();
+  if (admin) {
+    redirect("/admin");
+  }
+
   const sp = await searchParams;
   const nextPath = typeof sp.next === "string" ? sp.next : "/admin";
 
