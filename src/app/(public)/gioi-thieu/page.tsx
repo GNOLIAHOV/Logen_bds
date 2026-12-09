@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, FileCheck2, Handshake, ShieldCheck } from "lucide-react";
+import { Building2, FileCheck2, Handshake, ShieldCheck } from "lucide-react";
 import { ProjectCard } from "@/components/public/ProjectCard";
 import { prisma } from "@/lib/db";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -54,11 +54,11 @@ export default async function AboutPage() {
         <div className="container-logen grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <h1 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-              Môi giới đặt pháp lý lên hàng đầu
+              Môi giới đặt pháp lý lên trước
             </h1>
             <p className="mt-4 text-base leading-relaxed text-white/80">
               {settings.brandName} phục vụ tại{" "}
-              <strong className="text-white">{settings.regions.join(" và ")}</strong>: thông tin khớp thực tế, kiểm tra hồ sơ trước khi cọc và bảo vệ công bằng hai bên.
+              <strong className="text-white">{settings.regions.join(" và ")}</strong>, kiểm tra hồ sơ trước khi cọc.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -66,7 +66,6 @@ export default async function AboutPage() {
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
               >
                 <span>Xem sản phẩm đang mở</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/lien-he"
@@ -80,8 +79,9 @@ export default async function AboutPage() {
           <div className="overflow-hidden rounded-2xl border border-white/15 bg-[var(--navy-900)]">
             <div className="aspect-[16/10] w-full overflow-hidden">
               <img
-                src="/images/seed/project-river-city.png"
+                src="/images/seed/project-river-city.webp"
                 alt={`Không gian dự án bất động sản do ${settings.brandName} tư vấn`}
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </div>
@@ -99,7 +99,7 @@ export default async function AboutPage() {
           </div>
 
           <div className="grid-cards-3 mt-8">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
               <Building2 className="h-7 w-7 text-[var(--gold-600)]" aria-hidden="true" />
               <h3 className="mt-4 font-display text-lg font-bold text-[var(--navy-900)]">
                 Giới thiệu dự án chọn lọc
@@ -108,7 +108,7 @@ export default async function AboutPage() {
                 Tổng hợp đầy đủ thông số pháp lý, mặt bằng từng loại căn, tiến độ thi công và bảng ước tính tài chính tại các dự án minh bạch.
               </p>
             </div>
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
               <Handshake className="h-7 w-7 text-[var(--gold-600)]" aria-hidden="true" />
               <h3 className="mt-4 font-display text-lg font-bold text-[var(--navy-900)]">
                 Mua bán & cho thuê kiểm duyệt
@@ -117,7 +117,7 @@ export default async function AboutPage() {
                 Chủ nhà gửi thông tin không cần tài khoản; chúng tôi gọi xác minh, đối chiếu giấy tờ rồi mới hiển thị và giữ kín số điện thoại cá nhân chủ nhà.
               </p>
             </div>
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
               <FileCheck2 className="h-7 w-7 text-[var(--gold-600)]" aria-hidden="true" />
               <h3 className="mt-4 font-display text-lg font-bold text-[var(--navy-900)]">
                 Pháp lý & thủ tục công chứng
@@ -130,8 +130,8 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* Clean 4-step workflow — NO clipped headings or overlapping parallax */}
-      <section className="border-y border-[var(--border-subtle)] bg-white py-14 sm:py-16">
+      {/* Clean 4-step workflow without clipped headings or overlapping parallax */}
+      <section className="border-y border-[var(--border-subtle)] bg-[var(--surface-card)] py-14 sm:py-16">
         <div className="container-logen">
           <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.4fr]">
             <div className="space-y-4">
@@ -143,8 +143,10 @@ export default async function AboutPage() {
               </p>
               <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-[var(--surface-muted)]">
                 <img
-                  src="/images/seed/listing-apt-living.png"
+                  src="/images/seed/listing-apt-living.webp"
                   alt="Không gian căn hộ thực tế"
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -191,7 +193,6 @@ export default async function AboutPage() {
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
             >
               <span>Xem tất cả</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
           <div className="grid-cards-3 mt-8">

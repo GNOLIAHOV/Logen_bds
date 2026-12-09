@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Building2, ClipboardCheck, Home, Users } from "lucide-react";
+import { Building2, ClipboardCheck, Home, Users } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { formatPriceMillion, LEAD_TYPE_LABELS, LISTING_STATUS_LABELS } from "@/lib/format";
 
@@ -14,7 +14,9 @@ export default async function AdminDashboardPage() {
     recentSubmissions,
     recentLeads,
   ] = await Promise.all([
-    prisma.listing.count({ where: { status: { in: ["PENDING", "NEEDS_INFO"] } } }),
+    prisma.listing.count({
+      where: { source: "OWNER_SUBMISSION", status: { in: ["PENDING", "NEEDS_INFO"] } },
+    }),
     prisma.lead.count({ where: { status: "NEW" } }),
     prisma.listing.count({ where: { status: "PUBLISHED" } }),
     prisma.project.count({ where: { status: "OPENING" } }),
@@ -82,7 +84,7 @@ export default async function AdminDashboardPage() {
             <Link
               key={s.label}
               href={s.href}
-              className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-white p-5 transition-shadow hover:shadow-md"
+              className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 transition-shadow hover:shadow-md"
             >
               <div>
                 <p className="text-xs font-semibold text-[var(--ink-600)]">{s.label}</p>
@@ -100,8 +102,8 @@ export default async function AdminDashboardPage() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         {/* Pending submissions */}
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+        <section className="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
             <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
               Tin chủ nhà chờ duyệt
             </h2>
@@ -110,7 +112,6 @@ export default async function AdminDashboardPage() {
               className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--navy-700)] hover:underline"
             >
               <span>Mở bàn duyệt tin</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -121,8 +122,8 @@ export default async function AdminDashboardPage() {
           ) : (
             <ul className="divide-y divide-[var(--border-subtle)]">
               {recentSubmissions.map((item) => (
-                <li key={item.id} className="flex items-center justify-between gap-3 py-3.5">
-                  <div className="min-w-0">
+                <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 sm:flex-nowrap">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[var(--ink-900)]">
                       {item.title}
                     </p>
@@ -145,8 +146,8 @@ export default async function AdminDashboardPage() {
         </section>
 
         {/* Newest Leads */}
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+        <section className="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
             <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
               Yêu cầu tư vấn & lịch xem mới
             </h2>
@@ -155,7 +156,6 @@ export default async function AdminDashboardPage() {
               className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--navy-700)] hover:underline"
             >
               <span>Xem tất cả khách</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -166,8 +166,8 @@ export default async function AdminDashboardPage() {
           ) : (
             <ul className="divide-y divide-[var(--border-subtle)]">
               {recentLeads.map((lead) => (
-                <li key={lead.id} className="flex items-center justify-between gap-3 py-3.5">
-                  <div className="min-w-0">
+                <li key={lead.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5 sm:flex-nowrap">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-[var(--ink-900)]">
                       {lead.fullName} ({lead.phone})
                     </p>

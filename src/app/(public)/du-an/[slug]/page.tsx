@@ -1,8 +1,8 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowRight,
   Building2,
   Calendar,
   CheckCircle2,
@@ -34,13 +34,17 @@ interface TimelineItem {
   detail: string;
 }
 
+const getProjectBySlug = cache(async (slug: string) => {
+  return prisma.project.findUnique({ where: { slug } });
+});
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await prisma.project.findUnique({ where: { slug } });
+  const project = await getProjectBySlug(slug);
   if (!project) return { title: "Không tìm thấy dự án" };
   return {
     title: project.name,
@@ -54,7 +58,7 @@ export default async function ProjectDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await prisma.project.findUnique({ where: { slug } });
+  const project = await getProjectBySlug(slug);
   if (!project) notFound();
 
   const linkedListings = await prisma.listing.findMany({
@@ -115,7 +119,7 @@ export default async function ProjectDetailPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-white px-5 py-3.5">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-5 py-3.5">
             <p className="text-xs text-[var(--ink-600)]">Mức giá tham chiếu</p>
             <p className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
               {project.priceLabel}
@@ -127,7 +131,7 @@ export default async function ProjectDetailPage({
         <PropertyGallery images={images} title={project.name} />
 
         {/* Key spec strip */}
-        <div className="mt-6 grid gap-3 rounded-2xl border border-[var(--border-subtle)] bg-white p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex items-start gap-3">
             <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--gold-600)]" aria-hidden="true" />
             <div>
@@ -173,7 +177,7 @@ export default async function ProjectDetailPage({
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-full border border-[var(--border-subtle)] bg-white px-3.5 py-1.5 text-[var(--ink-700)] hover:bg-[var(--navy-900)] hover:text-white"
+                className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-1.5 text-[var(--ink-700)] hover:bg-[var(--navy-900)] hover:text-white"
               >
                 {item.label}
               </a>
@@ -184,7 +188,7 @@ export default async function ProjectDetailPage({
         <div className="mt-8 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
           <div className="space-y-10 min-w-0">
             {/* Overview */}
-            <section id="tong-quan" className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+            <section id="tong-quan" className="scroll-mt-32 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
               <h2 className="font-display text-xl font-bold text-[var(--navy-900)]">
                 Tổng quan dự án
               </h2>
@@ -208,7 +212,7 @@ export default async function ProjectDetailPage({
             </section>
 
             {/* Location & Commute */}
-            <section id="vi-tri" className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+            <section id="vi-tri" className="scroll-mt-32 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
               <h2 className="font-display text-xl font-bold text-[var(--navy-900)]">
                 Vị trí và thời gian di chuyển
               </h2>
@@ -240,7 +244,7 @@ export default async function ProjectDetailPage({
 
             {/* Amenities */}
             {amenities.length > 0 && (
-              <section id="tien-ich" className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+              <section id="tien-ich" className="scroll-mt-32 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
                 <h2 className="font-display text-xl font-bold text-[var(--navy-900)]">
                   Tiện ích nội khu nổi bật
                 </h2>
@@ -260,7 +264,7 @@ export default async function ProjectDetailPage({
 
             {/* Floorplans */}
             {floorplans.length > 0 && (
-              <section id="mat-bang" className="space-y-3">
+              <section id="mat-bang" className="scroll-mt-32 space-y-3">
                 <h2 className="font-display text-xl font-bold text-[var(--navy-900)]">
                   Mặt bằng & loại hình căn hộ
                 </h2>
@@ -270,7 +274,7 @@ export default async function ProjectDetailPage({
 
             {/* Timeline */}
             {timeline.length > 0 && (
-              <section id="tien-do" className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+              <section id="tien-do" className="scroll-mt-32 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
                 <h2 className="font-display text-xl font-bold text-[var(--navy-900)]">
                   Tiến độ xây dựng & pháp lý
                 </h2>
@@ -309,7 +313,7 @@ export default async function ProjectDetailPage({
             )}
 
             {/* Mortgage Calculator */}
-            <div id="uoc-tinh-vay">
+            <div id="uoc-tinh-vay" className="scroll-mt-32">
               <MortgageCalculator
                 defaultPriceMillion={project.priceFromMillion}
                 title={`Ước tính tài chính dự án ${project.name}`}
@@ -318,7 +322,7 @@ export default async function ProjectDetailPage({
           </div>
 
           {/* Right Sidebar Lead Form */}
-          <aside id="tu-van-du-an" className="h-fit lg:sticky lg:top-32">
+          <aside id="tu-van-du-an" className="h-fit scroll-mt-32 lg:sticky lg:top-32">
             <LeadForm
               defaultType="CONSULTATION"
               defaultTopic="Dự án"
@@ -343,7 +347,6 @@ export default async function ProjectDetailPage({
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
               >
                 <span>Xem thêm sản phẩm</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
             <div className="grid-cards-3 mt-6">

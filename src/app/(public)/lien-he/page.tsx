@@ -36,7 +36,7 @@ export default async function ContactPage() {
       <div className="container-logen space-y-12">
         <div className="max-w-2xl">
           <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Nhận tư vấn và đặt lịch xem nhà
+            Tư vấn và đặt lịch xem nhà
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
             Yêu cầu của bạn được lưu thẳng vào hệ thống quản lý để phản hồi nhanh, không cần gửi email thủ công.
@@ -86,7 +86,7 @@ export default async function ContactPage() {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
               <h2 className="font-display text-base font-bold text-[var(--navy-900)]">
                 Sau khi gửi yêu cầu
               </h2>

@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function PublicNotFoundPage() {
   return (
     <section className="flex min-h-[60svh] items-center justify-center px-5 py-16">
-      <div className="mx-auto max-w-lg rounded-3xl border border-[var(--border-subtle)] bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto max-w-lg rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-8 text-center shadow-sm">
         <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)] sm:text-3xl">
           Không tìm thấy nội dung
         </h1>

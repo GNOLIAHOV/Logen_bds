@@ -26,7 +26,7 @@ export function FloorplanSwitcher({ floorplans }: FloorplanSwitcherProps) {
   const active = floorplans[activeIdx] || floorplans[0];
 
   return (
-    <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5 sm:p-6">
+    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 sm:p-6">
       <div className="flex flex-wrap gap-2">
         {floorplans.map((fp, idx) => (
           <button
@@ -49,6 +49,7 @@ export function FloorplanSwitcher({ floorplans }: FloorplanSwitcherProps) {
           <img
             src={active.image}
             alt={`Sơ đồ mặt bằng ${active.label}`}
+            decoding="async"
             className="h-auto w-full object-contain"
           />
           <button

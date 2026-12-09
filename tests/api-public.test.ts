@@ -35,7 +35,7 @@ describe("Public API routes", () => {
         title: "Test căn hộ Quận 7 chính chủ",
         legalStatus: "Sổ hồng riêng",
         description: "Nội thất cơ bản",
-        images: ["/images/seed/listing-apt-living.png"],
+        images: ["/images/seed/listing-apt-living.webp"],
         privateDocImages: ["seed/sample-redacted-doc.png"],
         ownerName: "Nguyễn Test",
         ownerPhone: "0909888777",

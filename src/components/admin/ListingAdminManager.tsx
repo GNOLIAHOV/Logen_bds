@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Search, Star, Trash2, X } from "lucide-react";
+import { Plus, Search, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { ImageUploader } from "@/components/ui/ImageUploader";
-import { PriceMillionInput } from "@/components/admin/PriceMillionInput";
+import { ListingFormModal } from "@/components/admin/ListingFormModal";
+import { mergeRegionOptions } from "@/lib/constants";
 import {
   formatPriceMillion,
   LISTING_STATUS_LABELS,
@@ -30,6 +30,14 @@ export function ListingAdminManager({
   const [items, setItems] = useState(initialItems);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+
+  useEffect(() => {
+    setItems(initialItems);
+  }, [initialItems]);
+
+  const regionOptions = useMemo(() => {
+    return mergeRegionOptions(regions, items.map((i) => i.region));
+  }, [regions, items]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -213,14 +221,14 @@ export function ListingAdminManager({
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Tìm theo tiêu đề, mã tin, quận..."
-            className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-white pl-9 pr-3 text-sm"
+            placeholder="Tìm theo tiêu đề, mã tin, quận…"
+            className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] pl-9 pr-3 text-sm"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm leading-5"
+          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm leading-5"
         >
           <option value="ALL">Tất cả trạng thái</option>
           {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
@@ -231,7 +239,7 @@ export function ListingAdminManager({
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
         <table className="w-full min-w-[780px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-bg)] text-xs text-[var(--ink-600)]">
@@ -267,7 +275,7 @@ export function ListingAdminManager({
                     onChange={(e) =>
                       quickPatch(item.id, { status: e.target.value }, "Đã cập nhật trạng thái.")
                     }
-                    className="rounded-lg border border-[var(--border-subtle)] bg-white px-2 py-1.5 text-xs font-medium leading-4"
+                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5 text-xs font-medium leading-4"
                   >
                     {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
                       <option key={k} value={k}>
@@ -327,226 +335,49 @@ export function ListingAdminManager({
         </table>
       </div>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-              <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
-                {editingId ? "Chỉnh sửa sản phẩm" : "Thêm sản phẩm mới"}
-              </h2>
-              <button type="button" onClick={() => setModalOpen(false)} className="p-1">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSave} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold">Tiêu đề *</label>
-                <input
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-semibold">Nhu cầu</label>
-                  <select
-                    value={transactionType}
-                    onChange={(e) => setTransactionType(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                  >
-                    <option value="BUY">Mua bán</option>
-                    <option value="RENT">Cho thuê</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Loại hình</label>
-                  <input
-                    required
-                    value={propertyType}
-                    onChange={(e) => setPropertyType(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Trạng thái</label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                  >
-                    {Object.entries(LISTING_STATUS_LABELS).map(([k, l]) => (
-                      <option key={k} value={k}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-semibold">Khu vực</label>
-                  <select
-                    value={region}
-                    onChange={(e) => setRegion(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                  >
-                    {regions.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Quận / Huyện *</label>
-                  <input
-                    required
-                    value={district}
-                    onChange={(e) => setDistrict(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Thuộc dự án</label>
-                  <select
-                    value={projectId}
-                    onChange={(e) => setProjectId(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                  >
-                    <option value="">Không gắn dự án</option>
-                    {projects.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold">Địa chỉ *</label>
-                <input
-                  required
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-4">
-                <div className="sm:col-span-2">
-                  <PriceMillionInput
-                    valueMillion={priceMillionValue}
-                    transactionType={transactionType}
-                    label="Mức giá"
-                    onChange={setPriceMillionValue}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Diện tích m² *</label>
-                  <input
-                    required
-                    type="number"
-                    step="0.5"
-                    value={areaSqm}
-                    onChange={(e) => setAreaSqm(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-xs font-semibold">PN</label>
-                    <input
-                      type="number"
-                      value={bedrooms}
-                      onChange={(e) => setBedrooms(e.target.value)}
-                      className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-2.5 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold">WC</label>
-                    <input
-                      type="number"
-                      value={bathrooms}
-                      onChange={(e) => setBathrooms(e.target.value)}
-                      className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-2.5 text-sm"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold">Pháp lý *</label>
-                  <input
-                    required
-                    value={legalStatus}
-                    onChange={(e) => setLegalStatus(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Hướng nhà</label>
-                  <input
-                    value={orientation}
-                    onChange={(e) => setOrientation(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold">Mô tả</label>
-                <textarea
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
-                />
-              </div>
-
-              <ImageUploader
-                mode="public"
-                values={images}
-                maxFiles={10}
-                label="Ảnh sản phẩm"
-                onChange={setImages}
-              />
-
-              <label className="inline-flex items-center gap-2 text-xs font-semibold">
-                <input
-                  type="checkbox"
-                  checked={featured}
-                  onChange={(e) => setFeatured(e.target.checked)}
-                />
-                <span>Hiển thị ở mục Nổi bật</span>
-              </label>
-
-              <div className="flex justify-end gap-2 border-t border-[var(--border-subtle)] pt-4">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-sm font-semibold"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-xl bg-[var(--navy-900)] px-5 py-2 text-sm font-semibold text-white"
-                >
-                  {saving ? "Đang lưu..." : "Lưu sản phẩm"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <ListingFormModal
+        open={modalOpen}
+        editingId={editingId}
+        saving={saving}
+        regionOptions={regionOptions}
+        projects={projects}
+        title={title}
+        setTitle={setTitle}
+        transactionType={transactionType}
+        setTransactionType={setTransactionType}
+        propertyType={propertyType}
+        setPropertyType={setPropertyType}
+        status={status}
+        setStatus={setStatus}
+        region={region}
+        setRegion={setRegion}
+        district={district}
+        setDistrict={setDistrict}
+        projectId={projectId}
+        setProjectId={setProjectId}
+        address={address}
+        setAddress={setAddress}
+        priceMillionValue={priceMillionValue}
+        setPriceMillionValue={setPriceMillionValue}
+        areaSqm={areaSqm}
+        setAreaSqm={setAreaSqm}
+        bedrooms={bedrooms}
+        setBedrooms={setBedrooms}
+        bathrooms={bathrooms}
+        setBathrooms={setBathrooms}
+        legalStatus={legalStatus}
+        setLegalStatus={setLegalStatus}
+        orientation={orientation}
+        setOrientation={setOrientation}
+        description={description}
+        setDescription={setDescription}
+        images={images}
+        setImages={setImages}
+        featured={featured}
+        setFeatured={setFeatured}
+        onClose={() => setModalOpen(false)}
+        onSubmit={handleSave}
+      />
     </div>
   );
 }

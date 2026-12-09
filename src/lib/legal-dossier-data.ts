@@ -27,7 +27,7 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
     label: "Mua nhà đất đã có sổ",
     summary:
       "Quy trình chuẩn cho nhà phố, đất nền hoặc căn hộ đã có Giấy chứng nhận (Sổ hồng / Sổ đỏ) đứng tên bên bán.",
-    estimatedDuration: "15 – 25 ngày làm việc (tính cả thời gian đăng bộ)",
+    estimatedDuration: "15 đến 25 ngày làm việc (tính cả thời gian đăng bộ)",
     steps: [
       {
         stepNumber: 1,
@@ -103,7 +103,7 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
     label: "Mua lại căn hộ chưa có sổ",
     summary:
       "Áp dụng cho căn hộ đang ở giai đoạn Hợp đồng mua bán (HĐMB) với chủ đầu tư, chưa ra sổ hồng riêng.",
-    estimatedDuration: "10 – 18 ngày làm việc",
+    estimatedDuration: "10 đến 18 ngày làm việc",
     steps: [
       {
         stepNumber: 1,
@@ -173,7 +173,7 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
     label: "Bán tài sản của bạn",
     summary:
       "Quy trình giúp chủ nhà chuẩn bị sẵn hồ sơ sạch để giao dịch nhanh, tránh mất cọc hoặc trễ hẹn công chứng.",
-    estimatedDuration: "3 – 5 ngày chuẩn bị hồ sơ trước khi mở bán",
+    estimatedDuration: "3 đến 5 ngày chuẩn bị hồ sơ trước khi mở bán",
     steps: [
       {
         stepNumber: 1,
@@ -243,7 +243,7 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
     label: "Thuê nhà, căn hộ",
     summary:
       "Bảo vệ quyền lợi tiền cọc, điều khoản nội thất và thủ tục đăng ký tạm trú cho người thuê dài hạn.",
-    estimatedDuration: "1 – 3 ngày từ lúc xem nhà đến khi nhận bàn giao",
+    estimatedDuration: "1 đến 3 ngày từ lúc xem nhà đến khi nhận bàn giao",
     steps: [
       {
         stepNumber: 1,

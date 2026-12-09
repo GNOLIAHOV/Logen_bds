@@ -54,6 +54,13 @@ body {
   background-color: var(--surface-bg);
   color: var(--ink-900);
   font-family: var(--font-body);
+  caret-color: var(--gold-600);
+  scrollbar-color: var(--gold-600) var(--surface-muted);
+}
+
+::selection {
+  background-color: var(--gold-400);
+  color: var(--navy-950);
 }
 
 h1,

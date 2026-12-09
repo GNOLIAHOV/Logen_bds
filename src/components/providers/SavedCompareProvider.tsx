@@ -19,6 +19,7 @@ interface SavedCompareContextValue {
   removeSaved: (slug: string) => void;
   removeCompare: (slug: string) => void;
   clearCompare: () => void;
+  pruneMissingSlugs: (validSlugs: string[]) => void;
 }
 
 const SavedCompareContext = createContext<SavedCompareContextValue | null>(null);
@@ -44,6 +45,16 @@ export function SavedCompareProvider({ children }: { children: React.ReactNode }
     setSavedSlugs(readSlugList(SAVED_KEY));
     setCompareSlugs(readSlugList(COMPARE_KEY));
     setHydrated(true);
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === SAVED_KEY) {
+        setSavedSlugs(readSlugList(SAVED_KEY));
+      } else if (e.key === COMPARE_KEY) {
+        setCompareSlugs(readSlugList(COMPARE_KEY));
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const persistSaved = useCallback((next: string[]) => {
@@ -115,6 +126,21 @@ export function SavedCompareProvider({ children }: { children: React.ReactNode }
     persistCompare([]);
   }, [persistCompare]);
 
+  const pruneMissingSlugs = useCallback(
+    (validSlugs: string[]) => {
+      const validSet = new Set(validSlugs);
+      const nextSaved = savedSlugs.filter((s) => validSet.has(s));
+      const nextCompare = compareSlugs.filter((s) => validSet.has(s));
+      if (nextSaved.length !== savedSlugs.length) {
+        persistSaved(nextSaved);
+      }
+      if (nextCompare.length !== compareSlugs.length) {
+        persistCompare(nextCompare);
+      }
+    },
+    [savedSlugs, compareSlugs, persistSaved, persistCompare],
+  );
+
   return (
     <SavedCompareContext.Provider
       value={{
@@ -128,6 +154,7 @@ export function SavedCompareProvider({ children }: { children: React.ReactNode }
         removeSaved,
         removeCompare,
         clearCompare,
+        pruneMissingSlugs,
       }}
     >
       {children}

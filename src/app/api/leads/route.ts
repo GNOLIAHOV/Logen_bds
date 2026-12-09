@@ -1,8 +1,10 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { generateCode } from "@/lib/format";
 import { notifyAdminNonBlocking } from "@/lib/notify";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getSiteSettings } from "@/lib/site-settings";
 import { leadCreateSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
@@ -53,11 +55,20 @@ export async function POST(req: Request) {
     },
   });
 
+  const settings = await getSiteSettings().catch(() => null);
   notifyAdminNonBlocking({
     kind: "LEAD",
     code,
-    summary: `[${data.topic}] ${data.fullName} — ${data.phone}`,
+    brandName: settings?.brandName,
+    summary: `[${data.topic}] ${data.fullName}, SĐT: ${data.phone}`,
   });
+
+  try {
+    revalidatePath("/admin");
+    revalidatePath("/admin/khach-hang");
+  } catch {
+    // Ignore outside Next request store in tests
+  }
 
   return NextResponse.json(
     {

@@ -26,12 +26,12 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project, layout = "grid" }: ProjectCardProps) {
   const images = safeParseJsonArray<string>(project.imagesJson);
-  const coverImage = images[0] || "/images/seed/project-river-city.png";
+  const coverImage = images[0] || "/images/seed/project-river-city.webp";
   const statusLabel = PROJECT_STATUS_LABELS[project.status] || project.status;
 
   return (
     <article
-      className={`overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md ${
+      className={`overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md ${
         layout === "list" ? "grid md:grid-cols-[320px_1fr]" : "flex flex-col"
       }`}
     >
@@ -40,6 +40,7 @@ export function ProjectCard({ project, layout = "grid" }: ProjectCardProps) {
           <img
             src={coverImage}
             alt={project.name}
+            decoding="async"
             className="h-full w-full object-cover"
           />
         </Link>
@@ -50,7 +51,7 @@ export function ProjectCard({ project, layout = "grid" }: ProjectCardProps) {
                 ? "bg-[var(--gold-500)] text-[var(--navy-950)]"
                 : project.status === "UPCOMING"
                   ? "bg-[var(--navy-900)] text-white"
-                  : "bg-white text-[var(--navy-900)]"
+                  : "bg-[var(--surface-card)] text-[var(--navy-900)]"
             }`}
           >
             {statusLabel}
@@ -66,7 +67,7 @@ export function ProjectCard({ project, layout = "grid" }: ProjectCardProps) {
           </div>
 
           <h3 className="mt-1.5 font-display text-lg font-bold text-[var(--ink-900)]">
-            <Link href={`/du-an/${project.slug}`} className="hover:text-[var(--navy-700)]">
+            <Link href={`/du-an/${project.slug}`} className="block hover:text-[var(--navy-700)]">
               {project.name}
             </Link>
           </h3>

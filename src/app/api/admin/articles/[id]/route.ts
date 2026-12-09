@@ -55,6 +55,8 @@ export async function PATCH(
     revalidatePath("/");
     revalidatePath("/tin-tuc");
     revalidatePath(`/tin-tuc/${updated.slug}`);
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/admin/tin-tuc");
   } catch {
     // No-op
   }
@@ -74,6 +76,8 @@ export async function DELETE(
   try {
     revalidatePath("/");
     revalidatePath("/tin-tuc");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/admin/tin-tuc");
   } catch {
     // No-op
   }

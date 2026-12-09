@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,13 +10,17 @@ import { ARTICLE_CATEGORY_LABELS } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
+const getArticleBySlug = cache(async (slug: string) => {
+  return prisma.article.findUnique({ where: { slug } });
+});
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const art = await prisma.article.findUnique({ where: { slug } });
+  const art = await getArticleBySlug(slug);
   if (!art || art.status !== "PUBLISHED") return { title: "Không tìm thấy bài viết" };
   return { title: art.title, description: art.excerpt };
 }
@@ -26,7 +31,7 @@ export default async function ArticleDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = await prisma.article.findUnique({ where: { slug } });
+  const article = await getArticleBySlug(slug);
   if (!article || article.status !== "PUBLISHED") notFound();
 
   const related = await prisma.article.findMany({
@@ -47,7 +52,7 @@ export default async function ArticleDetailPage({
         </nav>
 
         <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
-          <article className="min-w-0 rounded-3xl border border-[var(--border-subtle)] bg-white p-6 sm:p-8">
+          <article className="min-w-0 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className="rounded-full bg-[var(--gold-100)] px-3 py-1 font-semibold text-[var(--navy-900)]">
                 {ARTICLE_CATEGORY_LABELS[article.category] || article.category}
@@ -69,6 +74,7 @@ export default async function ArticleDetailPage({
               <img
                 src={article.coverImage}
                 alt={article.title}
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </div>
@@ -87,7 +93,7 @@ export default async function ArticleDetailPage({
             />
 
             {related.length > 0 && (
-              <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
                 <h2 className="font-display text-base font-bold text-[var(--navy-900)]">
                   Bài viết liên quan
                 </h2>
@@ -96,7 +102,7 @@ export default async function ArticleDetailPage({
                     <li key={r.id} className="border-b border-[var(--border-subtle)] pb-3 last:border-b-0 last:pb-0">
                       <Link
                         href={`/tin-tuc/${r.slug}`}
-                        className="text-sm font-semibold text-[var(--ink-900)] hover:text-[var(--navy-700)]"
+                        className="block text-sm font-semibold text-[var(--ink-900)] hover:text-[var(--navy-700)]"
                       >
                         {r.title}
                       </Link>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, FileCheck2, Newspaper, ShieldCheck } from "lucide-react";
+import { CheckCircle2, FileCheck2, Newspaper } from "lucide-react";
 import { HeroSearchBar } from "@/components/public/HeroSearchBar";
 import { ListingCard } from "@/components/public/ListingCard";
 import { ProjectCard } from "@/components/public/ProjectCard";
@@ -39,8 +39,12 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-[var(--navy-950)] text-white">
         <div className="absolute inset-0">
           <img
-            src="/images/seed/hero-tower.png"
+            src="/images/seed/hero-tower.webp"
             alt={`Kiến trúc dự án bất động sản ${settings.brandName}`}
+            width={1440}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
             className="h-full w-full object-cover object-center opacity-80"
           />
           <div
@@ -51,11 +55,7 @@ export default async function HomePage() {
 
         <div className="container-logen relative py-14 sm:py-20 lg:py-24">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 rounded-full border border-[var(--gold-500)]/40 bg-[var(--navy-900)]/80 px-3.5 py-1 text-xs font-medium text-[var(--gold-400)]">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Dự án & bất động sản rà soát pháp lý tại {settings.regions.join(", ")}</span>
-            </p>
-            <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+            <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
               {settings.heroHeadline}
             </h1>
             <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">
@@ -67,7 +67,6 @@ export default async function HomePage() {
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--gold-500)] px-6 py-3 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
               >
                 <span>Khám phá dự án</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/dang-tin"
@@ -98,7 +97,6 @@ export default async function HomePage() {
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
             >
               <span>Xem tất cả sản phẩm</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -111,7 +109,7 @@ export default async function HomePage() {
       </section>
 
       {/* Featured Projects */}
-      <section className="border-y border-[var(--border-subtle)] bg-white py-14 sm:py-16">
+      <section className="border-y border-[var(--border-subtle)] bg-[var(--surface-card)] py-14 sm:py-16">
         <div className="container-logen">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -124,7 +122,6 @@ export default async function HomePage() {
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
             >
               <span>Xem toàn bộ dự án</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -190,7 +187,6 @@ export default async function HomePage() {
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--gold-400)] hover:underline"
               >
                 <span>Điền phiếu đăng tin</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
             <div className="rounded-2xl border border-white/15 bg-white/5 p-5">
@@ -205,7 +201,6 @@ export default async function HomePage() {
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--gold-400)] hover:underline"
               >
                 <span>Mở trang tin đã lưu & so sánh</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -234,7 +229,7 @@ export default async function HomePage() {
             {latestArticles.map((art) => (
               <article
                 key={art.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md"
+                className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md"
               >
                 <Link
                   href={`/tin-tuc/${art.slug}`}
@@ -243,6 +238,8 @@ export default async function HomePage() {
                   <img
                     src={art.coverImage}
                     alt={art.title}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 </Link>
@@ -255,7 +252,7 @@ export default async function HomePage() {
                       <span>{art.readingMinutes} phút đọc</span>
                     </div>
                     <h3 className="mt-2 font-display text-base font-bold leading-snug text-[var(--ink-900)]">
-                      <Link href={`/tin-tuc/${art.slug}`} className="hover:text-[var(--navy-700)]">
+                      <Link href={`/tin-tuc/${art.slug}`} className="block hover:text-[var(--navy-700)]">
                         {art.title}
                       </Link>
                     </h3>

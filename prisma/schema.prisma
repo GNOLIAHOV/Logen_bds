@@ -26,7 +26,7 @@ model SiteSetting {
   zaloUrl       String   @default("https://zalo.me/0901234567")
   contactEmail  String   @default("lienhe@logen.vn")
   officeAddress String   @default("240 Nguyễn Văn Hưởng, Thảo Điền, TP. Thủ Đức, TP.HCM")
-  workingHours  String   @default("Thứ 2 – Chủ nhật: 08:30 – 19:00")
+  workingHours  String   @default("Thứ 2 đến Chủ nhật: 08:30 - 19:00")
   regionsJson   String   @default("[\"TP.HCM\",\"Đồng Nai\"]")
   heroHeadline  String   @default("Danh mục dự án & tài sản minh bạch pháp lý")
   heroSubtitle  String   @default("Lựa chọn các dự án, căn hộ và nhà phố đã được rà soát hồ sơ rõ ràng tại TP.HCM và Đồng Nai.")
@@ -65,6 +65,9 @@ model Project {
   updatedAt        DateTime  @updatedAt
   listings         Listing[]
   leads            Lead[]
+
+  @@index([featured, sortOrder])
+  @@index([region, status])
 }
 
 model Listing {
@@ -100,6 +103,11 @@ model Listing {
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
   leads                Lead[]
+
+  @@index([status, featured, publishedAt])
+  @@index([projectId, status])
+  @@index([region, transactionType, status])
+  @@index([source, status])
 }
 
 model Lead {
@@ -121,6 +129,8 @@ model Lead {
   adminNote     String   @default("")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  @@index([status, createdAt])
 }
 
 model Article {
@@ -137,4 +147,7 @@ model Article {
   publishedAt    DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+
+  @@index([status, featured, publishedAt])
+  @@index([category, status])
 }

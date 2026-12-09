@@ -64,7 +64,7 @@ export function sanitizeStorageKey(key: string): string | null {
   return segments.join("/");
 }
 
-export function mimeFromExtension(key: string): string {
+function mimeFromExtension(key: string): string {
   const lower = key.toLowerCase();
   if (lower.endsWith(".png")) return "image/png";
   if (lower.endsWith(".webp")) return "image/webp";

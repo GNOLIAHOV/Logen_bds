@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 import { ImageUploader } from "@/components/ui/ImageUploader";
 import { PriceMillionInput } from "@/components/admin/PriceMillionInput";
+import { mergeRegionOptions } from "@/lib/constants";
 import {
   formatPriceMillion,
   LISTING_STATUS_LABELS,
@@ -73,7 +74,6 @@ export function ModerationWorkbench({
 }: ModerationWorkbenchProps) {
   const router = useRouter();
   const [items, setItems] = useState<AdminListingRecord[]>(initialItems);
-  const [statusTab, setStatusTab] = useState<string>("PENDING");
 
   const initialPick =
     initialItems.find((x) => x.id === initialSelectedId) ||
@@ -81,7 +81,24 @@ export function ModerationWorkbench({
     initialItems[0] ||
     null;
 
+  const initialTab =
+    initialPick && FILTER_TABS.some((t) => t.id === initialPick.status)
+      ? initialPick.status
+      : "PENDING";
+
+  const [statusTab, setStatusTab] = useState<string>(initialTab);
   const [selectedId, setSelectedId] = useState<string | null>(initialPick?.id || null);
+
+  useEffect(() => {
+    setItems(initialItems);
+  }, [initialItems]);
+
+  const regionOptions = useMemo(() => {
+    return mergeRegionOptions(
+      regions,
+      items.map((x) => x.region),
+    );
+  }, [regions, items]);
 
   const visibleList = items.filter((i) => i.status === statusTab);
   const selected =
@@ -236,7 +253,7 @@ export function ModerationWorkbench({
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                   statusTab === t.id
                     ? "bg-[var(--navy-900)] text-white"
-                    : "border border-[var(--border-subtle)] bg-white text-[var(--ink-700)]"
+                    : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-700)]"
                 }`}
               >
                 {t.label} ({count})
@@ -249,7 +266,7 @@ export function ModerationWorkbench({
       {/* Queue strip */}
       <div className="flex gap-2 overflow-x-auto pb-1">
         {visibleList.length === 0 ? (
-          <p className="rounded-xl border border-[var(--border-subtle)] bg-white px-4 py-3 text-sm text-[var(--ink-600)]">
+          <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 text-sm text-[var(--ink-600)]">
             Không có hồ sơ nào ở trạng thái &ldquo;{LISTING_STATUS_LABELS[statusTab]}&rdquo;.
           </p>
         ) : (
@@ -258,10 +275,10 @@ export function ModerationWorkbench({
               key={row.id}
               type="button"
               onClick={() => loadIntoEditor(row)}
-              className={`min-w-[230px] shrink-0 rounded-xl border p-3 text-left transition-colors ${
+              className={`w-[250px] shrink-0 rounded-xl border p-3 text-left transition-colors ${
                 selected?.id === row.id
                   ? "border-[var(--navy-900)] bg-[var(--navy-900)] text-white"
-                  : "border-[var(--border-subtle)] bg-white hover:bg-[var(--gold-100)]/40"
+                  : "border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--gold-100)]/40"
               }`}
             >
               <p className="truncate text-xs font-bold">
@@ -285,7 +302,7 @@ export function ModerationWorkbench({
         <div className="grid gap-6 xl:grid-cols-[1fr_1.45fr]">
           {/* Left Column: Private Owner & Legal Docs */}
           <div className="space-y-5">
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
+            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-base font-bold text-[var(--navy-900)]">
                   Thông tin chủ nhà (Nội bộ)
@@ -341,7 +358,7 @@ export function ModerationWorkbench({
             </section>
 
             {/* Private Legal Doc Viewer + Admin Upload */}
-            <section className="rounded-2xl border border-[var(--gold-500)]/40 bg-white p-5">
+            <section className="rounded-2xl border border-[var(--gold-500)]/40 bg-[var(--surface-card)] p-5">
               <div className="mb-3 flex items-center gap-2">
                 <ShieldAlert className="h-5 w-5 text-[var(--gold-600)]" aria-hidden="true" />
                 <h2 className="font-display text-base font-bold text-[var(--navy-900)]">
@@ -358,7 +375,7 @@ export function ModerationWorkbench({
               />
             </section>
 
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
+            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
               <label
                 htmlFor="mod-note"
                 className="block font-display text-sm font-bold text-[var(--navy-900)]"
@@ -370,14 +387,14 @@ export function ModerationWorkbench({
                 rows={3}
                 value={moderationNote}
                 onChange={(e) => setModerationNote(e.target.value)}
-                placeholder="Ghi lại kết quả gọi xác minh, những giấy tờ còn thiếu hoặc lý do từ chối..."
+                placeholder="Ghi lại kết quả gọi xác minh, những giấy tờ còn thiếu hoặc lý do từ chối…"
                 className="mt-2 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
               />
             </section>
           </div>
 
           {/* Right Column: Editable Public Fields */}
-          <div className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-white p-5 sm:p-6">
+          <div className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 sm:p-6">
             <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
               Chuẩn hóa nội dung công khai
             </h2>
@@ -432,7 +449,7 @@ export function ModerationWorkbench({
                   onChange={(e) => setRegion(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 >
-                  {regions.map((r) => (
+                  {regionOptions.map((r) => (
                     <option key={r} value={r}>
                       {r}
                     </option>

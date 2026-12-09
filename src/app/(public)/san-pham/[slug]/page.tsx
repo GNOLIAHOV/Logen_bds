@@ -1,9 +1,9 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   AlertTriangle,
-  ArrowRight,
   Bath,
   BedDouble,
   Building2,
@@ -28,16 +28,25 @@ import { isPublicDetailVisible, PUBLIC_LISTING_SELECT } from "@/lib/listing-sele
 
 export const dynamic = "force-dynamic";
 
+const getListingBySlug = cache(async (slug: string) => {
+  return prisma.listing.findUnique({
+    where: { slug },
+    select: {
+      ...PUBLIC_LISTING_SELECT,
+      project: {
+        select: { id: true, slug: true, name: true, handoverTime: true },
+      },
+    },
+  });
+});
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const listing = await prisma.listing.findUnique({
-    where: { slug },
-    select: PUBLIC_LISTING_SELECT,
-  });
+  const listing = await getListingBySlug(slug);
   if (!listing || !isPublicDetailVisible(listing.status)) {
     return { title: "Không tìm thấy bất động sản" };
   }
@@ -53,15 +62,7 @@ export default async function ListingDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const listing = await prisma.listing.findUnique({
-    where: { slug },
-    select: {
-      ...PUBLIC_LISTING_SELECT,
-      project: {
-        select: { id: true, slug: true, name: true, handoverTime: true },
-      },
-    },
-  });
+  const listing = await getListingBySlug(slug);
 
   if (!listing || !isPublicDetailVisible(listing.status)) {
     notFound();
@@ -145,7 +146,7 @@ export default async function ListingDetailPage({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-white px-5 py-3.5 text-left lg:text-right">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-5 py-3.5 text-left lg:text-right">
             <p className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
               {priceText}
             </p>
@@ -158,7 +159,7 @@ export default async function ListingDetailPage({
         <div className="mt-8 grid gap-8 lg:grid-cols-[1.45fr_1fr]">
           <div className="space-y-8 min-w-0">
             {/* Key specs */}
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
               <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
                 Thông số chi tiết
               </h2>
@@ -261,7 +262,6 @@ export default async function ListingDetailPage({
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
               >
                 <span>Xem toàn bộ</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
             <div className="grid-cards-3 mt-6">

@@ -154,7 +154,7 @@ export function ImageUploader({
             <ImagePlus className="h-4 w-4" aria-hidden="true" />
           )}
           <span>
-            {uploading ? "Đang tải ảnh..." : `Chọn ảnh (${values.length}/${maxFiles})`}
+            {uploading ? "Đang tải ảnh…" : `Chọn ảnh (${values.length}/${maxFiles})`}
           </span>
         </label>
       </div>
@@ -172,13 +172,14 @@ export function ImageUploader({
             return (
               <div
                 key={`${val}-${idx}`}
-                className="group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white"
+                className="group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)]"
               >
                 {imgSrc ? (
                   <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--surface-muted)]">
                     <img
                       src={imgSrc}
                       alt={`Ảnh ${idx + 1}`}
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -208,7 +209,7 @@ export function ImageUploader({
                       <span>{idx === 0 ? "Ảnh bìa" : "Đặt bìa"}</span>
                     </button>
                   ) : (
-                    <span className="text-[11px] text-[var(--ink-600)]">Chỉ bộ phận kiểm duyệt xem</span>
+                    <span className="whitespace-nowrap text-[11px] font-medium text-[var(--ink-600)]">Nội bộ</span>
                   )}
                   <button
                     type="button"

@@ -20,7 +20,7 @@ export default async function ThankYouPage({
   return (
     <div className="py-16 sm:py-24">
       <div className="container-logen">
-        <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-white p-8 text-center shadow-sm sm:p-10">
+        <div className="mx-auto max-w-2xl rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-8 text-center shadow-sm sm:p-10">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--success-100)] text-[var(--success-700)]">
             <CheckCircle2 className="h-8 w-8" />
           </span>

@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PROPERTY_TYPES } from "@/lib/constants";
 import { ImageUploader } from "@/components/ui/ImageUploader";
 import { formatPriceMillion } from "@/lib/format";
 
@@ -57,7 +58,7 @@ const PREP_LEGAL_OPTIONS = [
     id: "khac",
     label: "Giấy tờ khác / Cần kiểm tra thêm",
     docs: [
-      "Chụp hiện có giấy tờ mua bán, biên bản bàn giao hoặc vi bằng (nếu có)",
+      "Chụp giấy tờ mua bán hiện có, biên bản bàn giao hoặc vi bằng (nếu có)",
       "Địa chỉ cụ thể để chuyên viên hỗ trợ kiểm tra quy hoạch sơ bộ",
     ],
   },
@@ -151,8 +152,18 @@ export function ListingSubmissionForm({
           district,
           address,
           areaSqm: Number(areaSqm),
-          bedrooms: bedrooms ? Number(bedrooms) : null,
-          bathrooms: bathrooms ? Number(bathrooms) : null,
+          bedrooms:
+            propertyType === "Đất nền"
+              ? null
+              : bedrooms
+                ? Number(bedrooms)
+                : null,
+          bathrooms:
+            propertyType === "Đất nền"
+              ? null
+              : bathrooms
+                ? Number(bathrooms)
+                : null,
           orientation,
           priceMillion: computedPriceMillion,
           title,
@@ -187,7 +198,7 @@ export function ListingSubmissionForm({
 
   if (submittedResult) {
     return (
-      <div className="rounded-3xl border border-[var(--gold-500)]/50 bg-white p-8 shadow-sm">
+      <div className="rounded-3xl border border-[var(--gold-500)]/50 bg-[var(--surface-card)] p-8 shadow-sm">
         <div className="mx-auto max-w-2xl text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--success-100)] text-[var(--success-700)]">
             <CheckCircle2 className="h-8 w-8" />
@@ -236,7 +247,7 @@ export function ListingSubmissionForm({
   return (
     <div className="space-y-10">
       {/* Preparation Checklist */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-bold text-[var(--navy-900)]">
@@ -293,7 +304,7 @@ export function ListingSubmissionForm({
           </div>
 
           {/* Cluster 1: Property info */}
-          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
             <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
               1. Thông tin bất động sản
             </h2>
@@ -340,14 +351,24 @@ export function ListingSubmissionForm({
                 <select
                   id="sub-type"
                   value={propertyType}
-                  onChange={(e) => setPropertyType(e.target.value)}
+                  onChange={(e) => {
+                    const nextType = e.target.value;
+                    setPropertyType(nextType);
+                    if (nextType === "Đất nền") {
+                      setBedrooms("");
+                      setBathrooms("");
+                    } else if (!bedrooms && !bathrooms) {
+                      setBedrooms("2");
+                      setBathrooms("2");
+                    }
+                  }}
                   className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 >
-                  <option value="Căn hộ">Căn hộ</option>
-                  <option value="Nhà phố">Nhà phố</option>
-                  <option value="Biệt thự">Biệt thự</option>
-                  <option value="Đất nền">Đất nền</option>
-                  <option value="Shophouse">Shophouse</option>
+                  {PROPERTY_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -425,35 +446,39 @@ export function ListingSubmissionForm({
                 )}
               </div>
 
-              <div>
-                <label htmlFor="sub-pn" className="block text-xs font-semibold text-[var(--ink-900)]">
-                  Phòng ngủ
-                </label>
-                <input
-                  id="sub-pn"
-                  type="number"
-                  min={0}
-                  max={20}
-                  value={bedrooms}
-                  onChange={(e) => setBedrooms(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                />
-              </div>
+              {propertyType !== "Đất nền" && (
+                <>
+                  <div>
+                    <label htmlFor="sub-pn" className="block text-xs font-semibold text-[var(--ink-900)]">
+                      Phòng ngủ
+                    </label>
+                    <input
+                      id="sub-pn"
+                      type="number"
+                      min={0}
+                      max={20}
+                      value={bedrooms}
+                      onChange={(e) => setBedrooms(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
+                    />
+                  </div>
 
-              <div>
-                <label htmlFor="sub-wc" className="block text-xs font-semibold text-[var(--ink-900)]">
-                  Phòng tắm
-                </label>
-                <input
-                  id="sub-wc"
-                  type="number"
-                  min={0}
-                  max={20}
-                  value={bathrooms}
-                  onChange={(e) => setBathrooms(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                />
-              </div>
+                  <div>
+                    <label htmlFor="sub-wc" className="block text-xs font-semibold text-[var(--ink-900)]">
+                      Phòng tắm
+                    </label>
+                    <input
+                      id="sub-wc"
+                      type="number"
+                      min={0}
+                      max={20}
+                      value={bathrooms}
+                      onChange={(e) => setBathrooms(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
+                    />
+                  </div>
+                </>
+              )}
 
               <div>
                 <label htmlFor="sub-orient" className="block text-xs font-semibold text-[var(--ink-900)]">
@@ -544,7 +569,7 @@ export function ListingSubmissionForm({
           </div>
 
           {/* Cluster 2: Legal & Real Image Uploads */}
-          <div className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+          <div className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
             <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
               2. Pháp lý & hình ảnh thực tế
             </h2>
@@ -557,7 +582,7 @@ export function ListingSubmissionForm({
                 id="sub-legal"
                 value={legalStatus}
                 onChange={(e) => setLegalStatus(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
               >
                 <option value="Sổ hồng riêng">Sổ hồng / Sổ đỏ riêng</option>
                 <option value="Hợp đồng mua bán">Hợp đồng mua bán với Chủ đầu tư</option>
@@ -595,14 +620,14 @@ export function ListingSubmissionForm({
                 rows={4}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="VD: Căn góc thoáng mát, để lại toàn bộ nội thất gỗ, hiện đang trống có thể xem nhà bất cứ lúc nào..."
+                placeholder="VD: Căn góc thoáng mát, để lại toàn bộ nội thất gỗ, hiện đang trống có thể xem nhà bất cứ lúc nào…"
                 className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
               />
             </div>
           </div>
 
           {/* Cluster 3: Private Owner Contact */}
-          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
             <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
               3. Thông tin liên hệ chủ nhà (bảo mật nội bộ)
             </h2>
@@ -654,7 +679,7 @@ export function ListingSubmissionForm({
                   type="email"
                   value={ownerEmail}
                   onChange={(e) => setOwnerEmail(e.target.value)}
-                  placeholder="email@example.com"
+                  placeholder="tenban@gmail.com"
                   className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 />
               </div>
@@ -687,14 +712,14 @@ export function ListingSubmissionForm({
               ) : (
                 <Send className="h-4 w-4" aria-hidden="true" />
               )}
-              <span>{submitting ? "Đang gửi hồ sơ..." : "Gửi tin chờ duyệt"}</span>
+              <span>{submitting ? "Đang gửi hồ sơ…" : "Gửi tin chờ duyệt"}</span>
             </button>
           </div>
         </form>
 
         {/* Live Preview Card */}
         <aside className="h-fit space-y-4 lg:sticky lg:top-24">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-display text-sm font-bold text-[var(--navy-900)]">
                 Xem trước thẻ tin
@@ -707,8 +732,9 @@ export function ListingSubmissionForm({
             <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)]">
               <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--surface-muted)]">
                 <img
-                  src={images[0] || "/images/seed/listing-apt-living.png"}
+                  src={images[0] || (propertyType === "Đất nền" ? "/images/seed/listing-land-plot.webp" : "/images/seed/listing-apt-living.webp")}
                   alt="Ảnh xem trước tin đăng"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>

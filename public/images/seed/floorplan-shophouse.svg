@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <rect width="800" height="520" fill="#F8F7F4"/>
+  <rect x="40" y="40" width="720" height="440" rx="12" fill="#FDFCFA" stroke="#0F2437" stroke-width="4"/>
+  <rect x="60" y="60" width="230" height="400" fill="#F5ECDC" fill-opacity="0.45" stroke="#16314A" stroke-width="2"/>
+  <rect x="290" y="60" width="230" height="400" fill="#EDF2F7" stroke="#16314A" stroke-width="2"/>
+  <rect x="520" y="60" width="220" height="400" fill="#FDFCFA" stroke="#16314A" stroke-width="2"/>
+  <line x1="290" y1="260" x2="520" y2="260" stroke="#16314A" stroke-width="2"/>
+  <line x1="520" y1="260" x2="740" y2="260" stroke="#16314A" stroke-width="2"/>
+  <line x1="60" y1="60" x2="290" y2="60" stroke="#C8A262" stroke-width="8"/>
+  <text x="175" y="250" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="20" font-weight="700">MẶT BẰNG KINH DOANH</text>
+  <text x="175" y="278" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="14">Tầng trệt thông suốt (Vỉa hè 6m)</text>
+  <text x="405" y="165" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">LẦU 1: VĂN PHÒNG / BẾP</text>
+  <text x="405" y="365" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">LẦU 1: PHÒNG NGỦ 01</text>
+  <text x="630" y="165" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">LẦU 2: PHÒNG NGỦ 02 &amp; 03</text>
+  <text x="630" y="365" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">SÂN THƯỢNG + KHO</text>
+  <text x="400" y="505" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="14">MẶT BẰNG NHÀ PHỐ THƯƠNG MẠI HAI MẶT TIỀN (115 m²)</text>
+</svg>

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { getAdminSession } from "@/lib/auth";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -16,17 +17,20 @@ export default async function AdminLoginPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const admin = await getAdminSession();
+  const [admin, settings, sp] = await Promise.all([
+    getAdminSession(),
+    getSiteSettings(),
+    searchParams,
+  ]);
   if (admin) {
     redirect("/admin");
   }
 
-  const sp = await searchParams;
   const nextPath = typeof sp.next === "string" ? sp.next : "/admin";
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--navy-950)] px-4 py-12">
-      <AdminLoginForm nextPath={nextPath} />
+      <AdminLoginForm nextPath={nextPath} brandName={settings.brandName} />
       <Link
         href="/"
         className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-white/75 hover:text-white"

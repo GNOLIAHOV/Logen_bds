@@ -1,8 +1,10 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { formatPriceMillion, generateCode, slugifyVi } from "@/lib/format";
 import { notifyAdminNonBlocking } from "@/lib/notify";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getSiteSettings } from "@/lib/site-settings";
 import { ownerSubmissionSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
@@ -72,11 +74,20 @@ export async function POST(req: Request) {
     },
   });
 
+  const settings = await getSiteSettings().catch(() => null);
   notifyAdminNonBlocking({
     kind: "SUBMISSION",
     code: submissionCode,
-    summary: `${autoTitle} — ${formatPriceMillion(data.priceMillion ?? null, data.transactionType)} (${data.ownerName})`,
+    brandName: settings?.brandName,
+    summary: `${autoTitle} (${formatPriceMillion(data.priceMillion ?? null, data.transactionType)}, ${data.ownerName})`,
   });
+
+  try {
+    revalidatePath("/admin");
+    revalidatePath("/admin/duyet-tin");
+  } catch {
+    // Ignore outside Next request store in tests
+  }
 
   return NextResponse.json(
     {

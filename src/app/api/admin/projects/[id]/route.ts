@@ -65,8 +65,13 @@ export async function PATCH(
 
   try {
     revalidatePath("/");
+    revalidatePath("/gioi-thieu");
     revalidatePath("/du-an");
     revalidatePath(`/du-an/${updated.slug}`);
+    revalidatePath("/san-pham");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/admin");
+    revalidatePath("/admin/du-an");
   } catch {
     // No-op
   }
@@ -90,7 +95,13 @@ export async function DELETE(
   await prisma.project.delete({ where: { id } });
   try {
     revalidatePath("/");
+    revalidatePath("/gioi-thieu");
     revalidatePath("/du-an");
+    revalidatePath(`/du-an/${existing.slug}`);
+    revalidatePath("/san-pham");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/admin");
+    revalidatePath("/admin/du-an");
   } catch {
     // No-op
   }

@@ -75,7 +75,12 @@ export async function POST(req: Request) {
 
   try {
     revalidatePath("/");
+    revalidatePath("/gioi-thieu");
     revalidatePath("/du-an");
+    revalidatePath("/san-pham");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/admin");
+    revalidatePath("/admin/du-an");
   } catch {
     // No-op
   }

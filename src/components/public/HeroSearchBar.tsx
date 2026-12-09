@@ -17,9 +17,13 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
   const [region, setRegion] = useState("");
   const [projectStatus, setProjectStatus] = useState("");
   const [transactionType, setTransactionType] = useState("");
-  const [propertyType, setPropertyType] = useState("");
   const [priceBucket, setPriceBucket] = useState("");
   const [legalSituation, setLegalSituation] = useState("buy-titled");
+
+  const handleTabChange = (nextTab: SearchTab) => {
+    setTab(nextTab);
+    setPriceBucket("");
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,7 +33,6 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
     if (tab === "PROJECT") {
       if (region) params.set("khu_vuc", region);
       if (projectStatus) params.set("trang_thai", projectStatus);
-      if (propertyType) params.set("loai", propertyType);
       if (priceBucket) params.set("gia", priceBucket);
       const qs = params.toString();
       router.push(qs ? `/du-an?${qs}` : "/du-an");
@@ -39,7 +42,6 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
     if (tab === "LISTING") {
       if (transactionType) params.set("nhu_cau", transactionType);
       if (region) params.set("khu_vuc", region);
-      if (propertyType) params.set("loai", propertyType);
       if (priceBucket) params.set("gia", priceBucket);
       const qs = params.toString();
       router.push(qs ? `/san-pham?${qs}` : "/san-pham");
@@ -56,7 +58,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
           type="button"
           role="tab"
           aria-selected={tab === "PROJECT"}
-          onClick={() => setTab("PROJECT")}
+          onClick={() => handleTabChange("PROJECT")}
           className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
             tab === "PROJECT"
               ? "bg-[var(--gold-500)] text-[var(--navy-950)]"
@@ -70,7 +72,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
           type="button"
           role="tab"
           aria-selected={tab === "LISTING"}
-          onClick={() => setTab("LISTING")}
+          onClick={() => handleTabChange("LISTING")}
           className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
             tab === "LISTING"
               ? "bg-[var(--gold-500)] text-[var(--navy-950)]"
@@ -84,7 +86,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
           type="button"
           role="tab"
           aria-selected={tab === "SERVICE"}
-          onClick={() => setTab("SERVICE")}
+          onClick={() => handleTabChange("SERVICE")}
           className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
             tab === "SERVICE"
               ? "bg-[var(--gold-500)] text-[var(--navy-950)]"
@@ -110,10 +112,10 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={
                   tab === "PROJECT"
-                    ? "Tên dự án, quận/huyện..."
-                    : "Tên đường, dự án, mã tin..."
+                    ? "Tên dự án, quận/huyện…"
+                    : "Tên đường, dự án, mã tin…"
                 }
-                className="w-full rounded-xl border border-white/15 bg-white px-3.5 py-2.5 text-sm leading-5 text-[var(--ink-900)] placeholder:text-[var(--ink-400)]"
+                className="w-full rounded-xl border border-white/15 bg-[var(--surface-card)] px-3.5 py-2.5 text-sm leading-5 text-[var(--ink-900)] placeholder:text-[var(--ink-400)]"
               />
             </div>
 
@@ -126,7 +128,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                   id="hero-project-status"
                   value={projectStatus}
                   onChange={(e) => setProjectStatus(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-white px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
+                  className="w-full rounded-xl border border-white/15 bg-[var(--surface-card)] px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
                 >
                   <option value="">Tất cả trạng thái</option>
                   <option value="OPENING">Đang mở bán</option>
@@ -142,8 +144,11 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                 <select
                   id="hero-transaction-type"
                   value={transactionType}
-                  onChange={(e) => setTransactionType(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-white px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
+                  onChange={(e) => {
+                    setTransactionType(e.target.value);
+                    setPriceBucket("");
+                  }}
+                  className="w-full rounded-xl border border-white/15 bg-[var(--surface-card)] px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
                 >
                   <option value="">Mua bán & Cho thuê</option>
                   <option value="BUY">Mua bán</option>
@@ -160,7 +165,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                 id="hero-region"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-white px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
+                className="w-full rounded-xl border border-white/15 bg-[var(--surface-card)] px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
               >
                 <option value="">Tất cả khu vực</option>
                 {regions.map((r) => (
@@ -179,7 +184,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                 id="hero-price"
                 value={priceBucket}
                 onChange={(e) => setPriceBucket(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-white px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
+                className="w-full rounded-xl border border-white/15 bg-[var(--surface-card)] px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
               >
                 <option value="">Mức giá dự kiến</option>
                 {tab === "LISTING" && transactionType === "RENT" ? (
@@ -207,7 +212,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
               id="hero-legal-situation"
               value={legalSituation}
               onChange={(e) => setLegalSituation(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-white px-3.5 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
+              className="w-full rounded-xl border border-white/15 bg-[var(--surface-card)] px-3.5 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
             >
               <option value="buy-titled">Mua nhà đất đã có sổ hồng / sổ đỏ</option>
               <option value="buy-spa">Mua lại căn hộ đang Hợp đồng mua bán</option>

@@ -41,7 +41,7 @@ export function StickyContactBar({ settings }: StickyContactBarProps) {
           href={settings.zaloUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[var(--navy-900)] transition-colors hover:bg-[var(--gold-100)]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-card)] px-3.5 py-2 text-xs font-semibold text-[var(--navy-900)] transition-colors hover:bg-[var(--gold-100)]"
         >
           <MessageCircle className="h-3.5 w-3.5 text-[var(--navy-800)]" aria-hidden="true" />
           <span>Zalo</span>

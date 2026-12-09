@@ -106,8 +106,8 @@ export function AdminShell({
               <Building2 className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="font-display text-base font-bold">{brandName} Admin</p>
-              <p className="text-[11px] text-white/60">Quản trị 1 tài khoản</p>
+              <p className="font-display text-base font-bold">Quản trị {brandName}</p>
+              <p className="text-[11px] text-white/60">Tài khoản quản trị viên</p>
             </div>
           </div>
 
@@ -123,6 +123,7 @@ export function AdminShell({
             <Link
               href="/"
               target="_blank"
+              rel="noopener noreferrer"
               className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/20 py-2 text-xs font-medium text-white/90 hover:bg-white/10"
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -142,9 +143,9 @@ export function AdminShell({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-white px-4 py-3 lg:hidden">
+        <header className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 lg:hidden">
           <span className="font-display text-base font-bold text-[var(--navy-900)]">
-            {brandName} Admin
+            Quản trị {brandName}
           </span>
           <button
             type="button"

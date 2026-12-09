@@ -9,7 +9,7 @@ import {
   verifySessionToken,
 } from "@/lib/session-token";
 
-export async function getAdminSessionFromToken(token: string | undefined): Promise<AdminUser | null> {
+async function getAdminSessionFromToken(token: string | undefined): Promise<AdminUser | null> {
   if (!token) return null;
   const payload = await verifySessionToken(token);
   if (!payload) return null;

@@ -30,7 +30,10 @@ export async function PATCH(
   if ("errorResponse" in auth) return auth.errorResponse;
 
   const { id } = await context.params;
-  const existing = await prisma.listing.findUnique({ where: { id } });
+  const existing = await prisma.listing.findUnique({
+    where: { id },
+    include: { project: { select: { slug: true } } },
+  });
   if (!existing) {
     return NextResponse.json({ error: "Không tìm thấy tin đăng." }, { status: 404 });
   }
@@ -83,12 +86,26 @@ export async function PATCH(
       ...(d.projectId !== undefined ? { projectId: d.projectId || null } : {}),
       publishedAt: nextPublishedAt,
     },
+    include: {
+      project: { select: { slug: true } },
+    },
   });
 
   try {
     revalidatePath("/");
     revalidatePath("/san-pham");
     revalidatePath(`/san-pham/${updated.slug}`);
+    revalidatePath("/du-an");
+    if (existing.project?.slug) {
+      revalidatePath(`/du-an/${existing.project.slug}`);
+    }
+    if (updated.project?.slug && updated.project.slug !== existing.project?.slug) {
+      revalidatePath(`/du-an/${updated.project.slug}`);
+    }
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/admin");
+    revalidatePath("/admin/duyet-tin");
+    revalidatePath("/admin/san-pham");
   } catch {
     // No-op in unit tests
   }
@@ -104,7 +121,10 @@ export async function DELETE(
   if ("errorResponse" in auth) return auth.errorResponse;
 
   const { id } = await context.params;
-  const existing = await prisma.listing.findUnique({ where: { id } });
+  const existing = await prisma.listing.findUnique({
+    where: { id },
+    include: { project: { select: { slug: true } } },
+  });
   if (!existing) {
     return NextResponse.json({ error: "Không tìm thấy tin đăng." }, { status: 404 });
   }
@@ -113,6 +133,15 @@ export async function DELETE(
   try {
     revalidatePath("/");
     revalidatePath("/san-pham");
+    revalidatePath(`/san-pham/${existing.slug}`);
+    revalidatePath("/du-an");
+    if (existing.project?.slug) {
+      revalidatePath(`/du-an/${existing.project.slug}`);
+    }
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/admin");
+    revalidatePath("/admin/duyet-tin");
+    revalidatePath("/admin/san-pham");
   } catch {
     // No-op
   }

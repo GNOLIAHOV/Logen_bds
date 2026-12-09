@@ -53,7 +53,7 @@ export async function POST(req: Request) {
   const parsed = adminListingSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Thông tin tin đăng chưa hợp lệ.", fieldErrors: parsed.error.flatten().fieldErrors },
+      { error: "Thông tin sản phẩm chưa hợp lệ.", fieldErrors: parsed.error.flatten().fieldErrors },
       { status: 400 },
     );
   }
@@ -92,11 +92,21 @@ export async function POST(req: Request) {
       projectId: d.projectId || null,
       publishedAt: d.status === "PUBLISHED" ? new Date() : null,
     },
+    include: {
+      project: { select: { slug: true } },
+    },
   });
 
   try {
     revalidatePath("/");
     revalidatePath("/san-pham");
+    revalidatePath("/du-an");
+    if (created.project?.slug) {
+      revalidatePath(`/du-an/${created.project.slug}`);
+    }
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/admin");
+    revalidatePath("/admin/san-pham");
   } catch {
     // No-op in unit test context
   }

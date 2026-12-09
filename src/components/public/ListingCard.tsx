@@ -37,7 +37,7 @@ interface ListingCardProps {
 export function ListingCard({ listing, layout = "grid" }: ListingCardProps) {
   const { isSaved, isComparing, toggleSaved, toggleCompare, hydrated } = useSavedCompare();
   const images = safeParseJsonArray<string>(listing.imagesJson);
-  const coverImage = images[0] || "/images/seed/listing-apt-living.png";
+  const coverImage = images[0] || "/images/seed/listing-apt-living.webp";
   const priceText = formatPriceMillion(listing.priceMillion, listing.transactionType);
   const pricePerSqm =
     listing.transactionType === "BUY"
@@ -51,7 +51,7 @@ export function ListingCard({ listing, layout = "grid" }: ListingCardProps) {
 
   return (
     <article
-      className={`overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md ${
+      className={`overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md ${
         layout === "list" ? "grid md:grid-cols-[300px_1fr]" : "flex flex-col"
       }`}
     >
@@ -60,6 +60,7 @@ export function ListingCard({ listing, layout = "grid" }: ListingCardProps) {
           <img
             src={coverImage}
             alt={listing.title}
+            decoding="async"
             className="h-full w-full object-cover"
           />
         </Link>
@@ -98,7 +99,7 @@ export function ListingCard({ listing, layout = "grid" }: ListingCardProps) {
             title="Lưu tin yêu thích"
             className={`flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-sm transition-colors ${
               saved
-                ? "border-[var(--gold-500)] bg-white text-[var(--danger-700)]"
+                ? "border-[var(--gold-500)] bg-[var(--surface-card)] text-[var(--danger-700)]"
                 : "border-white/40 bg-[var(--navy-950)]/70 text-white hover:bg-[var(--navy-900)]"
             }`}
           >
@@ -123,7 +124,7 @@ export function ListingCard({ listing, layout = "grid" }: ListingCardProps) {
           <h3 className="font-display text-base font-bold leading-snug text-[var(--ink-900)]">
             <Link
               href={`/san-pham/${listing.slug}`}
-              className="hover:text-[var(--navy-700)]"
+              className="block hover:text-[var(--navy-700)]"
             >
               {listing.title}
             </Link>

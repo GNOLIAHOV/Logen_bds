@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutGrid, List, RotateCcw, Search } from "lucide-react";
 import { ProjectCard, type PublicProjectCardItem } from "@/components/public/ProjectCard";
+import { mergeRegionOptions } from "@/lib/constants";
 
 export interface ProjectCatalogRecord extends PublicProjectCardItem {
   priceFromMillion: number | null;
@@ -43,6 +44,26 @@ export function ProjectsCatalogClient({
   const [priceBucket, setPriceBucket] = useState(initialFilters.priceBucket);
   const [sort, setSort] = useState(initialFilters.sort || "order");
   const [layout, setLayout] = useState<"grid" | "list">("grid");
+
+  useEffect(() => {
+    setQ(initialFilters.q);
+    setStatus(initialFilters.status);
+    setRegion(initialFilters.region);
+    setPropertyType(initialFilters.propertyType);
+    setPriceBucket(initialFilters.priceBucket);
+    setSort(initialFilters.sort || "order");
+  }, [
+    initialFilters.q,
+    initialFilters.status,
+    initialFilters.region,
+    initialFilters.propertyType,
+    initialFilters.priceBucket,
+    initialFilters.sort,
+  ]);
+
+  const regionOptions = useMemo(() => {
+    return mergeRegionOptions(regions, projects.map((p) => p.region));
+  }, [regions, projects]);
 
   const propertyTypes = useMemo(() => {
     return Array.from(new Set(projects.map((p) => p.propertyType))).sort();
@@ -130,7 +151,7 @@ export function ProjectsCatalogClient({
               className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                 status === t.id
                   ? "bg-[var(--navy-900)] text-white"
-                  : "border border-[var(--border-subtle)] bg-white text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
+                  : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
               }`}
             >
               {t.label}
@@ -146,14 +167,14 @@ export function ProjectsCatalogClient({
               setSort(e.target.value);
               syncUrl({ q, status, region, propertyType, priceBucket, sort: e.target.value });
             }}
-            className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm leading-5"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm leading-5"
           >
             <option value="order">Thứ tự nổi bật</option>
             <option value="price_asc">Giá khởi điểm: Thấp đến cao</option>
             <option value="price_desc">Giá khởi điểm: Cao xuống thấp</option>
           </select>
 
-          <div className="hidden overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white sm:flex">
+          <div className="hidden overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] sm:flex">
             <button
               type="button"
               aria-label="Xem dạng lưới"
@@ -175,7 +196,7 @@ export function ProjectsCatalogClient({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <aside className="h-fit space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
+        <aside className="h-fit space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-[var(--navy-900)]">Bộ lọc dự án</h2>
             <button
@@ -205,7 +226,7 @@ export function ProjectsCatalogClient({
                   setQ(e.target.value);
                   syncUrl({ q: e.target.value, status, region, propertyType, priceBucket, sort });
                 }}
-                placeholder="Tên dự án, quận/huyện..."
+                placeholder="Tên dự án, quận/huyện…"
                 className="h-10 w-full rounded-xl border border-[var(--border-subtle)] pl-9 pr-3 text-sm"
               />
             </div>
@@ -225,7 +246,7 @@ export function ProjectsCatalogClient({
               className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
             >
               <option value="">Tất cả khu vực</option>
-              {regions.map((r) => (
+              {regionOptions.map((r) => (
                 <option key={r} value={r}>
                   {r}
                 </option>
@@ -282,7 +303,7 @@ export function ProjectsCatalogClient({
           </p>
 
           {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-10 text-center">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-10 text-center">
               <p className="font-display text-lg font-bold text-[var(--navy-900)]">
                 Chưa có dự án khớp bộ lọc hiện tại
               </p>

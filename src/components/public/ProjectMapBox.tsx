@@ -31,7 +31,7 @@ export function ProjectMapBox({
             <button
               type="button"
               onClick={() => setShowEmbed((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-white px-3.5 py-1.5 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]"
             >
               <Map className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{showEmbed ? "Thu gọn bản đồ" : "Xem bản đồ tại đây"}</span>

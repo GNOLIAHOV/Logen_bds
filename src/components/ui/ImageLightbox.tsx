@@ -73,6 +73,7 @@ export function ImageLightbox({
         <img
           src={images[activeIndex]}
           alt={`${altPrefix} ${activeIndex + 1}`}
+          decoding="async"
           className="max-h-[82vh] w-auto object-contain"
         />
         <p className="mt-2 text-center text-xs text-white/75">

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" fill="none">
+  <rect width="800" height="520" fill="#F8F7F4"/>
+  <rect x="40" y="40" width="720" height="440" rx="12" fill="#FDFCFA" stroke="#0F2437" stroke-width="4"/>
+  <rect x="60" y="60" width="220" height="400" fill="#F5ECDC" fill-opacity="0.35" stroke="#16314A" stroke-width="2"/>
+  <rect x="280" y="60" width="240" height="400" fill="#EDF2F7" stroke="#16314A" stroke-width="2"/>
+  <rect x="520" y="60" width="220" height="400" fill="#FDFCFA" stroke="#16314A" stroke-width="2"/>
+  <line x1="60" y1="220" x2="280" y2="220" stroke="#16314A" stroke-width="2"/>
+  <line x1="280" y1="260" x2="520" y2="260" stroke="#16314A" stroke-width="2"/>
+  <line x1="520" y1="210" x2="740" y2="210" stroke="#16314A" stroke-width="2"/>
+  <line x1="520" y1="340" x2="740" y2="340" stroke="#16314A" stroke-width="2"/>
+  <line x1="70" y1="60" x2="210" y2="60" stroke="#C8A262" stroke-width="8"/>
+  <text x="170" y="135" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">SÂN TRƯỚC + Ô TÔ</text>
+  <text x="170" y="160" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="14">4m x 7m</text>
+  <text x="170" y="340" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">PHÒNG KHÁCH + BẾP</text>
+  <text x="170" y="365" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="14">Tầng trệt</text>
+  <text x="400" y="160" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">PHÒNG NGỦ MASTER</text>
+  <text x="400" y="185" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="14">Lầu 1 (Ban công)</text>
+  <text x="400" y="360" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">PHÒNG NGỦ 02</text>
+  <text x="400" y="385" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="14">Lầu 1 + WC riêng</text>
+  <text x="630" y="140" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">PHÒNG NGỦ 03</text>
+  <text x="630" y="280" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="18" font-weight="700">PHÒNG THỜ / SINH HOẠT</text>
+  <text x="630" y="405" text-anchor="middle" fill="#0F2437" font-family="sans-serif" font-size="17" font-weight="700">SÂN THƯỢNG + GIẶT PHƠI</text>
+  <text x="400" y="505" text-anchor="middle" fill="#526275" font-family="sans-serif" font-size="14">MẶT BẰNG NHÀ PHỐ VƯỜN 1 TRỆT 2 LẦU (ĐẤT 140 m²)</text>
+</svg>

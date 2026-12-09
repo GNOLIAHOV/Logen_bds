@@ -12,7 +12,7 @@ interface PropertyGalleryProps {
 export function PropertyGallery({ images, title }: PropertyGalleryProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const safeImages =
-    images.length > 0 ? images : ["/images/seed/listing-apt-living.png"];
+    images.length > 0 ? images : ["/images/seed/listing-apt-living.webp"];
 
   return (
     <>
@@ -25,6 +25,7 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
           <img
             src={safeImages[0]}
             alt={`${title} - ảnh chính`}
+            decoding="async"
             className="h-full w-full object-cover"
           />
           <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--navy-950)]/85 px-3.5 py-1.5 text-xs font-semibold text-white">
@@ -45,6 +46,8 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
                 <img
                   src={src}
                   alt={`${title} - ảnh ${idx + 2}`}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </button>

@@ -18,19 +18,12 @@ interface LeadFormProps {
   redirectToThankYou?: boolean;
 }
 
-const DEFAULT_TOPICS = [
-  "Mua bất động sản",
-  "Thuê bất động sản",
-  "Dự án",
-  "Tư vấn pháp lý",
-  "Hỗ trợ công chứng",
-  "Thủ tục giấy tờ bất động sản",
-];
+import { DEFAULT_TOPICS } from "@/lib/constants";
 
 export function LeadForm({
   defaultType = "CONSULTATION",
   defaultTopic = "Mua bất động sản",
-  topics = DEFAULT_TOPICS,
+  topics = [...DEFAULT_TOPICS],
   projectId = null,
   listingId = null,
   sourcePath,
@@ -143,7 +136,7 @@ export function LeadForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-white p-5 sm:p-6"
+      className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 sm:p-6"
     >
       <div>
         <h3 className="font-display text-lg font-bold text-[var(--navy-900)]">{heading}</h3>
@@ -227,7 +220,7 @@ export function LeadForm({
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="email@example.com"
+            placeholder="tenban@gmail.com"
             className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
           />
         </div>
@@ -256,7 +249,7 @@ export function LeadForm({
           rows={3}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Ngân sách dự kiến, khu vực hoặc câu hỏi cụ thể về pháp lý..."
+          placeholder="Ngân sách dự kiến, khu vực hoặc câu hỏi cụ thể về pháp lý…"
           className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
         />
       </div>
@@ -288,7 +281,7 @@ export function LeadForm({
         ) : (
           <Send className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
         )}
-        <span>{submitting ? "Đang gửi yêu cầu..." : "Gửi yêu cầu ngay"}</span>
+        <span>{submitting ? "Đang gửi yêu cầu…" : "Gửi yêu cầu ngay"}</span>
       </button>
     </form>
   );

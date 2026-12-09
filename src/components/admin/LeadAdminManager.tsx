@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Phone, Save, Trash2 } from "lucide-react";
@@ -37,6 +37,11 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
   const [notes, setNotes] = useState<Record<string, string>>(() =>
     Object.fromEntries(initialItems.map((i) => [i.id, i.adminNote || ""])),
   );
+
+  useEffect(() => {
+    setItems(initialItems);
+    setNotes(Object.fromEntries(initialItems.map((i) => [i.id, i.adminNote || ""])));
+  }, [initialItems]);
 
   const updateLead = async (
     id: string,
@@ -92,7 +97,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm leading-5"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm leading-5"
           >
             <option value="ALL">Tất cả loại yêu cầu</option>
             {Object.entries(LEAD_TYPE_LABELS).map(([k, l]) => (
@@ -105,7 +110,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm leading-5"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm leading-5"
           >
             <option value="ALL">Tất cả trạng thái</option>
             {Object.entries(LEAD_STATUS_LABELS).map(([k, l]) => (
@@ -118,7 +123,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-10 text-center text-sm text-[var(--ink-600)]">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-10 text-center text-sm text-[var(--ink-600)]">
           Chưa có yêu cầu nào khớp bộ lọc.
         </div>
       ) : (
@@ -126,7 +131,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
           {filtered.map((lead) => (
             <article
               key={lead.id}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-white p-5"
+              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5"
             >
               <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                 <div className="space-y-2">
@@ -197,7 +202,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                       onChange={(e) =>
                         updateLead(lead.id, { status: e.target.value }, "Đã đổi trạng thái.")
                       }
-                      className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-1.5 text-xs font-semibold leading-4"
+                      className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold leading-4"
                     >
                       {Object.entries(LEAD_STATUS_LABELS).map(([k, l]) => (
                         <option key={k} value={k}>
@@ -222,7 +227,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                       onChange={(e) =>
                         setNotes((prev) => ({ ...prev, [lead.id]: e.target.value }))
                       }
-                      placeholder="Ghi chú chăm sóc..."
+                      placeholder="Ghi chú chăm sóc…"
                       className="h-9 flex-1 rounded-xl border border-[var(--border-subtle)] px-3 text-xs"
                     />
                     <button

@@ -7,9 +7,10 @@ import { toast } from "sonner";
 
 interface AdminLoginFormProps {
   nextPath?: string;
+  brandName?: string;
 }
 
-export function AdminLoginForm({ nextPath = "/admin" }: AdminLoginFormProps) {
+export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -44,7 +45,7 @@ export function AdminLoginForm({ nextPath = "/admin" }: AdminLoginFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--border-subtle)] bg-white p-7 shadow-lg sm:p-8"
+      className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-7 shadow-lg sm:p-8"
     >
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--navy-900)] text-[var(--gold-400)]">
@@ -52,7 +53,7 @@ export function AdminLoginForm({ nextPath = "/admin" }: AdminLoginFormProps) {
         </span>
         <div>
           <h1 className="font-display text-xl font-extrabold text-[var(--navy-900)]">
-            Đăng nhập cổng quản trị
+            {brandName ? `Đăng nhập quản trị ${brandName}` : "Đăng nhập cổng quản trị"}
           </h1>
           <p className="text-xs text-[var(--ink-600)]">Khu vực quản lý nội bộ</p>
         </div>
@@ -77,7 +78,7 @@ export function AdminLoginForm({ nextPath = "/admin" }: AdminLoginFormProps) {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="admin@logen.vn"
+          placeholder="quan-tri@tenmien.vn"
           className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] px-3.5 text-sm"
         />
       </div>
@@ -107,7 +108,7 @@ export function AdminLoginForm({ nextPath = "/admin" }: AdminLoginFormProps) {
         ) : (
           <Lock className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
         )}
-        <span>{submitting ? "Đang xác thực..." : "Đăng nhập hệ thống"}</span>
+        <span>{submitting ? "Đang xác thực…" : "Đăng nhập hệ thống"}</span>
       </button>
     </form>
   );

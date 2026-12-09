@@ -24,16 +24,41 @@ export function LegalDossierWorkbench({
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(CHECKLIST_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setCheckedIds(parsed);
-      }
-    } catch {
-      // Ignore
+    if (initialScenarioId && LEGAL_SCENARIOS.some((s) => s.id === initialScenarioId)) {
+      setScenarioId(initialScenarioId);
     }
+  }, [initialScenarioId]);
+
+  useEffect(() => {
+    const readChecked = () => {
+      try {
+        const raw = window.localStorage.getItem(CHECKLIST_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setCheckedIds(parsed);
+        } else {
+          setCheckedIds([]);
+        }
+      } catch {
+        // Ignore
+      }
+    };
+    readChecked();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === CHECKLIST_STORAGE_KEY) readChecked();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
+
+  const handleSelectScenario = (nextId: string) => {
+    setScenarioId(nextId);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tinh_huong", nextId);
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  };
 
   const toggleDoc = (docId: string) => {
     const next = checkedIds.includes(docId)
@@ -56,7 +81,7 @@ export function LegalDossierWorkbench({
   return (
     <section
       id="ban-ho-so"
-      className="rounded-3xl border border-[var(--border-subtle)] bg-white p-5 shadow-sm sm:p-8"
+      className="scroll-mt-24 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 shadow-sm sm:p-8"
     >
       <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-6 lg:flex-row lg:items-end">
         <div>
@@ -82,7 +107,7 @@ export function LegalDossierWorkbench({
             type="button"
             role="tab"
             aria-selected={s.id === scenario.id}
-            onClick={() => setScenarioId(s.id)}
+            onClick={() => handleSelectScenario(s.id)}
             className={`rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
               s.id === scenario.id
                 ? "bg-[var(--navy-900)] text-white"
@@ -119,7 +144,7 @@ export function LegalDossierWorkbench({
                   </h4>
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl bg-white p-3 text-xs leading-relaxed">
+                  <div className="rounded-xl bg-[var(--surface-card)] p-3 text-xs leading-relaxed">
                     <p className="font-bold text-[var(--ink-900)]">Bạn làm</p>
                     <p className="mt-1 text-[var(--ink-600)]">
                       {applyBrandName(step.youDo, brandName)}
@@ -161,7 +186,7 @@ export function LegalDossierWorkbench({
                   className={`flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors ${
                     checked
                       ? "border-[var(--success-700)]/40 bg-[var(--success-100)]/40"
-                      : "border-[var(--border-subtle)] bg-white hover:bg-[var(--surface-bg)]"
+                      : "border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--surface-bg)]"
                   }`}
                 >
                   {checked ? (

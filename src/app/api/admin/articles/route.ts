@@ -58,6 +58,8 @@ export async function POST(req: Request) {
   try {
     revalidatePath("/");
     revalidatePath("/tin-tuc");
+    revalidatePath("/sitemap.xml");
+    revalidatePath("/admin/tin-tuc");
   } catch {
     // No-op
   }

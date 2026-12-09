@@ -35,7 +35,13 @@ const TRAILING_LINKS = [
 export function SiteHeader({ brandName }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [hoverOpen, setHoverOpen] = useState(false);
+  const [pinnedOpen, setPinnedOpen] = useState(false);
+  const dropdownOpen = hoverOpen || pinnedOpen;
+  const closeDropdown = () => {
+    setHoverOpen(false);
+    setPinnedOpen(false);
+  };
   const { savedSlugs, compareSlugs, hydrated } = useSavedCompare();
 
   const totalBadge = hydrated ? new Set([...savedSlugs, ...compareSlugs]).size : 0;
@@ -75,29 +81,48 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
 
           <div
             className="relative"
-            onMouseEnter={() => setDropdownOpen(true)}
-            onMouseLeave={() => setDropdownOpen(false)}
+            onMouseEnter={() => setHoverOpen(true)}
+            onMouseLeave={closeDropdown}
           >
-            <button
-              type="button"
-              onClick={() => setDropdownOpen((v) => !v)}
-              aria-expanded={dropdownOpen}
-              className={`flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                isActive("/san-pham")
-                  ? "text-[var(--gold-400)]"
-                  : "text-white/85 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <span>Sản phẩm</span>
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            </button>
+            <div className="flex items-center">
+              <Link
+                href="/san-pham"
+                onClick={closeDropdown}
+                className={`rounded-l-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  isActive("/san-pham")
+                    ? "text-[var(--gold-400)]"
+                    : "text-white/85 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                Sản phẩm
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  if (pinnedOpen) {
+                    closeDropdown();
+                  } else {
+                    setPinnedOpen(true);
+                  }
+                }}
+                aria-expanded={dropdownOpen}
+                aria-label="Mở danh mục sản phẩm"
+                className={`rounded-r-lg py-2 pr-2 pl-0.5 transition-colors ${
+                  isActive("/san-pham")
+                    ? "text-[var(--gold-400)]"
+                    : "text-white/85 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
             {dropdownOpen && (
               <div className="absolute left-0 top-full w-56 rounded-xl border border-white/15 bg-[var(--navy-900)] p-1.5 shadow-lg">
                 {PRODUCT_SUBMENU.map((sub) => (
                   <Link
                     key={sub.href}
                     href={sub.href}
-                    onClick={() => setDropdownOpen(false)}
+                    onClick={closeDropdown}
                     className="block rounded-lg px-3 py-2 text-sm text-white/90 transition-colors hover:bg-white/10 hover:text-[var(--gold-400)]"
                   >
                     {sub.label}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Clock } from "lucide-react";
+import { Clock } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { ARTICLE_CATEGORY_LABELS } from "@/lib/format";
 
@@ -57,7 +57,7 @@ export default async function NewsPage({
               className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                 activeCat === cat.id
                   ? "bg-[var(--navy-900)] text-white"
-                  : "border border-[var(--border-subtle)] bg-white text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
+                  : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
               }`}
             >
               {cat.label}
@@ -68,7 +68,7 @@ export default async function NewsPage({
         {featured ? (
           <>
             {/* Featured Lead Article */}
-            <article className="grid overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-white shadow-sm lg:grid-cols-[1.2fr_1fr]">
+            <article className="grid overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm lg:grid-cols-[1.2fr_1fr]">
               <Link
                 href={`/tin-tuc/${featured.slug}`}
                 className="aspect-[16/10] w-full overflow-hidden bg-[var(--surface-muted)] lg:aspect-auto lg:h-full"
@@ -76,6 +76,7 @@ export default async function NewsPage({
                 <img
                   src={featured.coverImage}
                   alt={featured.title}
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </Link>
@@ -91,7 +92,7 @@ export default async function NewsPage({
                     </span>
                   </div>
                   <h2 className="mt-4 font-display text-2xl font-bold leading-snug text-[var(--navy-900)]">
-                    <Link href={`/tin-tuc/${featured.slug}`} className="hover:text-[var(--navy-700)]">
+                    <Link href={`/tin-tuc/${featured.slug}`} className="block hover:text-[var(--navy-700)]">
                       {featured.title}
                     </Link>
                   </h2>
@@ -105,7 +106,6 @@ export default async function NewsPage({
                   className="mt-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
                 >
                   <span>Đọc bài viết</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
             </article>
@@ -115,7 +115,7 @@ export default async function NewsPage({
                 {rest.map((art) => (
                   <article
                     key={art.id}
-                    className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-white shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md"
+                    className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm transition-shadow hover:border-[var(--gold-500)]/60 hover:shadow-md"
                   >
                     <Link
                       href={`/tin-tuc/${art.slug}`}
@@ -124,6 +124,8 @@ export default async function NewsPage({
                       <img
                         src={art.coverImage}
                         alt={art.title}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     </Link>
@@ -138,7 +140,7 @@ export default async function NewsPage({
                         <h3 className="mt-2 font-display text-base font-bold leading-snug text-[var(--ink-900)]">
                           <Link
                             href={`/tin-tuc/${art.slug}`}
-                            className="hover:text-[var(--navy-700)]"
+                            className="block hover:text-[var(--navy-700)]"
                           >
                             {art.title}
                           </Link>
@@ -154,7 +156,7 @@ export default async function NewsPage({
             )}
           </>
         ) : (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-10 text-center">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-10 text-center">
             <p className="font-display text-lg font-bold text-[var(--navy-900)]">
               Chưa có bài viết nào trong chuyên mục này
             </p>

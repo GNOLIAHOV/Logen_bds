@@ -26,7 +26,7 @@ export const PUBLIC_LISTING_SELECT = {
 } as const;
 
 export const PUBLIC_DETAIL_STATUSES = ["PUBLISHED", "SOLD", "RENTED"] as const;
-export const PUBLIC_CATALOG_STATUSES = ["PUBLISHED"] as const;
+const PUBLIC_CATALOG_STATUSES = ["PUBLISHED"] as const;
 
 export function isPublicDetailVisible(status: string): boolean {
   return (PUBLIC_DETAIL_STATUSES as readonly string[]).includes(status);

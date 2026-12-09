@@ -19,7 +19,7 @@ export default async function ProtectedAdminLayout({
   const [settings, pendingCount, newLeadCount] = await Promise.all([
     getSiteSettings(),
     prisma.listing.count({
-      where: { status: { in: ["PENDING", "NEEDS_INFO"] } },
+      where: { source: "OWNER_SUBMISSION", status: { in: ["PENDING", "NEEDS_INFO"] } },
     }),
     prisma.lead.count({ where: { status: "NEW" } }),
   ]);

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { safeParseJsonArray } from "@/lib/format";
 
@@ -23,14 +24,14 @@ const DEFAULT_SITE_SETTINGS: SiteSettingDTO = {
   zaloUrl: "https://zalo.me/0901234567",
   contactEmail: "lienhe@logen.vn",
   officeAddress: "240 Nguyễn Văn Hưởng, Thảo Điền, TP. Thủ Đức, TP.HCM",
-  workingHours: "Thứ 2 – Chủ nhật: 08:30 – 19:00",
+  workingHours: "Thứ 2 đến Chủ nhật: 08:30 - 19:00",
   regions: ["TP.HCM", "Đồng Nai"],
   heroHeadline: "Danh mục dự án & tài sản minh bạch pháp lý",
   heroSubtitle:
     "Lựa chọn các dự án, căn hộ và nhà phố đã được rà soát hồ sơ rõ ràng tại TP.HCM và Đồng Nai.",
 };
 
-export async function getSiteSettings(): Promise<SiteSettingDTO> {
+export const getSiteSettings = cache(async (): Promise<SiteSettingDTO> => {
   try {
     const row = await prisma.siteSetting.findUnique({ where: { id: "default" } });
     if (!row) return DEFAULT_SITE_SETTINGS;
@@ -51,4 +52,4 @@ export async function getSiteSettings(): Promise<SiteSettingDTO> {
   } catch {
     return DEFAULT_SITE_SETTINGS;
   }
-}
+});

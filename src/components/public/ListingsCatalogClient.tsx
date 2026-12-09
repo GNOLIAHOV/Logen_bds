@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutGrid, List, RotateCcw, Search } from "lucide-react";
 import { ListingCard, type PublicListingCardItem } from "@/components/public/ListingCard";
+import { mergeRegionOptions } from "@/lib/constants";
 import { convertPriceInputUnit, parsePriceBucketToUnit } from "@/lib/format";
 
 export interface ListingCatalogRecord extends PublicListingCardItem {
@@ -48,6 +49,37 @@ export function ListingsCatalogClient({
   const [bedrooms, setBedrooms] = useState(initialFilters.bedrooms);
   const [sort, setSort] = useState(initialFilters.sort || "newest");
   const [layout, setLayout] = useState<"grid" | "list">("grid");
+
+  useEffect(() => {
+    const unit: "TY" | "TRIEU" =
+      initialFilters.transactionType === "RENT" ? "TRIEU" : "TY";
+    const range = parsePriceBucketToUnit(initialFilters.priceBucket, unit);
+    setQ(initialFilters.q);
+    setTransactionType(initialFilters.transactionType);
+    setRegion(initialFilters.region);
+    setDistrict(initialFilters.district);
+    setPropertyType(initialFilters.propertyType);
+    setPriceUnit(unit);
+    setMinPriceInput(range.min);
+    setMaxPriceInput(range.max);
+    setLegalStatus(initialFilters.legalStatus);
+    setBedrooms(initialFilters.bedrooms);
+    setSort(initialFilters.sort || "newest");
+  }, [
+    initialFilters.q,
+    initialFilters.transactionType,
+    initialFilters.region,
+    initialFilters.district,
+    initialFilters.propertyType,
+    initialFilters.priceBucket,
+    initialFilters.legalStatus,
+    initialFilters.bedrooms,
+    initialFilters.sort,
+  ]);
+
+  const regionOptions = useMemo(() => {
+    return mergeRegionOptions(regions, listings.map((l) => l.region));
+  }, [regions, listings]);
 
   const districts = useMemo(() => {
     const scoped = region ? listings.filter((l) => l.region === region) : listings;
@@ -199,6 +231,7 @@ export function ListingsCatalogClient({
             <button
               key={tab.id || "all"}
               type="button"
+              aria-pressed={transactionType === tab.id}
               onClick={() => {
                 setTransactionType(tab.id);
                 let nextUnit = priceUnit;
@@ -237,7 +270,7 @@ export function ListingsCatalogClient({
               className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                 transactionType === tab.id
                   ? "bg-[var(--navy-900)] text-white"
-                  : "border border-[var(--border-subtle)] bg-white text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
+                  : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
               }`}
             >
               {tab.label}
@@ -262,7 +295,7 @@ export function ListingsCatalogClient({
                 sort: e.target.value,
               });
             }}
-            className="rounded-xl border border-[var(--border-subtle)] bg-white px-3 py-2 text-sm leading-5"
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm leading-5"
           >
             <option value="newest">Mới nhất</option>
             <option value="price_asc">Giá từ thấp đến cao</option>
@@ -270,7 +303,7 @@ export function ListingsCatalogClient({
             <option value="area_desc">Diện tích lớn nhất</option>
           </select>
 
-          <div className="hidden overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-white sm:flex">
+          <div className="hidden overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] sm:flex">
             <button
               type="button"
               aria-label="Xem dạng lưới"
@@ -292,7 +325,7 @@ export function ListingsCatalogClient({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[290px_1fr]">
-        <aside className="h-fit space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-white p-5">
+        <aside className="h-fit space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-base font-bold text-[var(--navy-900)]">Bộ lọc chi tiết</h2>
             <button
@@ -331,7 +364,7 @@ export function ListingsCatalogClient({
                     sort,
                   });
                 }}
-                placeholder="VD: Thảo Điền, LG-MB..."
+                placeholder="VD: Thảo Điền, LG-MB…"
                 className="h-10 w-full rounded-xl border border-[var(--border-subtle)] pl-9 pr-3 text-sm"
               />
             </div>
@@ -361,7 +394,7 @@ export function ListingsCatalogClient({
               className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
             >
               <option value="">Tất cả khu vực</option>
-              {regions.map((r) => (
+              {regionOptions.map((r) => (
                 <option key={r} value={r}>
                   {r}
                 </option>
@@ -576,7 +609,7 @@ export function ListingsCatalogClient({
           </p>
 
           {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-10 text-center">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-10 text-center">
               <p className="font-display text-lg font-bold text-[var(--navy-900)]">
                 Chưa có sản phẩm phù hợp bộ lọc này
               </p>

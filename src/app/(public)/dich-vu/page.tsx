@@ -25,7 +25,7 @@ export default async function ServicesPage({
       <div className="container-logen space-y-12">
         <div className="max-w-3xl">
           <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Kiểm tra hồ sơ, công chứng và đăng bộ
+            Kiểm tra hồ sơ và công chứng
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
             Sử dụng bàn hồ sơ giao dịch bên dưới để xem từng loại giấy tờ cần chuẩn bị, phần việc bạn tự làm và phần việc {settings.brandName} hỗ trợ.
@@ -33,7 +33,7 @@ export default async function ServicesPage({
         </div>
 
         <div className="grid-cards-3">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
             <Scale className="h-7 w-7 text-[var(--gold-600)]" aria-hidden="true" />
             <h2 className="mt-4 font-display text-lg font-bold text-[var(--navy-900)]">
               Rà soát trước đặt cọc
@@ -42,7 +42,7 @@ export default async function ServicesPage({
               Đối chiếu sổ gốc, thông tin quy hoạch, lịch sử thế chấp hoặc xác nhận đủ điều kiện chuyển nhượng HĐMB.
             </p>
           </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
             <FileCheck2 className="h-7 w-7 text-[var(--gold-600)]" aria-hidden="true" />
             <h2 className="mt-4 font-display text-lg font-bold text-[var(--navy-900)]">
               Soạn thảo & công chứng
@@ -51,7 +51,7 @@ export default async function ServicesPage({
               Soạn điều khoản cọc chặt chẽ, sắp xếp lịch công chứng viên và hỗ trợ thủ tục giải chấp song song (nếu có).
             </p>
           </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-6">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
             <Landmark className="h-7 w-7 text-[var(--gold-600)]" aria-hidden="true" />
             <h2 className="mt-4 font-display text-lg font-bold text-[var(--navy-900)]">
               Kê khai thuế & sang tên

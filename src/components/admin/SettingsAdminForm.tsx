@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, Loader2, Plus, Save, X } from "lucide-react";
 import { toast } from "sonner";
+import { syncZaloUrlFromPhone } from "@/lib/constants";
 import type { SiteSettingDTO } from "@/lib/site-settings";
 
 export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSettingDTO }) {
@@ -25,6 +26,24 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [savingPw, setSavingPw] = useState(false);
+
+  useEffect(() => {
+    setBrandName(initialSettings.brandName);
+    setTagline(initialSettings.tagline);
+    setHotline(initialSettings.hotline);
+    setZaloPhone(initialSettings.zaloPhone);
+    setZaloUrl(initialSettings.zaloUrl);
+    setContactEmail(initialSettings.contactEmail);
+    setOfficeAddress(initialSettings.officeAddress);
+    setWorkingHours(initialSettings.workingHours);
+    setRegions(initialSettings.regions);
+    setHeroHeadline(initialSettings.heroHeadline);
+    setHeroSubtitle(initialSettings.heroSubtitle);
+  }, [initialSettings]);
+
+  const removedRegionMentionedInSubtitle = initialSettings.regions.some(
+    (orig) => !regions.includes(orig) && heroSubtitle.toLowerCase().includes(orig.toLowerCase()),
+  );
 
   const addRegion = () => {
     const val = newRegion.trim();
@@ -100,7 +119,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-          Cài đặt trang web và tài khoản quản trị
+          Cài đặt trang web và mật khẩu
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-600)]">
           Chỉnh sửa tên thương hiệu, số Hotline, Zalo, khu vực hoạt động và thông điệp trang chủ mà không cần đụng code.
@@ -109,7 +128,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
 
       <form
         onSubmit={handleSaveSettings}
-        className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-white p-6"
+        className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -158,7 +177,11 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
             <input
               required
               value={zaloPhone}
-              onChange={(e) => setZaloPhone(e.target.value)}
+              onChange={(e) => {
+                const nextPhone = e.target.value;
+                setZaloUrl((curr) => syncZaloUrlFromPhone(nextPhone, zaloPhone, curr));
+                setZaloPhone(nextPhone);
+              }}
               className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
             />
           </div>
@@ -247,6 +270,11 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
             onChange={(e) => setHeroSubtitle(e.target.value)}
             className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
           />
+          {removedRegionMentionedInSubtitle && (
+            <p className="mt-1 text-xs text-[var(--warning-700)]">
+              Lưu ý: đoạn giới thiệu trên đang nhắc tên khu vực bạn vừa gỡ bỏ. Nhớ sửa lại câu mô tả cho khớp với danh sách mới ({regions.join(", ")}).
+            </p>
+          )}
         </div>
 
         <button
@@ -266,7 +294,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
       {/* Password Rotation */}
       <form
         onSubmit={handleChangePassword}
-        className="max-w-xl space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-white p-6"
+        className="max-w-xl space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6"
       >
         <div className="flex items-center gap-2">
           <KeyRound className="h-5 w-5 text-[var(--gold-600)]" aria-hidden="true" />
@@ -306,7 +334,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
           disabled={savingPw}
           className="inline-flex items-center gap-2 rounded-xl bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)]"
         >
-          <span>{savingPw ? "Đang cập nhật..." : "Cập nhật mật khẩu"}</span>
+          <span>{savingPw ? "Đang cập nhật…" : "Cập nhật mật khẩu"}</span>
         </button>
       </form>
     </div>

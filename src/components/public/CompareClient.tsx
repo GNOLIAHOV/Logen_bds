@@ -23,6 +23,7 @@ export function CompareClient() {
     hydrated,
     removeCompare,
     clearCompare,
+    pruneMissingSlugs,
   } = useSavedCompare();
 
   const [tab, setTab] = useState<"saved" | "compare">("saved");
@@ -42,14 +43,20 @@ export function CompareClient() {
     let cancelled = false;
     setLoading(true);
     fetch(`/api/listings/batch?slugs=${encodeURIComponent(slugsKey)}`)
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed batch fetch");
+        return res.json();
+      })
       .then((data) => {
         if (cancelled) return;
         const map: Record<string, LiveListingItem> = {};
+        const returnedSlugs: string[] = [];
         for (const item of data.items || []) {
           map[item.slug] = item;
+          returnedSlugs.push(item.slug);
         }
         setItemsBySlug(map);
+        pruneMissingSlugs(returnedSlugs);
       })
       .catch(() => {
         // Keep empty on transient network error
@@ -78,7 +85,7 @@ export function CompareClient() {
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${
               tab === "saved"
                 ? "bg-[var(--navy-900)] text-white"
-                : "border border-[var(--border-subtle)] bg-white text-[var(--ink-700)]"
+                : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-700)]"
             }`}
           >
             <Heart className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
@@ -92,7 +99,7 @@ export function CompareClient() {
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${
               tab === "compare"
                 ? "bg-[var(--navy-900)] text-white"
-                : "border border-[var(--border-subtle)] bg-white text-[var(--ink-700)]"
+                : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-700)]"
             }`}
           >
             <ArrowLeftRight className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
@@ -113,7 +120,7 @@ export function CompareClient() {
       </div>
 
       {loading && (
-        <div className="flex items-center gap-2 rounded-xl bg-white p-6 text-sm text-[var(--ink-600)]">
+        <div className="flex items-center gap-2 rounded-xl bg-[var(--surface-card)] p-6 text-sm text-[var(--ink-600)]">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           <span>Đang đồng bộ thông tin mới nhất từ hệ thống…</span>
         </div>
@@ -122,7 +129,7 @@ export function CompareClient() {
       {!loading && tab === "saved" && (
         <>
           {savedItems.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-10 text-center">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-10 text-center">
               <p className="font-display text-lg font-bold text-[var(--navy-900)]">
                 Bạn chưa lưu bất động sản nào
               </p>
@@ -149,7 +156,7 @@ export function CompareClient() {
       {!loading && tab === "compare" && (
         <>
           {compareItems.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-white p-10 text-center">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-10 text-center">
               <p className="font-display text-lg font-bold text-[var(--navy-900)]">
                 Chưa có căn nào trong bảng so sánh
               </p>
@@ -164,7 +171,7 @@ export function CompareClient() {
               </Link>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-white">
+            <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
               <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-bg)]">

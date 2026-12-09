@@ -27,4 +27,5 @@ storage/private/*
 .DS_Store
 Thumbs.db
 *.log
+tsconfig.tsbuildinfo
 .superpowers/

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2, X } from "lucide-react";
@@ -26,6 +26,10 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    setItems(initialItems);
+  }, [initialItems]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [previewTab, setPreviewTab] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -34,7 +38,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
   const [category, setCategory] = useState("THI_TRUONG");
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
-  const [coverImages, setCoverImages] = useState<string[]>(["/images/seed/news-architecture.png"]);
+  const [coverImages, setCoverImages] = useState<string[]>(["/images/seed/news-architecture.webp"]);
   const [readingMinutes, setReadingMinutes] = useState("4");
   const [featured, setFeatured] = useState(false);
   const [status, setStatus] = useState("PUBLISHED");
@@ -44,8 +48,8 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
     setTitle("");
     setCategory("THI_TRUONG");
     setExcerpt("");
-    setContent("## Tiêu đề mục\n\nNội dung bài viết...");
-    setCoverImages(["/images/seed/news-architecture.png"]);
+    setContent("## Tiêu đề mục\n\nNội dung bài viết…");
+    setCoverImages(["/images/seed/news-architecture.webp"]);
     setReadingMinutes("4");
     setFeatured(false);
     setStatus("PUBLISHED");
@@ -59,7 +63,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
     setCategory(art.category);
     setExcerpt(art.excerpt);
     setContent(art.content);
-    setCoverImages(art.coverImage ? [art.coverImage] : ["/images/seed/news-architecture.png"]);
+    setCoverImages(art.coverImage ? [art.coverImage] : ["/images/seed/news-architecture.webp"]);
     setReadingMinutes(String(art.readingMinutes));
     setFeatured(art.featured);
     setStatus(art.status);
@@ -81,7 +85,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
             category,
             excerpt,
             content,
-            coverImage: coverImages[0] || "/images/seed/news-architecture.png",
+            coverImage: coverImages[0] || "/images/seed/news-architecture.webp",
             readingMinutes: Number(readingMinutes) || 4,
             featured,
             status,
@@ -139,7 +143,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
         <table className="w-full min-w-[700px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-bg)] text-xs text-[var(--ink-600)]">
@@ -195,7 +199,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[var(--surface-card)] p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
               <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
                 {editingId ? "Chỉnh sửa bài viết" : "Thêm bài viết mới"}
@@ -321,7 +325,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                   disabled={saving}
                   className="rounded-xl bg-[var(--navy-900)] px-5 py-2 text-sm font-semibold text-white"
                 >
-                  {saving ? "Đang lưu..." : "Lưu bài viết"}
+                  {saving ? "Đang lưu…" : "Lưu bài viết"}
                 </button>
               </div>
             </form>
