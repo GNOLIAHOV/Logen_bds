@@ -1,3 +1,5 @@
+import { formatPriceMillion } from "./format";
+
 export const PROPERTY_TYPES = [
   "Căn hộ",
   "Nhà phố",
@@ -81,4 +83,69 @@ export function syncZaloUrlFromPhone(
     return `https://zalo.me/${digitsNext}`;
   }
   return currentUrl;
+}
+
+/**
+ * Formats the auto-generated project display price label from `priceFromMillion`.
+ */
+export function buildProjectPriceLabel(priceMillion: number | null): string {
+  if (priceMillion !== null && Number.isFinite(priceMillion) && priceMillion > 0) {
+    return `Từ ${formatPriceMillion(priceMillion, "BUY")}`;
+  }
+  return "Liên hệ";
+}
+
+/**
+ * Keeps `priceLabel` in sync when `priceFromMillion` changes, unless Admin
+ * explicitly customized the label (e.g., "Từ 4,2 - 6,5 tỷ" or "Dự kiến 5 tỷ").
+ */
+export function syncProjectPriceLabel(
+  nextMillion: number | null,
+  prevMillion: number | null,
+  currentLabel: string,
+): string {
+  const trimmed = currentLabel.trim();
+  const prevAuto = buildProjectPriceLabel(prevMillion);
+  const isAutoManaged =
+    !trimmed ||
+    trimmed === prevAuto ||
+    trimmed === "Liên hệ" ||
+    trimmed === "Thỏa thuận";
+
+  return isAutoManaged ? buildProjectPriceLabel(nextMillion) : currentLabel;
+}
+
+/**
+ * Extracts latitude and longitude from Google Maps copy-paste strings or URLs
+ * such as "10.776889, 106.700806", ".../@10.776889,106.700806,17z", or "?q=10.776889,106.700806".
+ */
+export function parseLatLngInput(raw: string): { lat: string; lng: string } | null {
+  const text = raw.trim();
+  if (!text) return null;
+
+  const patterns = [
+    /@(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/,
+    /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
+    /[?&](?:q|ll|query)=(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/,
+    /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (!match) continue;
+    const latNum = Number(match[1]);
+    const lngNum = Number(match[2]);
+    if (
+      Number.isFinite(latNum) &&
+      Number.isFinite(lngNum) &&
+      latNum >= -90 &&
+      latNum <= 90 &&
+      lngNum >= -180 &&
+      lngNum <= 180
+    ) {
+      return { lat: match[1], lng: match[2] };
+    }
+  }
+
+  return null;
 }

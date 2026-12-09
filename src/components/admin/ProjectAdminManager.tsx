@@ -3,17 +3,25 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Star, Trash2, X } from "lucide-react";
+import { Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { PriceMillionInput } from "@/components/admin/PriceMillionInput";
 import {
-  ProjectSubEditors,
+  ProjectFormModal,
+  type ProjectModalTab,
+} from "@/components/admin/ProjectFormModal";
+import {
+  fromFloorplanDraft,
+  toFloorplanDraft,
   type CommuteItem,
+  type FloorplanDraft,
   type FloorplanItem,
   type TimelineItem,
 } from "@/components/admin/ProjectSubEditors";
-import { ImageUploader } from "@/components/ui/ImageUploader";
-import { mergeRegionOptions } from "@/lib/constants";
+import {
+  buildProjectPriceLabel,
+  mergeRegionOptions,
+  syncProjectPriceLabel,
+} from "@/lib/constants";
 import { PROJECT_STATUS_LABELS, safeParseJsonArray } from "@/lib/format";
 
 export interface AdminProjectRecord {
@@ -82,7 +90,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
   const [highlightsText, setHighlightsText] = useState("");
   const [amenitiesText, setAmenitiesText] = useState("");
   const [commuteTimes, setCommuteTimes] = useState<CommuteItem[]>([]);
-  const [floorplans, setFloorplans] = useState<FloorplanItem[]>([]);
+  const [floorplans, setFloorplans] = useState<FloorplanDraft[]>([]);
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
   const [mapQuery, setMapQuery] = useState("");
   const [latitude, setLatitude] = useState("");
@@ -90,6 +98,22 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
   const [images, setImages] = useState<string[]>([]);
   const [featured, setFeatured] = useState(false);
   const [sortOrder, setSortOrder] = useState("0");
+  const [activeTab, setActiveTab] = useState<ProjectModalTab>("general");
+  const [formError, setFormError] = useState<{
+    message: string;
+    tab?: ProjectModalTab;
+  } | null>(null);
+
+  const handlePriceMillionChange = (nextMillion: number | null) => {
+    setPriceLabel((prevLabel) =>
+      syncProjectPriceLabel(nextMillion, priceFromMillion, prevLabel),
+    );
+    setPriceFromMillion(nextMillion);
+  };
+
+  const handleSyncPriceLabel = () => {
+    setPriceLabel(buildProjectPriceLabel(priceFromMillion));
+  };
 
   const openCreate = () => {
     setEditingId(null);
@@ -117,6 +141,8 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
     setImages([]);
     setFeatured(false);
     setSortOrder("0");
+    setActiveTab("general");
+    setFormError(null);
     setModalOpen(true);
   };
 
@@ -139,10 +165,9 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
     setAmenitiesText(safeParseJsonArray<string>(p.amenitiesJson).join("\n"));
     setCommuteTimes(safeParseJsonArray<CommuteItem>(p.commuteTimesJson));
     setFloorplans(
-      safeParseJsonArray<FloorplanItem>(p.floorplansJson).map((fp) => ({
-        ...fp,
-        notes: fp.notes || "",
-      })),
+      safeParseJsonArray<FloorplanItem>(p.floorplansJson).map((fp, idx) =>
+        toFloorplanDraft(fp, idx),
+      ),
     );
     setTimeline(safeParseJsonArray<TimelineItem>(p.timelineJson));
     setMapQuery(p.mapQuery || "");
@@ -151,12 +176,89 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
     setImages(safeParseJsonArray<string>(p.imagesJson));
     setFeatured(p.featured);
     setSortOrder(String(p.sortOrder));
+    setActiveTab("general");
+    setFormError(null);
     setModalOpen(true);
+  };
+
+  const validateBeforeSubmit = (): { message: string; tab: ProjectModalTab } | null => {
+    if (name.trim().length < 2) {
+      return { tab: "general", message: "Tên dự án tối thiểu 2 ký tự." };
+    }
+    if (region.trim().length < 2) {
+      return { tab: "general", message: "Vui lòng chọn khu vực." };
+    }
+    if (district.trim().length < 2) {
+      return { tab: "general", message: "Quận / Huyện tối thiểu 2 ký tự." };
+    }
+    if (propertyType.trim().length < 2) {
+      return { tab: "general", message: "Loại hình dự án tối thiểu 2 ký tự." };
+    }
+    if (address.trim().length < 2) {
+      return { tab: "general", message: "Địa chỉ dự án tối thiểu 2 ký tự." };
+    }
+    if (areaScale.trim().length < 2) {
+      return { tab: "general", message: "Quy mô dự án tối thiểu 2 ký tự." };
+    }
+    if (legalStatus.trim().length < 2) {
+      return { tab: "general", message: "Thông tin pháp lý tối thiểu 2 ký tự." };
+    }
+    if (handoverTime.trim().length < 2) {
+      return { tab: "general", message: "Thời gian bàn giao tối thiểu 2 ký tự." };
+    }
+    if (priceLabel.trim().length < 2) {
+      return { tab: "general", message: "Nhãn giá hiển thị tối thiểu 2 ký tự." };
+    }
+    if (summary.trim().length < 5) {
+      return { tab: "details", message: "Tóm tắt ngắn tối thiểu 5 ký tự." };
+    }
+    if (description.trim().length < 5) {
+      return { tab: "details", message: "Mô tả tổng quan tối thiểu 5 ký tự." };
+    }
+    if (latitude.trim()) {
+      const latNum = Number(latitude);
+      if (!Number.isFinite(latNum) || latNum < -90 || latNum > 90) {
+        return { tab: "media", message: "Vĩ độ bản đồ phải nằm trong khoảng -90 đến 90." };
+      }
+    }
+    if (longitude.trim()) {
+      const lngNum = Number(longitude);
+      if (!Number.isFinite(lngNum) || lngNum < -180 || lngNum > 180) {
+        return { tab: "media", message: "Kinh độ bản đồ phải nằm trong khoảng -180 đến 180." };
+      }
+    }
+    return null;
+  };
+
+  const resolveErrorTab = (fieldKey: string): ProjectModalTab => {
+    if (["summary", "description", "highlights", "amenities", "commuteTimes"].includes(fieldKey)) {
+      return "details";
+    }
+    if (["floorplans", "timeline"].includes(fieldKey)) {
+      return "floorplans";
+    }
+    if (["mapQuery", "latitude", "longitude", "images", "featured", "sortOrder"].includes(fieldKey)) {
+      return "media";
+    }
+    return "general";
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const validationError = validateBeforeSubmit();
+    if (validationError) {
+      setActiveTab(validationError.tab);
+      setFormError(validationError);
+      toast.error(validationError.message);
+      return;
+    }
+
+    setFormError(null);
     setSaving(true);
+    const normalizedFloorplans = floorplans
+      .map((fp, idx) => fromFloorplanDraft(fp, idx))
+      .filter((fp) => fp.label && fp.areaSqm > 0);
+
     const payload = {
       name,
       status,
@@ -182,7 +284,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
       commuteTimes: commuteTimes.filter(
         (c) => c.destination.trim() && c.duration.trim(),
       ),
-      floorplans: floorplans.filter((fp) => fp.label.trim() && fp.areaSqm > 0),
+      floorplans: normalizedFloorplans,
       timeline: timeline.filter((t) => t.phase.trim() && t.title.trim()),
       mapQuery,
       latitude: latitude.trim() ? Number(latitude) : null,
@@ -203,7 +305,18 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
       );
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Không thể lưu dự án.");
+        const fieldErrors = (data?.fieldErrors || {}) as Record<string, string[] | undefined>;
+        const firstFieldKey = Object.keys(fieldErrors).find((k) => fieldErrors[k]?.length);
+        const targetTab = firstFieldKey ? resolveErrorTab(firstFieldKey) : undefined;
+        const firstMsg =
+          (firstFieldKey && fieldErrors[firstFieldKey]?.[0]) ||
+          data.error ||
+          "Không thể lưu dự án.";
+        if (targetTab) {
+          setActiveTab(targetTab);
+        }
+        setFormError({ message: firstMsg, tab: targetTab });
+        toast.error(firstMsg);
         return;
       }
 
@@ -216,6 +329,8 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
       }
       setModalOpen(false);
       router.refresh();
+    } catch {
+      toast.error("Lỗi kết nối khi lưu dự án.");
     } finally {
       setSaving(false);
     }
@@ -384,270 +499,70 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
         </table>
       </div>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-[var(--surface-card)] p-6 shadow-lg">
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-              <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
-                {editingId ? "Chỉnh sửa dự án" : "Thêm dự án mới"}
-              </h2>
-              <button type="button" onClick={() => setModalOpen(false)}>
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSave} className="mt-4 space-y-5">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold">Tên dự án *</label>
-                  <input
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Trạng thái</label>
-                  <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                  >
-                    <option value="OPENING">Đang mở bán</option>
-                    <option value="UPCOMING">Sắp mở bán</option>
-                    <option value="HANDED_OVER">Đã bàn giao</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-semibold">Khu vực</label>
-                  <select
-                    value={region}
-                    onChange={(e) => setRegion(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-                  >
-                    {regionOptions.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Quận / Huyện *</label>
-                  <input
-                    required
-                    value={district}
-                    onChange={(e) => setDistrict(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Loại hình *</label>
-                  <input
-                    required
-                    value={propertyType}
-                    onChange={(e) => setPropertyType(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold">Địa chỉ *</label>
-                <input
-                  required
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <PriceMillionInput
-                    valueMillion={priceFromMillion}
-                    transactionType="BUY"
-                    label="Giá khởi điểm"
-                    onChange={setPriceFromMillion}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Nhãn giá hiển thị *</label>
-                  <input
-                    required
-                    value={priceLabel}
-                    onChange={(e) => setPriceLabel(e.target.value)}
-                    placeholder="VD: Từ 5,6 tỷ"
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Thời gian bàn giao *</label>
-                  <input
-                    required
-                    value={handoverTime}
-                    onChange={(e) => setHandoverTime(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold">Quy mô *</label>
-                  <input
-                    required
-                    value={areaScale}
-                    onChange={(e) => setAreaScale(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Pháp lý *</label>
-                  <input
-                    required
-                    value={legalStatus}
-                    onChange={(e) => setLegalStatus(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold">Tóm tắt ngắn *</label>
-                <textarea
-                  required
-                  rows={2}
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold">Mô tả chi tiết *</label>
-                <textarea
-                  required
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
-                />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold">Điểm nổi bật (mỗi dòng 1 ý)</label>
-                  <textarea
-                    rows={3}
-                    value={highlightsText}
-                    onChange={(e) => setHighlightsText(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Tiện ích (mỗi dòng 1 mục)</label>
-                  <textarea
-                    rows={3}
-                    value={amenitiesText}
-                    onChange={(e) => setAmenitiesText(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
-                  />
-                </div>
-              </div>
-
-              <ProjectSubEditors
-                commuteTimes={commuteTimes}
-                onChangeCommuteTimes={setCommuteTimes}
-                floorplans={floorplans}
-                onChangeFloorplans={setFloorplans}
-                timeline={timeline}
-                onChangeTimeline={setTimeline}
-              />
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="block text-xs font-semibold">Từ khóa tìm bản đồ</label>
-                  <input
-                    value={mapQuery}
-                    onChange={(e) => setMapQuery(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Vĩ độ bản đồ (tùy chọn)</label>
-                  <input
-                    type="number"
-                    step="0.0001"
-                    value={latitude}
-                    onChange={(e) => setLatitude(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold">Kinh độ bản đồ (tùy chọn)</label>
-                  <input
-                    type="number"
-                    step="0.0001"
-                    value={longitude}
-                    onChange={(e) => setLongitude(e.target.value)}
-                    className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-                  />
-                </div>
-              </div>
-
-              <ImageUploader
-                mode="public"
-                values={images}
-                maxFiles={10}
-                label="Bộ ảnh dự án"
-                onChange={setImages}
-              />
-
-              <div className="flex items-center gap-6">
-                <label className="inline-flex items-center gap-2 text-xs font-semibold">
-                  <input
-                    type="checkbox"
-                    checked={featured}
-                    onChange={(e) => setFeatured(e.target.checked)}
-                  />
-                  <span>Dự án nổi bật</span>
-                </label>
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="font-semibold">Thứ tự:</span>
-                  <input
-                    type="number"
-                    value={sortOrder}
-                    onChange={(e) => setSortOrder(e.target.value)}
-                    className="h-8 w-20 rounded-lg border border-[var(--border-subtle)] px-2"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 border-t border-[var(--border-subtle)] pt-4">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-sm font-semibold"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="rounded-xl bg-[var(--navy-900)] px-5 py-2 text-sm font-semibold text-white"
-                >
-                  {saving ? "Đang lưu…" : "Lưu dự án"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <ProjectFormModal
+        open={modalOpen}
+        editingId={editingId}
+        saving={saving}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        formError={formError}
+        clearFormError={() => setFormError(null)}
+        regionOptions={regionOptions}
+        name={name}
+        setName={setName}
+        status={status}
+        setStatus={setStatus}
+        region={region}
+        setRegion={setRegion}
+        district={district}
+        setDistrict={setDistrict}
+        address={address}
+        setAddress={setAddress}
+        propertyType={propertyType}
+        setPropertyType={setPropertyType}
+        priceFromMillion={priceFromMillion}
+        onPriceMillionChange={handlePriceMillionChange}
+        priceLabel={priceLabel}
+        setPriceLabel={setPriceLabel}
+        onSyncPriceLabel={handleSyncPriceLabel}
+        areaScale={areaScale}
+        setAreaScale={setAreaScale}
+        legalStatus={legalStatus}
+        setLegalStatus={setLegalStatus}
+        handoverTime={handoverTime}
+        setHandoverTime={setHandoverTime}
+        summary={summary}
+        setSummary={setSummary}
+        description={description}
+        setDescription={setDescription}
+        highlightsText={highlightsText}
+        setHighlightsText={setHighlightsText}
+        amenitiesText={amenitiesText}
+        setAmenitiesText={setAmenitiesText}
+        commuteTimes={commuteTimes}
+        setCommuteTimes={setCommuteTimes}
+        floorplans={floorplans}
+        setFloorplans={setFloorplans}
+        timeline={timeline}
+        setTimeline={setTimeline}
+        mapQuery={mapQuery}
+        setMapQuery={setMapQuery}
+        latitude={latitude}
+        setLatitude={setLatitude}
+        longitude={longitude}
+        setLongitude={setLongitude}
+        images={images}
+        setImages={setImages}
+        featured={featured}
+        setFeatured={setFeatured}
+        sortOrder={sortOrder}
+        setSortOrder={setSortOrder}
+        onClose={() => {
+          setModalOpen(false);
+          setFormError(null);
+        }}
+        onSubmit={handleSave}
+      />
     </div>
   );
 }

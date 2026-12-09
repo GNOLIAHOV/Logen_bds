@@ -143,7 +143,7 @@ export function AdminShell({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-col">
-        <div className="sticky top-0 z-30 lg:hidden">
+        <div className="sticky top-0 z-20 lg:hidden">
           <header className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3">
             <span className="font-display text-base font-bold text-[var(--navy-900)]">
               Quản trị {brandName}

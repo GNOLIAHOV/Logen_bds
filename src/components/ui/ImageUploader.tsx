@@ -179,7 +179,6 @@ export function ImageUploader({
                     <img
                       src={imgSrc}
                       alt={`Ảnh ${idx + 1}`}
-                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </div>
