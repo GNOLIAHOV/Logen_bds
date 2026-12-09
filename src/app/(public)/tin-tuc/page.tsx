@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock } from "lucide-react";
+import { ChevronRight, Clock } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { ARTICLE_CATEGORY_LABELS } from "@/lib/format";
 
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Tin tức & Kinh nghiệm",
-  description: "Phân tích thị trường, hướng dẫn pháp lý và kinh nghiệm mua thuê bất động sản.",
+  description: "Phân tích thị trường, hướng dẫn pháp lý và kinh nghiệm mua thuê nhà đất.",
 };
 
 const CATEGORIES = [
@@ -42,10 +42,11 @@ export default async function NewsPage({
       <div className="container-logen space-y-8">
         <div className="max-w-2xl">
           <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Tin tức và kinh nghiệm
+            Tin tức bất động sản{" "}
+            <span className="text-[var(--gold-600)]">thị trường & pháp lý</span>
           </h1>
-          <p className="mt-2.5 text-sm text-[var(--ink-600)] sm:text-base">
-            Tổng hợp bài phân tích thực tế về hạ tầng, thủ tục pháp lý và cách tính toán dòng tiền an toàn.
+          <p className="mt-2 text-sm text-[var(--ink-600)] sm:text-base">
+            Tổng hợp bài viết thực tế về hạ tầng, giấy tờ nhà đất và kinh nghiệm giao dịch.
           </p>
         </div>
 
@@ -67,45 +68,50 @@ export default async function NewsPage({
 
         {featured ? (
           <>
-            {/* Featured Lead Article */}
-            <article className="grid overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm lg:grid-cols-[1.2fr_1fr]">
-              <Link
-                href={`/tin-tuc/${featured.slug}`}
-                className="aspect-[16/10] w-full overflow-hidden bg-[var(--surface-muted)] lg:aspect-auto lg:h-full"
-              >
-                <img
-                  src={featured.coverImage}
-                  alt={featured.title}
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-              </Link>
-              <div className="flex flex-col justify-between p-6 sm:p-8">
-                <div>
-                  <div className="flex items-center gap-3 text-xs">
-                    <span className="rounded-full bg-[var(--gold-100)] px-3 py-1 font-semibold text-[var(--navy-900)]">
-                      {ARTICLE_CATEGORY_LABELS[featured.category] || featured.category}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[var(--ink-600)]">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      {featured.readingMinutes} phút đọc
-                    </span>
-                  </div>
-                  <h2 className="mt-4 font-display text-2xl font-bold leading-snug text-[var(--navy-900)]">
-                    <Link href={`/tin-tuc/${featured.slug}`} className="block hover:text-[var(--navy-700)]">
-                      {featured.title}
-                    </Link>
-                  </h2>
-                  <p className="mt-3 text-sm leading-relaxed text-[var(--ink-600)]">
-                    {featured.excerpt}
-                  </p>
+            {/* Featured Lead Article Banner with Frosted Summary Card */}
+            <article className="relative overflow-hidden rounded-3xl bg-[var(--navy-950)]">
+              <Link href={`/tin-tuc/${featured.slug}`} className="block">
+                <div className="aspect-[16/10] w-full overflow-hidden sm:aspect-[21/9]">
+                  <img
+                    src={featured.coverImage}
+                    alt={featured.title}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
+              </Link>
+              <div
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--navy-950)]/85 via-[var(--navy-950)]/20 to-transparent"
+                aria-hidden="true"
+              />
 
+              <span className="absolute top-4 left-4 rounded-full bg-[var(--surface-card)]/90 px-3 py-1 text-xs font-semibold text-[var(--navy-900)]">
+                Bài nổi bật
+              </span>
+
+              <div className="p-5 sm:absolute sm:bottom-5 sm:left-5 sm:max-w-xl sm:rounded-2xl sm:bg-[var(--navy-950)]/85 sm:p-6 sm:backdrop-blur-md">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-white/80">
+                  <span className="rounded-full bg-[var(--surface-card)]/15 px-3 py-1 font-semibold text-[var(--gold-400)]">
+                    {ARTICLE_CATEGORY_LABELS[featured.category] || featured.category}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    {featured.readingMinutes} phút đọc
+                  </span>
+                </div>
+                <h2 className="mt-3 font-display text-xl font-bold leading-snug text-white sm:text-2xl">
+                  <Link href={`/tin-tuc/${featured.slug}`} className="hover:text-[var(--gold-400)]">
+                    {featured.title}
+                  </Link>
+                </h2>
+                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-white/80">
+                  {featured.excerpt}
+                </p>
                 <Link
                   href={`/tin-tuc/${featured.slug}`}
-                  className="mt-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
+                  className="mt-4 inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-[var(--gold-500)] px-4 py-2 text-xs font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
                 >
                   <span>Đọc bài viết</span>
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
             </article>

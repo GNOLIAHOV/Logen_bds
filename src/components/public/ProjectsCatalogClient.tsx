@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutGrid, List, RotateCcw, Search } from "lucide-react";
 import { ProjectCard, type PublicProjectCardItem } from "@/components/public/ProjectCard";
@@ -44,6 +44,13 @@ export function ProjectsCatalogClient({
   const [priceBucket, setPriceBucket] = useState(initialFilters.priceBucket);
   const [sort, setSort] = useState(initialFilters.sort || "order");
   const [layout, setLayout] = useState<"grid" | "list">("grid");
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     setQ(initialFilters.q);
@@ -86,6 +93,13 @@ export function ProjectsCatalogClient({
     if (next.sort && next.sort !== "order") params.set("sap_xep", next.sort);
     const qs = params.toString();
     router.replace(qs ? `/du-an?${qs}` : "/du-an", { scroll: false });
+  };
+
+  const scheduleSyncUrl = (next: Parameters<typeof syncUrl>[0]) => {
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = setTimeout(() => {
+      syncUrl(next);
+    }, 300);
   };
 
   const filtered = useMemo(() => {
@@ -224,7 +238,14 @@ export function ProjectsCatalogClient({
                 value={q}
                 onChange={(e) => {
                   setQ(e.target.value);
-                  syncUrl({ q: e.target.value, status, region, propertyType, priceBucket, sort });
+                  scheduleSyncUrl({
+                    q: e.target.value,
+                    status,
+                    region,
+                    propertyType,
+                    priceBucket,
+                    sort,
+                  });
                 }}
                 placeholder="Tên dự án, quận/huyện…"
                 className="h-10 w-full rounded-xl border border-[var(--border-subtle)] pl-9 pr-3 text-sm"

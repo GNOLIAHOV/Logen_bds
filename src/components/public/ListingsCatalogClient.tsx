@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutGrid, List, RotateCcw, Search } from "lucide-react";
 import { ListingCard, type PublicListingCardItem } from "@/components/public/ListingCard";
@@ -49,6 +49,13 @@ export function ListingsCatalogClient({
   const [bedrooms, setBedrooms] = useState(initialFilters.bedrooms);
   const [sort, setSort] = useState(initialFilters.sort || "newest");
   const [layout, setLayout] = useState<"grid" | "list">("grid");
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const unit: "TY" | "TRIEU" =
@@ -138,6 +145,13 @@ export function ListingsCatalogClient({
     router.replace(qs ? `/san-pham?${qs}` : "/san-pham", { scroll: false });
   };
 
+  const scheduleSyncUrl = (next: Parameters<typeof syncUrl>[0]) => {
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = setTimeout(() => {
+      syncUrl(next);
+    }, 300);
+  };
+
   const handleUnitSwitch = (targetUnit: "TY" | "TRIEU") => {
     if (targetUnit === priceUnit) return;
     const nextMin = convertPriceInputUnit(minPriceInput, priceUnit, targetUnit);
@@ -205,6 +219,7 @@ export function ListingsCatalogClient({
   ]);
 
   const resetAll = () => {
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     setQ("");
     setTransactionType("");
     setRegion("");
@@ -353,7 +368,7 @@ export function ListingsCatalogClient({
                 value={q}
                 onChange={(e) => {
                   setQ(e.target.value);
-                  syncUrl({
+                  scheduleSyncUrl({
                     q: e.target.value,
                     transactionType,
                     region,
@@ -497,7 +512,7 @@ export function ListingsCatalogClient({
                 onChange={(e) => {
                   const val = e.target.value;
                   setMinPriceInput(val);
-                  syncUrl({
+                  scheduleSyncUrl({
                     q,
                     transactionType,
                     region,
@@ -521,7 +536,7 @@ export function ListingsCatalogClient({
                 onChange={(e) => {
                   const val = e.target.value;
                   setMaxPriceInput(val);
-                  syncUrl({
+                  scheduleSyncUrl({
                     q,
                     transactionType,
                     region,

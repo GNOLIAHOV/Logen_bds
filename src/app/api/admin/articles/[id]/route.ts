@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { readJsonBodyWithLimit } from "@/lib/request-guard";
 import { adminArticleSchema } from "@/lib/validation";
 
 export async function PATCH(
@@ -17,14 +18,10 @@ export async function PATCH(
     return NextResponse.json({ error: "Không tìm thấy bài viết." }, { status: 404 });
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
-  }
+  const bodyResult = await readJsonBodyWithLimit(req, 256 * 1024);
+  if (!bodyResult.ok) return bodyResult.response;
 
-  const parsed = adminArticleSchema.partial().safeParse(body);
+  const parsed = adminArticleSchema.partial().safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Dữ liệu cập nhật chưa hợp lệ.", fieldErrors: parsed.error.flatten().fieldErrors },

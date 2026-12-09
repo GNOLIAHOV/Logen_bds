@@ -145,7 +145,7 @@ export function CompareClient() {
                 href="/san-pham"
                 className="mt-4 inline-flex rounded-full bg-[var(--navy-900)] px-5 py-2 text-sm font-semibold text-white"
               >
-                Khám phá sản phẩm
+                Xem sản phẩm
               </Link>
             </div>
           ) : (

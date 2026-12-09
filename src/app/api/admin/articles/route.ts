@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { slugifyVi } from "@/lib/format";
+import { readJsonBodyWithLimit } from "@/lib/request-guard";
 import { adminArticleSchema } from "@/lib/validation";
 
 export async function GET(req: Request) {
@@ -20,14 +21,10 @@ export async function POST(req: Request) {
   const auth = await requireAdminApi(req);
   if ("errorResponse" in auth) return auth.errorResponse;
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
-  }
+  const bodyResult = await readJsonBodyWithLimit(req, 256 * 1024);
+  if (!bodyResult.ok) return bodyResult.response;
 
-  const parsed = adminArticleSchema.safeParse(body);
+  const parsed = adminArticleSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Thông tin bài viết chưa hợp lệ.", fieldErrors: parsed.error.flatten().fieldErrors },

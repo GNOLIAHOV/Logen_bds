@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Sản phẩm mua bán & cho thuê",
-  description: "Danh sách căn hộ, nhà phố, biệt thự và đất nền đã được kiểm duyệt pháp lý.",
+  description: "Danh sách căn hộ, nhà phố, biệt thự và đất nền đã kiểm duyệt pháp lý.",
 };
 
 function normalizeTransactionParam(raw: string): string {
@@ -41,16 +41,29 @@ export default async function ListingsPage({
   }));
 
   return (
-    <div className="py-10 sm:py-14">
-      <div className="container-logen">
-        <div className="mb-8 max-w-2xl">
-          <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Sản phẩm mua bán và cho thuê
-          </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-            Mỗi bất động sản đều hiển thị rõ tình trạng pháp lý, diện tích thực và được xác minh thông tin trước khi đăng tải.
-          </p>
-        </div>
+    <div className="py-8 sm:py-12">
+      <div className="container-logen space-y-8">
+        {/* Framed Editorial Hero Card */}
+        <section className="relative overflow-hidden rounded-3xl bg-[var(--navy-950)]">
+          <img
+            src="/images/seed/listing-apt-living.webp"
+            alt="Căn hộ và nhà đất đã kiểm duyệt pháp lý"
+            className="absolute inset-0 h-full w-full object-cover opacity-40"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-[var(--navy-950)] via-[var(--navy-950)]/85 to-[var(--navy-950)]/45"
+            aria-hidden="true"
+          />
+          <div className="relative z-10 max-w-2xl px-6 py-10 sm:px-10 sm:py-14">
+            <h1 className="font-display text-3xl font-extrabold text-white sm:text-4xl">
+              Căn hộ và nhà đất{" "}
+              <span className="text-[var(--gold-400)]">đã qua kiểm duyệt</span>
+            </h1>
+            <p className="mt-2.5 text-sm leading-relaxed text-white/80 sm:text-base">
+              Ghi rõ giá, diện tích thực, vị trí và tình trạng pháp lý từng căn.
+            </p>
+          </div>
+        </section>
 
         <ListingsCatalogClient
           listings={serialized}

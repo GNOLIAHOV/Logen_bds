@@ -176,7 +176,7 @@ export function ModerationWorkbench({
       selectedIssues.length === 0 &&
       !moderationNote.trim()
     ) {
-      toast.warning("Vui lòng tick ít nhất 1 mục chưa đạt hoặc nhập lời nhắn cho chủ nhà.");
+      toast.warning("Vui lòng chọn ít nhất 1 mục chưa đạt hoặc nhập lời nhắn cho chủ nhà.");
       return;
     }
 
@@ -299,12 +299,12 @@ export function ModerationWorkbench({
       await navigator.clipboard.writeText(text);
       toast.success(okMsg);
     } catch {
-      toast.error("Trình duyệt không cho phép copy tự động.");
+      toast.error("Trình duyệt không cho phép sao chép tự động.");
     }
   };
 
   const handleCopyAndOpenZalo = async () => {
-    await copyText(composedMessage, "Đã copy nội dung phản hồi và mở Zalo khách.");
+    await copyText(composedMessage, "Đã sao chép nội dung phản hồi và mở Zalo khách.");
     window.open(activeNotification?.zaloLink || zaloLink, "_blank", "noopener,noreferrer");
   };
 
@@ -450,6 +450,7 @@ export function ModerationWorkbench({
                   <Link
                     href={`/san-pham/${selected.slug}`}
                     target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--navy-900)] hover:underline"
                   >
                     <span>Xem trên web</span>
@@ -658,11 +659,11 @@ export function ModerationWorkbench({
                       </a>
                       <button
                         type="button"
-                        onClick={() => copyText(selected.ownerPhone, "Đã copy số điện thoại.")}
+                        onClick={() => copyText(selected.ownerPhone, "Đã sao chép số điện thoại.")}
                         className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-xs"
                       >
                         <Copy className="h-3 w-3" aria-hidden="true" />
-                        <span>Copy</span>
+                        <span>Sao chép</span>
                       </button>
                     </>
                   )}
@@ -791,7 +792,7 @@ export function ModerationWorkbench({
                         {selected.customerNotifyChannel === "EMAIL_SENT" ||
                         selected.customerNotifyChannel === "EMAIL_WEBHOOK_SENT"
                           ? "Đã gửi email thông báo tự động cho khách hàng."
-                          : "Thông báo qua Zalo hoặc link tra cứu trực tiếp bên dưới."}
+                          : "Thông báo qua Zalo hoặc liên kết tra cứu trực tiếp bên dưới."}
                       </span>
                     </div>
                   )
@@ -808,16 +809,16 @@ export function ModerationWorkbench({
                     className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[var(--gold-500)] px-3.5 py-2 text-xs font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="whitespace-nowrap">Copy & mở Zalo khách</span>
+                    <span className="whitespace-nowrap">Sao chép & mở Zalo khách</span>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => copyText(composedMessage, "Đã copy nội dung tin nhắn.")}
+                    onClick={() => copyText(composedMessage, "Đã sao chép nội dung tin nhắn.")}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--navy-900)]"
                   >
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copy tin nhắn</span>
+                    <span>Sao chép tin nhắn</span>
                   </button>
 
                   <button
@@ -825,13 +826,13 @@ export function ModerationWorkbench({
                     onClick={() =>
                       copyText(
                         activeNotification?.trackingUrl || liveTrackingUrl,
-                        "Đã copy link tra cứu & tự bổ sung.",
+                        "Đã sao chép liên kết tra cứu & tự bổ sung.",
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--navy-900)]"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--navy-900)]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Copy link bổ sung</span>
+                    <span>Sao chép liên kết</span>
                   </button>
                 </div>
               </section>

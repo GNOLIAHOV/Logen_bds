@@ -5,18 +5,16 @@ import Link from "next/link";
 import {
   CheckCircle2,
   Copy,
-  FileCheck2,
   Loader2,
-  Lock,
   MapPin,
   Phone,
   Send,
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
-import { PROPERTY_TYPES } from "@/lib/constants";
+import { LEGAL_STATUSES, ORIENTATIONS, PROPERTY_TYPES } from "@/lib/constants";
 import { ImageUploader } from "@/components/ui/ImageUploader";
-import { formatPriceMillion } from "@/lib/format";
+import { convertPriceInputUnit, formatPriceMillion } from "@/lib/format";
 
 interface ListingSubmissionFormProps {
   brandName?: string;
@@ -25,53 +23,12 @@ interface ListingSubmissionFormProps {
   zaloUrl: string;
 }
 
-const PREP_LEGAL_OPTIONS = [
-  {
-    id: "so-hong",
-    label: "Sổ hồng hoặc sổ đỏ",
-    docs: [
-      "Ảnh chụp Sổ hồng/Sổ đỏ",
-      "CCCD chủ sở hữu để đối chiếu",
-      "Giấy ủy quyền công chứng (nếu đăng hộ)",
-      "Giấy phép xây dựng / bản vẽ hoàn công (nếu là nhà phố)",
-    ],
-  },
-  {
-    id: "hdmb",
-    label: "Hợp đồng mua bán với Chủ đầu tư",
-    docs: [
-      "Ảnh trang bìa & trang thông tin căn hộ trên HĐMB",
-      "Bảng kê các đợt đã thanh toán / hóa đơn VAT",
-      "CCCD chủ sở hữu đứng tên HĐMB",
-      "Xác nhận chưa nộp hồ sơ cấp sổ (nếu đã có)",
-    ],
-  },
-  {
-    id: "cho-so",
-    label: "Đang chờ cấp sổ",
-    docs: [
-      "Biên nhận nộp hồ sơ cấp GCN tại văn phòng đăng ký đất đai",
-      "Hợp đồng chuyển nhượng hoặc HĐMB gốc",
-      "CCCD người đứng tên hồ sơ",
-    ],
-  },
-  {
-    id: "khac",
-    label: "Giấy tờ khác / Cần kiểm tra thêm",
-    docs: [
-      "Chụp giấy tờ mua bán hiện có, biên bản bàn giao hoặc vi bằng (nếu có)",
-      "Địa chỉ cụ thể để chuyên viên hỗ trợ kiểm tra quy hoạch sơ bộ",
-    ],
-  },
-];
-
 export function ListingSubmissionForm({
   brandName = "LOGEN",
   regions,
   hotline,
   zaloUrl,
 }: ListingSubmissionFormProps) {
-  const [prepTab, setPrepTab] = useState("so-hong");
 
   const [transactionType, setTransactionType] = useState<"BUY" | "RENT">("BUY");
   const [propertyType, setPropertyType] = useState("Căn hộ");
@@ -116,9 +73,6 @@ export function ListingSubmissionForm({
     `${transactionType === "BUY" ? "Bán" : "Cho thuê"} ${propertyType} ${areaSqm || "…"}m² tại ${
       district.trim() || "…"
     }, ${region}`;
-
-  const activePrep =
-    PREP_LEGAL_OPTIONS.find((x) => x.id === prepTab) || PREP_LEGAL_OPTIONS[0];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -216,12 +170,12 @@ export function ListingSubmissionForm({
             </strong>
           </p>
           <p className="mt-3 text-sm leading-relaxed text-[var(--ink-700)]">
-            Tin <strong>{submittedResult.title}</strong> đang ở trạng thái <strong>Chờ kiểm duyệt</strong>. Nếu thiếu ảnh hoặc thông tin, bộ phận kiểm duyệt của {brandName} sẽ gửi phản hồi để bạn tự bổ sung tại link bên dưới.
+            Tin <strong>{submittedResult.title}</strong> đang ở trạng thái <strong>Chờ kiểm duyệt</strong>. Nếu thiếu ảnh hoặc thông tin, bộ phận kiểm duyệt của {brandName} sẽ gửi phản hồi để bạn tự bổ sung tại liên kết bên dưới.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-3 text-xs">
             <span className="font-semibold text-[var(--ink-700)]">
-              Link theo dõi & bổ sung:
+              Liên kết theo dõi & bổ sung:
             </span>
             <Link
               href={submittedResult.trackingPath}
@@ -234,12 +188,12 @@ export function ListingSubmissionForm({
               onClick={() => {
                 const url = `${window.location.origin}${submittedResult.trackingPath}`;
                 navigator.clipboard.writeText(url);
-                toast.success("Đã copy link theo dõi hồ sơ.");
+                toast.success("Đã sao chép liên kết theo dõi hồ sơ.");
               }}
               className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 font-semibold text-[var(--navy-900)]"
             >
               <Copy className="h-3 w-3" aria-hidden="true" />
-              <span>Copy link</span>
+              <span>Sao chép liên kết</span>
             </button>
           </div>
 
@@ -278,51 +232,7 @@ export function ListingSubmissionForm({
   }
 
   return (
-    <div className="space-y-10">
-      {/* Preparation Checklist */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-xl font-bold text-[var(--navy-900)]">
-              Chuẩn bị nhanh giấy tờ trước khi gửi
-            </h2>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gold-100)] px-3 py-1 text-xs font-semibold text-[var(--navy-900)]">
-            <Lock className="h-3.5 w-3.5 text-[var(--gold-600)]" aria-hidden="true" />
-            <span>Bảo mật hồ sơ pháp lý nội bộ</span>
-          </span>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {PREP_LEGAL_OPTIONS.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setPrepTab(opt.id)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                prepTab === opt.id
-                  ? "bg-[var(--navy-900)] text-white"
-                  : "bg-[var(--surface-bg)] text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          {activePrep.docs.map((doc, i) => (
-            <li
-              key={i}
-              className="flex items-start gap-2 rounded-xl bg-[var(--surface-bg)] px-3.5 py-2.5 text-xs text-[var(--ink-700)]"
-            >
-              <FileCheck2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-600)]" aria-hidden="true" />
-              <span>{doc}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
+    <div className="space-y-8">
       {/* Main Form + Live Card Preview */}
       <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
@@ -524,14 +434,11 @@ export function ListingSubmissionForm({
                   className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-2.5 py-2 text-sm leading-5"
                 >
                   <option value="">Chưa rõ</option>
-                  <option value="Đông">Đông</option>
-                  <option value="Tây">Tây</option>
-                  <option value="Nam">Nam</option>
-                  <option value="Bắc">Bắc</option>
-                  <option value="Đông Nam">Đông Nam</option>
-                  <option value="Đông Bắc">Đông Bắc</option>
-                  <option value="Tây Nam">Tây Nam</option>
-                  <option value="Tây Bắc">Tây Bắc</option>
+                  {ORIENTATIONS.map((ori) => (
+                    <option key={ori} value={ori}>
+                      {ori}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -545,7 +452,10 @@ export function ListingSubmissionForm({
                   <div className="flex rounded-lg border border-[var(--border-subtle)] p-0.5 text-[11px] font-semibold">
                     <button
                       type="button"
-                      onClick={() => setPriceUnit("TRIEU")}
+                      onClick={() => {
+                        setPriceValue(convertPriceInputUnit(priceValue, priceUnit, "TRIEU"));
+                        setPriceUnit("TRIEU");
+                      }}
                       className={`rounded px-2 py-0.5 ${
                         priceUnit === "TRIEU" ? "bg-[var(--navy-900)] text-white" : ""
                       }`}
@@ -554,7 +464,10 @@ export function ListingSubmissionForm({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setPriceUnit("TY")}
+                      onClick={() => {
+                        setPriceValue(convertPriceInputUnit(priceValue, priceUnit, "TY"));
+                        setPriceUnit("TY");
+                      }}
                       className={`rounded px-2 py-0.5 ${
                         priceUnit === "TY" ? "bg-[var(--navy-900)] text-white" : ""
                       }`}
@@ -617,10 +530,11 @@ export function ListingSubmissionForm({
                 onChange={(e) => setLegalStatus(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
               >
-                <option value="Sổ hồng riêng">Sổ hồng / Sổ đỏ riêng</option>
-                <option value="Hợp đồng mua bán">Hợp đồng mua bán với Chủ đầu tư</option>
-                <option value="Đang chờ cấp sổ">Đang chờ cấp sổ</option>
-                <option value="Giấy tờ khác">Giấy tờ khác / Cần rà soát thêm</option>
+                {LEGAL_STATUSES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
               </select>
             </div>
 

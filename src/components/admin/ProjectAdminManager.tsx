@@ -403,6 +403,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                 <Link
                   href={`/du-an/${p.slug}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                 >
                   Xem
@@ -472,6 +473,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                     <Link
                       href={`/du-an/${p.slug}`}
                       target="_blank"
+                      rel="noopener noreferrer"
                       className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                     >
                       Xem

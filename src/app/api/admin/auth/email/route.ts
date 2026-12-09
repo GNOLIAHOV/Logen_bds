@@ -12,6 +12,7 @@ import {
 import { prisma } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { readJsonBodyWithLimit } from "@/lib/request-guard";
 import { adminEmailChangeSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
@@ -27,14 +28,10 @@ export async function POST(req: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
-  }
+  const bodyResult = await readJsonBodyWithLimit(req, 64 * 1024);
+  if (!bodyResult.ok) return bodyResult.response;
 
-  const parsed = adminEmailChangeSchema.safeParse(body);
+  const parsed = adminEmailChangeSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message || "Thông tin cập nhật email chưa hợp lệ." },

@@ -13,18 +13,18 @@ export const metadata: Metadata = {
 const AFTER_STEPS = [
   {
     step: "1",
-    title: "Gọi lại xác nhận nhu cầu",
-    desc: "Trong giờ làm việc, chuyên viên sẽ gọi lại qua số điện thoại bạn để lại để hiểu rõ ngân sách, vị trí hoặc vấn đề giấy tờ.",
+    title: "Gọi xác nhận nhu cầu",
+    desc: "Chuyên viên gọi lại trong giờ làm việc để nắm ngân sách, vị trí hoặc giấy tờ cần kiểm.",
   },
   {
     step: "2",
-    title: "Gửi phương án hoặc hẹn xem thực tế",
-    desc: "Gửi danh sách căn phù hợp, mặt bằng hoặc sắp xếp lịch xem nhà/kiểm tra bản chụp hồ sơ.",
+    title: "Gửi phương án hoặc hẹn xem",
+    desc: "Gửi danh sách căn phù hợp, mặt bằng hoặc sắp xếp lịch xem nhà thực tế.",
   },
   {
     step: "3",
-    title: "Thống nhất bước tiếp theo",
-    desc: "Chốt phương án đàm phán, đặt cọc hoặc lộ trình công chứng sang tên an toàn.",
+    title: "Chốt bước tiếp theo",
+    desc: "Thống nhất phương án đặt cọc, công chứng và sang tên an toàn.",
   },
 ];
 
@@ -33,17 +33,18 @@ export default async function ContactPage() {
 
   return (
     <div className="py-10 sm:py-14">
-      <div className="container-logen space-y-12">
+      <div className="container-logen space-y-10">
         <div className="max-w-2xl">
           <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
-            Tư vấn và đặt lịch xem nhà
+            Gửi yêu cầu tư vấn{" "}
+            <span className="text-[var(--gold-600)]">và hẹn xem nhà</span>
           </h1>
           <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-            Gửi yêu cầu trực tuyến để chuyên viên liên hệ tư vấn và sắp xếp lịch xem thực tế.
+            Chọn đúng nhu cầu, chuyên viên sẽ liên hệ xác nhận nhanh theo khung giờ bạn muốn.
           </p>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
           <LeadForm
             defaultType="CONSULTATION"
             defaultTopic="Mua bất động sản"
@@ -54,11 +55,19 @@ export default async function ContactPage() {
           />
 
           <aside className="space-y-6">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--navy-950)] p-6 text-white">
+            <div className="overflow-hidden rounded-2xl bg-[var(--surface-muted)]">
+              <img
+                src="/images/services/workbench-consult.webp"
+                alt={`Trao đổi hồ sơ trực tiếp tại ${settings.brandName}`}
+                className="aspect-[16/10] w-full object-cover"
+              />
+            </div>
+
+            <div className="rounded-2xl bg-[var(--navy-950)] p-6 text-white">
               <h2 className="font-display text-lg font-bold text-[var(--gold-400)]">
                 Kênh liên hệ nhanh của {settings.brandName}
               </h2>
-              <ul className="mt-4 space-y-3.5 text-sm text-white/85">
+              <ul className="mt-4 space-y-3 text-sm text-white/85">
                 <li className="flex items-start gap-3">
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
                   <a href={`tel:${settings.hotline.replace(/\s+/g, "")}`} className="font-semibold hover:text-white">

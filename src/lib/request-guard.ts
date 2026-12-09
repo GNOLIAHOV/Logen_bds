@@ -55,31 +55,48 @@ export async function readJsonBodyWithLimit(
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+function getExpectedHost(req: Request): string {
+  const hostHeader = req.headers.get("host")?.trim().toLowerCase();
+  if (hostHeader) return hostHeader;
+  try {
+    return new URL(req.url).host.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
 export function isSameOriginRequest(req: Request): boolean {
   if (!MUTATING_METHODS.has(req.method.toUpperCase())) {
     return true;
   }
 
+  const expectedHost = getExpectedHost(req);
+  if (!expectedHost) {
+    return false;
+  }
+
   const originHeader = req.headers.get("origin")?.trim();
-  if (!originHeader) {
-    return true;
+  if (originHeader) {
+    try {
+      return new URL(originHeader).host.toLowerCase() === expectedHost;
+    } catch {
+      return false;
+    }
   }
 
-  let originHost: string;
-  try {
-    originHost = new URL(originHeader).host.toLowerCase();
-  } catch {
+  const secFetchSite = req.headers.get("sec-fetch-site")?.trim().toLowerCase();
+  if (secFetchSite === "cross-site") {
     return false;
   }
 
-  const hostHeader = req.headers.get("host")?.trim().toLowerCase();
-  if (hostHeader) {
-    return originHost === hostHeader;
+  const refererHeader = req.headers.get("referer")?.trim();
+  if (refererHeader) {
+    try {
+      return new URL(refererHeader).host.toLowerCase() === expectedHost;
+    } catch {
+      return false;
+    }
   }
 
-  try {
-    return originHost === new URL(req.url).host.toLowerCase();
-  } catch {
-    return false;
-  }
+  return true;
 }

@@ -164,6 +164,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                 <Link
                   href={`/tin-tuc/${art.slug}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                 >
                   Xem
@@ -218,6 +219,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                     <Link
                       href={`/tin-tuc/${art.slug}`}
                       target="_blank"
+                  rel="noopener noreferrer"
                       className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                     >
                       Xem

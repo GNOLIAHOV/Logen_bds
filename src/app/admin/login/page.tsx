@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 import { getAdminSession } from "@/lib/auth";
+import { sanitizeAdminNextPath } from "@/lib/constants";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ export default async function AdminLoginPage({
     redirect("/admin");
   }
 
-  const nextPath = typeof sp.next === "string" ? sp.next : "/admin";
+  const nextPath = sanitizeAdminNextPath(typeof sp.next === "string" ? sp.next : null);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--navy-950)] px-4 py-12">

@@ -175,6 +175,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                       <Link
                         href={`/du-an/${lead.project.slug}`}
                         target="_blank"
+                        rel="noopener noreferrer"
                         className="font-medium text-[var(--navy-800)] hover:underline"
                       >
                         Dự án: {lead.project.name}
@@ -184,6 +185,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                       <Link
                         href={`/san-pham/${lead.listing.slug}`}
                         target="_blank"
+                        rel="noopener noreferrer"
                         className="font-medium text-[var(--navy-800)] hover:underline"
                       >
                         Sản phẩm: {lead.listing.code} ({lead.listing.title})

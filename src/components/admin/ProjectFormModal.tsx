@@ -277,7 +277,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                   {hasTabError && (
                     <span
                       aria-hidden="true"
-                      className="h-2 w-2 rounded-full bg-red-500"
+                      className="h-2 w-2 rounded-full bg-[var(--danger-700)]"
                     />
                   )}
                 </button>
@@ -299,7 +299,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
             {formError && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+                className="flex items-start gap-2 rounded-xl border border-[var(--danger-700)]/25 bg-[var(--danger-100)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger-700)]"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{formError.message}</span>
@@ -527,7 +527,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                       placeholder="VD: Từ 4,2 tỷ"
                       className={FIELD_INPUT_CLASS}
                     />
-                    <p className="mt-1 text-xs text-[var(--ink-500)]">
+                    <p className="mt-1 text-xs text-[var(--ink-600)]">
                       Tự đồng bộ khi đổi giá khởi điểm, hoặc nhập khoảng giá tùy chỉnh.
                     </p>
                   </div>

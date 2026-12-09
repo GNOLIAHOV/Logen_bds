@@ -8,7 +8,6 @@ import {
   ChevronRight,
   FileText,
   FolderCheck,
-  Info,
   Layers,
   MessageCircle,
   Phone,
@@ -94,13 +93,6 @@ export function ServicesExperience({
       {/* Section 1: Editorial Opening Hero */}
       <section className="grid gap-8 lg:grid-cols-[1.02fr_1fr] lg:items-center lg:gap-12">
         <div className="space-y-5">
-          <div className="space-y-2.5">
-            <p className="text-xs font-semibold text-[var(--gold-600)]">
-              Dịch vụ pháp lý bất động sản
-            </p>
-            <div className="h-0.5 w-7 bg-[var(--gold-500)]" aria-hidden="true" />
-          </div>
-
           <h1 className="font-display text-3xl font-extrabold leading-[1.15] text-[var(--navy-900)] sm:text-4xl lg:text-[2.75rem]">
             Pháp lý, công chứng{" "}
             <span className="text-[var(--gold-600)]">
@@ -109,7 +101,7 @@ export function ServicesExperience({
           </h1>
 
           <p className="max-w-xl text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-            Chọn tình huống để xem hồ sơ và thứ tự từng bước.
+            Xem nhanh giấy tờ cần có theo từng giao dịch; phần thủ tục phức tạp, {brandName} làm thay.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -130,17 +122,10 @@ export function ServicesExperience({
               <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
-
-          <p className="flex max-w-lg items-start gap-2 pt-1 text-xs leading-relaxed text-[var(--ink-600)]">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ink-400)]" aria-hidden="true" />
-            <span>
-              Nội dung trên trang mang tính tham khảo và được rà lại theo hồ sơ thực tế của từng giao dịch.
-            </span>
-          </p>
         </div>
 
         {/* Right Hero Photo + 3 Frosted Glass Anchor Bars */}
-        <div className="relative overflow-hidden rounded-[24px] bg-[var(--navy-900)] shadow-lg">
+        <div className="relative overflow-hidden rounded-3xl bg-[var(--navy-900)] shadow-md">
           <img
             src="/images/services/hero-signing.webp"
             alt="Ký hồ sơ và rà soát giấy tờ giao dịch bất động sản"
@@ -197,11 +182,7 @@ export function ServicesExperience({
 
       {/* Section 3: 3 Editorial Service Groups */}
       <section className="space-y-14 sm:space-y-20">
-        <div className="space-y-2.5">
-          <p className="text-xs font-semibold text-[var(--gold-600)]">
-            Phạm vi hỗ trợ
-          </p>
-          <div className="h-0.5 w-7 bg-[var(--gold-500)]" aria-hidden="true" />
+        <div>
           <h2 className="font-display text-2xl font-extrabold text-[var(--navy-900)] sm:text-3xl">
             Ba nhóm dịch vụ pháp lý
           </h2>
@@ -212,7 +193,7 @@ export function ServicesExperience({
           id={groupLegal.id}
           className="scroll-mt-24 grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-12"
         >
-          <div className="relative overflow-hidden rounded-[24px] bg-[var(--surface-muted)]">
+          <div className="relative overflow-hidden rounded-3xl bg-[var(--surface-muted)]">
             <img
               src={groupLegal.image}
               alt={groupLegal.title}
@@ -386,7 +367,7 @@ export function ServicesExperience({
           </div>
 
           <div className="order-1 relative pb-4 sm:pb-6 lg:order-2">
-            <div className="overflow-hidden rounded-[24px] bg-[var(--surface-muted)] sm:ml-6">
+            <div className="overflow-hidden rounded-3xl bg-[var(--surface-muted)] sm:ml-6">
               <img
                 src={groupNotary.image}
                 alt={groupNotary.title}
@@ -407,7 +388,7 @@ export function ServicesExperience({
 
         {/* Service Group 3: Panoramic Banner + 4-Column Detail Matrix */}
         <article id={groupProcedure.id} className="scroll-mt-24 space-y-6">
-          <div className="overflow-hidden rounded-[24px] bg-[var(--surface-muted)]">
+          <div className="overflow-hidden rounded-3xl bg-[var(--surface-muted)]">
             <img
               src={groupProcedure.image}
               alt={groupProcedure.title}
@@ -496,7 +477,7 @@ export function ServicesExperience({
       </section>
 
       {/* Section 4: Consultation Process Card */}
-      <section className="grid overflow-hidden rounded-[28px] bg-[var(--surface-card)] shadow-lg lg:grid-cols-2">
+      <section className="grid overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-sm lg:grid-cols-2">
         <div className="bg-[var(--surface-muted)]">
           <img
             src="/images/services/couple-process.webp"
@@ -506,9 +487,7 @@ export function ServicesExperience({
         </div>
 
         <div className="flex flex-col justify-center space-y-6 p-6 sm:p-10">
-          <div className="space-y-2.5">
-            <p className="text-xs font-semibold text-[var(--gold-600)]">Bước tiếp theo</p>
-            <div className="h-0.5 w-7 bg-[var(--gold-500)]" aria-hidden="true" />
+          <div>
             <h2 className="font-display text-2xl font-extrabold text-[var(--navy-900)] sm:text-3xl">
               Quy trình nhận tư vấn pháp lý
             </h2>
@@ -557,19 +536,16 @@ export function ServicesExperience({
 
       {/* Section 5: Direct Legal Consultation Form + Hotline Card */}
       <section className="grid gap-6 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
-        <div className="space-y-5 rounded-3xl bg-gradient-to-br from-[var(--navy-950)] to-[var(--navy-800)] p-6 text-white sm:p-8">
-          <div className="space-y-2">
-            <p className="text-xs font-semibold text-[var(--gold-400)]">
-              Liên hệ bộ phận pháp lý
-            </p>
-            <div className="h-0.5 w-7 bg-[var(--gold-500)]" aria-hidden="true" />
+        <div className="space-y-5 rounded-3xl bg-[var(--navy-950)] p-6 text-white sm:p-8">
+          <div>
             <h2 className="font-display text-2xl font-bold text-white">
-              Gửi tình huống hoặc trao đổi trực tiếp
+              Gửi tình huống hoặc{" "}
+              <span className="text-[var(--gold-400)]">trao đổi trực tiếp</span>
             </h2>
           </div>
 
           <p className="text-sm leading-relaxed text-[var(--surface-card)]/80">
-            Mỗi giao dịch có tình trạng sổ, thế chấp hoặc đồng sở hữu khác nhau. Bạn có thể gửi biểu mẫu bên cạnh hoặc gọi trực tiếp để chuyên viên rà sơ bộ trước khi xuống tiền.
+            Gửi biểu mẫu bên cạnh hoặc gọi trực tiếp để chuyên viên rà sơ bộ trước khi đặt cọc.
           </p>
 
           <div className="space-y-2.5 pt-1">

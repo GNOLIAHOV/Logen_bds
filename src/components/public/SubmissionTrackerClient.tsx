@@ -17,7 +17,7 @@ import {
 import { toast } from "sonner";
 import { ImageUploader } from "@/components/ui/ImageUploader";
 import { LEGAL_STATUSES, ORIENTATIONS, PROPERTY_TYPES } from "@/lib/constants";
-import { LISTING_STATUS_LABELS } from "@/lib/format";
+import { convertPriceInputUnit, LISTING_STATUS_LABELS } from "@/lib/format";
 import { MODERATION_ISSUE_LABELS } from "@/lib/moderation";
 
 interface TrackedSubmission {
@@ -638,7 +638,10 @@ export function SubmissionTrackerClient({
                 <div className="flex rounded-lg border border-[var(--border-subtle)] p-0.5 text-[11px] font-semibold">
                   <button
                     type="button"
-                    onClick={() => setPriceUnit("TRIEU")}
+                    onClick={() => {
+                      setPriceValue(convertPriceInputUnit(priceValue, priceUnit, "TRIEU"));
+                      setPriceUnit("TRIEU");
+                    }}
                     className={`rounded px-2 py-0.5 ${
                       priceUnit === "TRIEU" ? "bg-[var(--navy-900)] text-white" : ""
                     }`}
@@ -647,7 +650,10 @@ export function SubmissionTrackerClient({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setPriceUnit("TY")}
+                    onClick={() => {
+                      setPriceValue(convertPriceInputUnit(priceValue, priceUnit, "TY"));
+                      setPriceUnit("TY");
+                    }}
                     className={`rounded px-2 py-0.5 ${
                       priceUnit === "TY" ? "bg-[var(--navy-900)] text-white" : ""
                     }`}

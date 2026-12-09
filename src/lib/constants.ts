@@ -149,3 +149,21 @@ export function parseLatLngInput(raw: string): { lat: string; lng: string } | nu
 
   return null;
 }
+
+/**
+ * Restricts post-login redirect targets to internal `/admin` routes, blocking
+ * protocol-relative (`//evil.com`), backslash, or external-origin open redirects.
+ */
+export function sanitizeAdminNextPath(raw?: string | null): string {
+  const trimmed = (raw || "").trim();
+  if (!trimmed || trimmed.length > 200) return "/admin";
+  if (!trimmed.startsWith("/admin")) return "/admin";
+  if (trimmed.startsWith("//") || trimmed.includes("\\") || trimmed.includes("://")) {
+    return "/admin";
+  }
+  const nextChar = trimmed.charAt(6);
+  if (nextChar && nextChar !== "/" && nextChar !== "?" && nextChar !== "#") {
+    return "/admin";
+  }
+  return trimmed;
+}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { readJsonBodyWithLimit } from "@/lib/request-guard";
 
 const leadPatchSchema = z.object({
   status: z.enum(["NEW", "CONTACTED", "SCHEDULED", "DONE", "CLOSED"]).optional(),
@@ -16,14 +17,10 @@ export async function PATCH(
   if ("errorResponse" in auth) return auth.errorResponse;
 
   const { id } = await context.params;
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
-  }
+  const bodyResult = await readJsonBodyWithLimit(req, 64 * 1024);
+  if (!bodyResult.ok) return bodyResult.response;
 
-  const parsed = leadPatchSchema.safeParse(body);
+  const parsed = leadPatchSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Trạng thái hoặc ghi chú chưa hợp lệ." }, { status: 400 });
   }

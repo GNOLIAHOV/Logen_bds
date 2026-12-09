@@ -306,6 +306,7 @@ export function ListingAdminManager({
                 <Link
                   href={`/san-pham/${item.slug}`}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                 >
                   Xem
@@ -416,6 +417,7 @@ export function ListingAdminManager({
                     <Link
                       href={`/san-pham/${item.slug}`}
                       target="_blank"
+                      rel="noopener noreferrer"
                       className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                     >
                       Xem

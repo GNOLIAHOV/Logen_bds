@@ -68,6 +68,10 @@ function extractLoopbackHostname(req: Request): string {
 }
 
 export function isLocalOtpPreviewAllowed(req?: Request): boolean {
+  if (process.env.NODE_ENV === "production") {
+    return false;
+  }
+
   if (process.env.OTP_LOCAL_PREVIEW === "false") return false;
 
   if (
@@ -80,10 +84,6 @@ export function isLocalOtpPreviewAllowed(req?: Request): boolean {
   }
 
   if (process.env.OTP_LOCAL_PREVIEW === "true") return true;
-
-  if (process.env.NODE_ENV === "production") {
-    return false;
-  }
 
   if (req) {
     const hostname = extractLoopbackHostname(req);

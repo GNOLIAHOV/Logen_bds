@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Building2, CheckCircle2, KeyRound, Loader2, Lock, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { PasswordInput } from "@/components/admin/PasswordInput";
+import { sanitizeAdminNextPath } from "@/lib/constants";
 import { formatCountdown } from "@/lib/format";
 
 interface AdminLoginFormProps {
@@ -60,7 +61,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
         return;
       }
       toast.success("Đăng nhập quản trị thành công.");
-      router.push(nextPath || "/admin");
+      router.push(sanitizeAdminNextPath(nextPath));
       router.refresh();
     } catch {
       setErrorMsg("Lỗi kết nối máy chủ.");

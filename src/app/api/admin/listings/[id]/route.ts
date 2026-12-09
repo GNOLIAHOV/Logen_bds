@@ -10,6 +10,7 @@ import {
   buildTrackingPath,
   signSubmissionToken,
 } from "@/lib/moderation";
+import { readJsonBodyWithLimit } from "@/lib/request-guard";
 import { getSiteSettings } from "@/lib/site-settings";
 import { adminListingPatchSchema } from "@/lib/validation";
 
@@ -47,14 +48,10 @@ export async function PATCH(
     return NextResponse.json({ error: "Không tìm thấy tin đăng." }, { status: 404 });
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
-  }
+  const bodyResult = await readJsonBodyWithLimit(req, 256 * 1024);
+  if (!bodyResult.ok) return bodyResult.response;
 
-  const parsed = adminListingPatchSchema.safeParse(body);
+  const parsed = adminListingPatchSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Dữ liệu cập nhật chưa hợp lệ.", fieldErrors: parsed.error.flatten().fieldErrors },

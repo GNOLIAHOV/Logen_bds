@@ -49,7 +49,11 @@ export async function requireAdminApi(req?: Request): Promise<
       .map((s) => s.trim())
       .find((s) => s.startsWith(`${SESSION_COOKIE_NAME}=`));
     if (match) {
-      token = decodeURIComponent(match.slice(SESSION_COOKIE_NAME.length + 1));
+      try {
+        token = decodeURIComponent(match.slice(SESSION_COOKIE_NAME.length + 1));
+      } catch {
+        token = undefined;
+      }
     }
   } else {
     const store = await cookies();

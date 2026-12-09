@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isLocalOtpPreviewAllowed } from "@/lib/admin-otp";
+import { requireAdminApi } from "@/lib/auth";
+import { sanitizeAdminNextPath } from "@/lib/constants";
 import { formatCountdown } from "@/lib/format";
 import { signSubmissionToken } from "@/lib/moderation";
 import { isSameOriginRequest, readJsonBodyWithLimit } from "@/lib/request-guard";
@@ -30,8 +32,10 @@ describe("Security hardening & shared formatter", () => {
       });
       expect(isLocalOtpPreviewAllowed(spoofedReq)).toBe(false);
 
-      // Even if OTP_LOCAL_PREVIEW=true, cloud flags always force false
+      // Even if OTP_LOCAL_PREVIEW=true without cloud flags, NODE_ENV=production must block it
       env.OTP_LOCAL_PREVIEW = "true";
+      expect(isLocalOtpPreviewAllowed(spoofedReq)).toBe(false);
+
       env.VERCEL = "1";
       expect(isLocalOtpPreviewAllowed(spoofedReq)).toBe(false);
     } finally {
@@ -162,5 +166,43 @@ describe("Security hardening & shared formatter", () => {
       },
     });
     expect(isSameOriginRequest(getReq)).toBe(true);
+
+    const crossSiteFetch = new Request("http://localhost:3001/api/admin/auth/logout", {
+      method: "POST",
+      headers: {
+        host: "localhost:3001",
+        "sec-fetch-site": "cross-site",
+      },
+    });
+    expect(isSameOriginRequest(crossSiteFetch)).toBe(false);
+
+    const crossReferer = new Request("http://localhost:3001/api/admin/auth/logout", {
+      method: "POST",
+      headers: {
+        host: "localhost:3001",
+        referer: "https://evil.example/phish",
+      },
+    });
+    expect(isSameOriginRequest(crossReferer)).toBe(false);
+  });
+
+  it("sanitizes admin login nextPath against open redirects and handles malformed session cookies safely", async () => {
+    expect(sanitizeAdminNextPath("/admin/duyet-tin?id=123")).toBe("/admin/duyet-tin?id=123");
+    expect(sanitizeAdminNextPath("https://evil.example")).toBe("/admin");
+    expect(sanitizeAdminNextPath("//evil.example")).toBe("/admin");
+    expect(sanitizeAdminNextPath("/admin-fake")).toBe("/admin");
+    expect(sanitizeAdminNextPath("/admin\\evil")).toBe("/admin");
+
+    const badCookieReq = new Request("http://localhost:3001/api/admin/settings", {
+      method: "GET",
+      headers: {
+        cookie: "logen_admin_session=%E0%A4%A",
+      },
+    });
+    const res = await requireAdminApi(badCookieReq);
+    expect("errorResponse" in res).toBe(true);
+    if ("errorResponse" in res) {
+      expect(res.errorResponse.status).toBe(401);
+    }
   });
 });

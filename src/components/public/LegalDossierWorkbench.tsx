@@ -119,16 +119,14 @@ export function LegalDossierWorkbench({
 
   return (
     <section id="ban-ho-so" className="scroll-mt-24 space-y-6">
-      <div className="space-y-2.5">
-        <p className="text-xs font-semibold text-[var(--gold-600)]">Hồ sơ giao dịch</p>
-        <div className="h-0.5 w-7 bg-[var(--gold-500)]" aria-hidden="true" />
+      <div>
         <h2 className="font-display text-2xl font-extrabold text-[var(--navy-900)] sm:text-3xl">
           Hồ sơ và các bước theo từng giao dịch
         </h2>
       </div>
 
       {/* Outer Deep Navy Editorial Frame */}
-      <div className="rounded-[28px] bg-gradient-to-br from-[var(--navy-950)] via-[var(--navy-900)] to-[var(--navy-800)] p-3.5 shadow-lg sm:p-6">
+      <div className="rounded-3xl bg-[var(--navy-950)] p-3.5 shadow-sm sm:p-6">
         {/* Top Situation Tabs */}
         <div
           className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:gap-2"
@@ -465,17 +463,33 @@ export function LegalDossierWorkbench({
                       <div className="space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--surface-card)] p-3.5 text-xs leading-relaxed">
                         <div className="rounded-lg bg-[var(--surface-slate)] p-3">
                           <p className="font-bold text-[var(--navy-900)]">Bạn làm</p>
-                          <p className="mt-1 text-[var(--ink-700)]">
-                            {applyBrandName(step.youDo, brandName)}
-                          </p>
+                          <ul className="mt-1.5 space-y-1 text-[var(--ink-700)]">
+                            {step.youDoPoints.map((pt) => (
+                              <li key={pt} className="flex items-start gap-2">
+                                <span
+                                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--gold-600)]"
+                                  aria-hidden="true"
+                                />
+                                <span>{applyBrandName(pt, brandName)}</span>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                         <div className="rounded-lg bg-[var(--gold-100)]/75 p-3">
                           <p className="font-bold text-[var(--navy-900)]">
                             {brandName} làm thay
                           </p>
-                          <p className="mt-1 text-[var(--ink-700)]">
-                            {applyBrandName(step.logenDoes, brandName)}
-                          </p>
+                          <ul className="mt-1.5 space-y-1 text-[var(--ink-700)]">
+                            {step.logenDoesPoints.map((pt) => (
+                              <li key={pt} className="flex items-start gap-2">
+                                <span
+                                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--gold-600)]"
+                                  aria-hidden="true"
+                                />
+                                <span>{applyBrandName(pt, brandName)}</span>
+                              </li>
+                            ))}
+                          </ul>
                         </div>
                       </div>
                     )}

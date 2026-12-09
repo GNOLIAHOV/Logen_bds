@@ -384,7 +384,7 @@ export function FloorplansTimelineEditor({
                         prev.map((item, i) => (i === idx ? { ...item, notes: val } : item)),
                       );
                     }}
-                    placeholder="Mô tả hướng ban công, công năng hoặc điểm nổi bật của layout…"
+                    placeholder="Mô tả hướng ban công, công năng hoặc điểm nổi bật của mặt bằng…"
                     className={FIELD_TEXTAREA_CLASS}
                   />
                 </div>
@@ -403,7 +403,7 @@ export function FloorplansTimelineEditor({
                         />
                       </div>
                     ) : (
-                      <div className="flex h-[60px] w-20 shrink-0 items-center justify-center rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)] text-[11px] text-[var(--ink-500)]">
+                      <div className="flex h-[60px] w-20 shrink-0 items-center justify-center rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)] text-[11px] text-[var(--ink-600)]">
                         Chưa có ảnh
                       </div>
                     )}
