@@ -130,7 +130,10 @@ export function formatCountdown(seconds: number): string {
 
 export function applyBrandName(text: string, brandName: string): string {
   if (!brandName) return text;
-  return text.replace(/LOGEN/g, brandName).replace(/Logen/g, brandName);
+  return text
+    .replace(/\{brandName\}/g, brandName)
+    .replace(/LOGEN/g, brandName)
+    .replace(/Logen/g, brandName);
 }
 
 export const TRANSACTION_LABELS: Record<string, string> = {

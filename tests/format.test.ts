@@ -79,5 +79,6 @@ describe("applyBrandName", () => {
   it("replaces default Logen brand name dynamically", () => {
     expect(applyBrandName("Để Logen kiểm tra", "An Gia")).toBe("Để An Gia kiểm tra");
     expect(applyBrandName("Để LOGEN kiểm tra", "Logen")).toBe("Để Logen kiểm tra");
+    expect(applyBrandName("{brandName} gọi lại", "An Gia")).toBe("An Gia gọi lại");
   });
 });

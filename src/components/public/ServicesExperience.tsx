@@ -101,7 +101,7 @@ export function ServicesExperience({
           </h1>
 
           <p className="max-w-xl text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-            Xem nhanh giấy tờ cần có theo từng giao dịch; phần thủ tục phức tạp, {brandName} làm thay.
+            Tra cứu giấy tờ cần có; {brandName} lo phần thủ tục.
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -256,7 +256,7 @@ export function ServicesExperience({
                 {groupLegal.youPrepare.map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <FileText
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-500)]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-600)]"
                       aria-hidden="true"
                     />
                     <span>{item}</span>
@@ -316,7 +316,7 @@ export function ServicesExperience({
                     {groupNotary.youPrepare.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <FileText
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-500)]"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-600)]"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -454,7 +454,7 @@ export function ServicesExperience({
                 {groupProcedure.youPrepare.map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <FileText
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-500)]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-600)]"
                       aria-hidden="true"
                     />
                     <span>{item}</span>

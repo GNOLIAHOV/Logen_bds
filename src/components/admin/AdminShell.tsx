@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Building2,
   ClipboardCheck,
@@ -38,6 +38,17 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileNavOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileNavOpen]);
 
   const navItems = [
     { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, badge: 0 },
@@ -150,7 +161,9 @@ export function AdminShell({
             </span>
             <button
               type="button"
-              aria-label="Mở menu quản trị"
+              aria-label={mobileNavOpen ? "Đóng menu quản trị" : "Mở menu quản trị"}
+              aria-expanded={mobileNavOpen}
+              aria-controls="admin-mobile-nav"
               onClick={() => setMobileNavOpen((v) => !v)}
               className="rounded-lg border border-[var(--border-subtle)] p-2 text-[var(--navy-900)]"
             >
@@ -159,7 +172,7 @@ export function AdminShell({
           </header>
 
           {mobileNavOpen && (
-            <div className="border-b border-white/10 bg-[var(--navy-950)] p-4 text-white shadow-lg">
+            <div id="admin-mobile-nav" className="border-b border-white/10 bg-[var(--navy-950)] p-4 text-white shadow-lg">
               {renderLinks()}
               <div className="mt-4 flex gap-2 border-t border-white/10 pt-3">
                 <Link

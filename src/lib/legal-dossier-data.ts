@@ -562,7 +562,7 @@ export const LEGAL_SERVICE_GROUPS: LegalServiceGroup[] = [
 export const CONSULTATION_PROCESS_STEPS: ConsultationProcessStep[] = [
   {
     stepNumber: 1,
-    title: "{brandName} gọi lại",
+    title: "LOGEN gọi lại",
     description:
       "Trao đổi ngắn để nắm rõ giao dịch bạn đang chuẩn bị, đang ở bước nào và vướng ở điểm nào.",
   },
@@ -576,7 +576,7 @@ export const CONSULTATION_PROCESS_STEPS: ConsultationProcessStep[] = [
     stepNumber: 3,
     title: "Báo phần việc và chi phí",
     description:
-      "Bạn nắm rõ phần việc {brandName} hỗ trợ, thời gian dự kiến và chi phí minh bạch trước khi quyết định thực hiện.",
+      "Bạn nắm rõ phần việc LOGEN hỗ trợ, thời gian dự kiến và chi phí minh bạch trước khi quyết định thực hiện.",
   },
 ];
 
