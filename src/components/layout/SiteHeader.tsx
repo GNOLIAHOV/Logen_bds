@@ -1,0 +1,219 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Building2, ChevronDown, Heart, Menu, X } from "lucide-react";
+import { useSavedCompare } from "@/components/providers/SavedCompareProvider";
+
+interface SiteHeaderProps {
+  brandName: string;
+}
+
+const NAV_LINKS = [
+  { href: "/", label: "Trang chủ" },
+  { href: "/gioi-thieu", label: "Giới thiệu" },
+  { href: "/du-an", label: "Dự án" },
+];
+
+const PRODUCT_SUBMENU = [
+  { href: "/san-pham", label: "Tất cả sản phẩm" },
+  { href: "/san-pham?nhu_cau=BUY", label: "Mua bán" },
+  { href: "/san-pham?nhu_cau=RENT", label: "Cho thuê" },
+  { href: "/san-pham?loai=Căn hộ", label: "Căn hộ" },
+  { href: "/san-pham?loai=Nhà phố", label: "Nhà phố & Biệt thự" },
+];
+
+const TRAILING_LINKS = [
+  { href: "/dich-vu", label: "Dịch vụ" },
+  { href: "/tin-tuc", label: "Tin tức" },
+  { href: "/lien-he", label: "Liên hệ" },
+];
+
+export function SiteHeader({ brandName }: SiteHeaderProps) {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const { savedSlugs, compareSlugs, hydrated } = useSavedCompare();
+
+  const totalBadge = hydrated ? new Set([...savedSlugs, ...compareSlugs]).size : 0;
+
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname.startsWith(href);
+  };
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[var(--navy-950)]/95 text-white backdrop-blur-md">
+      <div className="container-logen flex h-16 items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-white"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--gold-500)] text-[var(--navy-950)]">
+            <Building2 className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span>{brandName}</span>
+        </Link>
+
+        <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive(item.href)
+                  ? "text-[var(--gold-400)]"
+                  : "text-white/85 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+
+          <div
+            className="relative"
+            onMouseEnter={() => setDropdownOpen(true)}
+            onMouseLeave={() => setDropdownOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setDropdownOpen((v) => !v)}
+              aria-expanded={dropdownOpen}
+              className={`flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive("/san-pham")
+                  ? "text-[var(--gold-400)]"
+                  : "text-white/85 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <span>Sản phẩm</span>
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            </button>
+            {dropdownOpen && (
+              <div className="absolute left-0 top-full w-56 rounded-xl border border-white/15 bg-[var(--navy-900)] p-1.5 shadow-xl">
+                {PRODUCT_SUBMENU.map((sub) => (
+                  <Link
+                    key={sub.href}
+                    href={sub.href}
+                    onClick={() => setDropdownOpen(false)}
+                    className="block rounded-lg px-3 py-2 text-sm text-white/90 transition-colors hover:bg-white/10 hover:text-[var(--gold-400)]"
+                  >
+                    {sub.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {TRAILING_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive(item.href)
+                  ? "text-[var(--gold-400)]"
+                  : "text-white/85 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <Link
+            href="/so-sanh"
+            aria-label={`Tin đã lưu và so sánh (${totalBadge})`}
+            className="relative flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-sm font-medium text-white/90 transition-colors hover:border-[var(--gold-400)] hover:text-white"
+          >
+            <Heart className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
+            <span>Đã lưu</span>
+            {totalBadge > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--gold-500)] px-1.5 text-xs font-bold text-[var(--navy-950)]">
+                {totalBadge}
+              </span>
+            )}
+          </Link>
+
+          <Link
+            href="/dang-tin"
+            className="rounded-full bg-[var(--gold-500)] px-4 py-2 text-sm font-semibold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
+          >
+            Đăng tin
+          </Link>
+
+          <Link
+            href="/lien-he"
+            className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+          >
+            Nhận tư vấn
+          </Link>
+        </div>
+
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link
+            href="/so-sanh"
+            aria-label={`Tin đã lưu (${totalBadge})`}
+            className="relative flex h-9 items-center gap-1 rounded-full border border-white/20 px-2.5 text-xs font-medium text-white"
+          >
+            <Heart className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
+            <span>{totalBadge}</span>
+          </Link>
+          <button
+            type="button"
+            aria-label={mobileOpen ? "Đóng menu" : "Mở menu điều hướng"}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((v) => !v)}
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <div className="border-t border-white/10 bg-[var(--navy-900)] px-5 py-4 lg:hidden">
+          <div className="flex flex-col gap-1">
+            {[
+              { href: "/", label: "Trang chủ" },
+              { href: "/gioi-thieu", label: "Giới thiệu" },
+              { href: "/du-an", label: "Dự án" },
+              { href: "/san-pham", label: "Sản phẩm (Tất cả)" },
+              { href: "/san-pham?nhu_cau=BUY", label: "Mua bán bất động sản" },
+              { href: "/san-pham?nhu_cau=RENT", label: "Cho thuê bất động sản" },
+              { href: "/dich-vu", label: "Dịch vụ pháp lý" },
+              { href: "/tin-tuc", label: "Tin tức" },
+              { href: "/so-sanh", label: `Tin đã lưu & So sánh (${totalBadge})` },
+              { href: "/lien-he", label: "Liên hệ" },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10"
+              >
+                {item.label}
+              </Link>
+            ))}
+            <div className="mt-3 grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+              <Link
+                href="/dang-tin"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-full bg-[var(--gold-500)] py-2.5 text-center text-sm font-semibold text-[var(--navy-950)]"
+              >
+                Đăng tin
+              </Link>
+              <Link
+                href="/lien-he"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-full border border-white/25 py-2.5 text-center text-sm font-semibold text-white"
+              >
+                Nhận tư vấn
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

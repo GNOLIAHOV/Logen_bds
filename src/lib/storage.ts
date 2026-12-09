@@ -137,7 +137,7 @@ export class LocalStorageProvider implements StorageProvider {
     }
   }
 
-  async savePublicFile(buffer: Buffer): Promise<StoredFileResult> {
+  async savePublicFile(buffer: Buffer, _originalName?: string): Promise<StoredFileResult> {
     const saved = await this.saveScoped("uploads", buffer);
     return {
       ...saved,
@@ -145,7 +145,7 @@ export class LocalStorageProvider implements StorageProvider {
     };
   }
 
-  async savePrivateFile(buffer: Buffer): Promise<StoredFileResult> {
+  async savePrivateFile(buffer: Buffer, _originalName?: string): Promise<StoredFileResult> {
     return this.saveScoped("private", buffer);
   }
 
