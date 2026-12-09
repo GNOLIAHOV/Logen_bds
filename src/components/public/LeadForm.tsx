@@ -203,7 +203,7 @@ export function LeadForm({
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="0901 234 567"
+            placeholder="0912 345 678"
             aria-invalid={Boolean(errors.phone)}
             className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
           />

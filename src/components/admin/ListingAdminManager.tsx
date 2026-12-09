@@ -239,16 +239,121 @@ export function ListingAdminManager({
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
+      {/* Mobile Cards (<768px) */}
+      <div className="space-y-3 md:hidden">
+        {filtered.map((item) => (
+          <article
+            key={item.id}
+            className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-semibold text-[var(--navy-900)]">{item.title}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-600)]">
+                  <span>{item.code}</span>
+                  {item.source === "OWNER_SUBMISSION" && (
+                    <span className="rounded bg-[var(--gold-100)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--navy-900)]">
+                      Khách gửi
+                    </span>
+                  )}
+                  <span>{TRANSACTION_LABELS[item.transactionType]}</span>
+                  <span>{item.areaSqm} m²</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label={item.featured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"}
+                onClick={() =>
+                  quickPatch(
+                    item.id,
+                    { featured: !item.featured },
+                    item.featured ? "Đã bỏ nổi bật." : "Đã đánh dấu nổi bật.",
+                  )
+                }
+                className={`shrink-0 rounded-full p-1.5 ${
+                  item.featured
+                    ? "bg-[var(--gold-100)] text-[var(--gold-600)]"
+                    : "text-[var(--ink-400)] hover:bg-[var(--surface-muted)]"
+                }`}
+              >
+                <Star className={`h-4 w-4 ${item.featured ? "fill-current" : ""}`} />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-[var(--ink-700)]">
+                {item.district}, {item.region}
+              </span>
+              <span className="font-bold text-[var(--navy-900)]">
+                {formatPriceMillion(item.priceMillion, item.transactionType)}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+              <select
+                aria-label={`Trạng thái của ${item.code}`}
+                value={item.status}
+                onChange={(e) =>
+                  quickPatch(item.id, { status: e.target.value }, "Đã cập nhật trạng thái.")
+                }
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-2.5 py-1.5 text-xs font-medium leading-4"
+              >
+                {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/san-pham/${item.slug}`}
+                  target="_blank"
+                  className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                >
+                  Xem
+                </Link>
+                {item.source === "OWNER_SUBMISSION" ? (
+                  <Link
+                    href={`/admin/duyet-tin?id=${item.id}`}
+                    className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]/60"
+                  >
+                    Xem & duyệt
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => openEdit(item)}
+                    className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                  >
+                    Sửa
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleDelete(item.id, item.title)}
+                  aria-label={`Xóa ${item.title}`}
+                  className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Desktop Table (>=768px) */}
+      <div className="hidden overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] md:block">
         <table className="w-full min-w-[780px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-bg)] text-xs text-[var(--ink-600)]">
               <th className="p-3.5">Mã / Sản phẩm</th>
-              <th className="p-3.5">Khu vực</th>
-              <th className="p-3.5">Giá</th>
-              <th className="p-3.5">Trạng thái</th>
-              <th className="p-3.5">Nổi bật</th>
-              <th className="p-3.5 text-right">Thao tác</th>
+              <th className="whitespace-nowrap p-3.5">Khu vực</th>
+              <th className="whitespace-nowrap p-3.5">Giá</th>
+              <th className="whitespace-nowrap p-3.5">Trạng thái</th>
+              <th className="whitespace-nowrap p-3.5">Nổi bật</th>
+              <th className="whitespace-nowrap p-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -259,7 +364,7 @@ export function ListingAdminManager({
                   <p className="flex flex-wrap items-center gap-x-2.5 text-xs text-[var(--ink-600)]">
                     <span>{item.code}</span>
                     {item.source === "OWNER_SUBMISSION" && (
-                      <span className="rounded bg-[var(--gold-100)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--navy-900)]">
+                      <span className="rounded bg-[var(--gold-100)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--navy-900)]">
                         Khách gửi
                       </span>
                     )}
@@ -267,20 +372,20 @@ export function ListingAdminManager({
                     <span>{item.areaSqm} m²</span>
                   </p>
                 </td>
-                <td className="p-3.5 text-xs text-[var(--ink-700)]">
+                <td className="whitespace-nowrap p-3.5 text-xs text-[var(--ink-700)]">
                   {item.district}, {item.region}
                 </td>
-                <td className="p-3.5 font-semibold text-[var(--navy-900)]">
+                <td className="whitespace-nowrap p-3.5 font-semibold text-[var(--navy-900)]">
                   {formatPriceMillion(item.priceMillion, item.transactionType)}
                 </td>
-                <td className="p-3.5">
+                <td className="whitespace-nowrap p-3.5">
                   <select
                     aria-label={`Trạng thái của ${item.code}`}
                     value={item.status}
                     onChange={(e) =>
                       quickPatch(item.id, { status: e.target.value }, "Đã cập nhật trạng thái.")
                     }
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5 text-xs font-medium leading-4"
+                    className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5 text-xs font-medium leading-4"
                   >
                     {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
                       <option key={k} value={k}>
@@ -292,6 +397,7 @@ export function ListingAdminManager({
                 <td className="p-3.5">
                   <button
                     type="button"
+                    aria-label={item.featured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"}
                     onClick={() =>
                       quickPatch(
                         item.id,
@@ -308,19 +414,19 @@ export function ListingAdminManager({
                     <Star className={`h-4 w-4 ${item.featured ? "fill-current" : ""}`} />
                   </button>
                 </td>
-                <td className="p-3.5 text-right">
-                  <div className="inline-flex items-center gap-2">
+                <td className="whitespace-nowrap p-3.5 text-right">
+                  <div className="inline-flex items-center gap-2 whitespace-nowrap">
                     <Link
                       href={`/san-pham/${item.slug}`}
                       target="_blank"
-                      className="text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                      className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                     >
                       Xem
                     </Link>
                     {item.source === "OWNER_SUBMISSION" ? (
                       <Link
                         href={`/admin/duyet-tin?id=${item.id}`}
-                        className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]/60"
+                        className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]/60"
                       >
                         Xem & duyệt
                       </Link>
@@ -328,7 +434,7 @@ export function ListingAdminManager({
                       <button
                         type="button"
                         onClick={() => openEdit(item)}
-                        className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                        className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
                       >
                         Sửa
                       </button>

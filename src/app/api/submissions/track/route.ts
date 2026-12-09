@@ -5,6 +5,7 @@ import { safeParseJsonArray } from "@/lib/format";
 import { verifySubmissionToken } from "@/lib/moderation";
 import { notifyAdminNonBlocking } from "@/lib/notify";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { readJsonBodyWithLimit } from "@/lib/request-guard";
 import { getSiteSettings } from "@/lib/site-settings";
 import { ownerResubmitSchema } from "@/lib/validation";
 
@@ -18,14 +19,10 @@ export async function PATCH(req: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Dữ liệu cập nhật không hợp lệ." }, { status: 400 });
-  }
+  const bodyResult = await readJsonBodyWithLimit(req, 64 * 1024);
+  if (!bodyResult.ok) return bodyResult.response;
 
-  const parsed = ownerResubmitSchema.safeParse(body);
+  const parsed = ownerResubmitSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       {

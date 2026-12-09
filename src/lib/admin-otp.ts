@@ -50,17 +50,16 @@ export function generateOtpCode(): string {
   return randomInt(0, 1_000_000).toString().padStart(6, "0");
 }
 
-function extractRequestHostname(req: Request): string {
-  const hostHeader = req.headers.get("host")?.trim();
-  if (hostHeader) {
-    if (hostHeader.startsWith("[")) {
-      const endBracket = hostHeader.indexOf("]");
-      if (endBracket !== -1) {
-        return hostHeader.slice(0, endBracket + 1).toLowerCase();
-      }
-    }
-    return hostHeader.split(":")[0].toLowerCase();
-  }
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function extractLoopbackHostname(req: Request): string {
   try {
     return new URL(req.url).hostname.toLowerCase();
   } catch {
@@ -70,7 +69,6 @@ function extractRequestHostname(req: Request): string {
 
 export function isLocalOtpPreviewAllowed(req?: Request): boolean {
   if (process.env.OTP_LOCAL_PREVIEW === "false") return false;
-  if (process.env.OTP_LOCAL_PREVIEW === "true") return true;
 
   if (
     process.env.VERCEL ||
@@ -81,8 +79,14 @@ export function isLocalOtpPreviewAllowed(req?: Request): boolean {
     return false;
   }
 
+  if (process.env.OTP_LOCAL_PREVIEW === "true") return true;
+
+  if (process.env.NODE_ENV === "production") {
+    return false;
+  }
+
   if (req) {
-    const hostname = extractRequestHostname(req);
+    const hostname = extractLoopbackHostname(req);
     return (
       hostname === "localhost" ||
       hostname === "127.0.0.1" ||
@@ -91,7 +95,7 @@ export function isLocalOtpPreviewAllowed(req?: Request): boolean {
     );
   }
 
-  return process.env.NODE_ENV !== "production";
+  return true;
 }
 
 function buildOtpEmailContent(params: {
@@ -107,6 +111,10 @@ function buildOtpEmailContent(params: {
         ? "cập nhật email quản trị"
         : "khôi phục mật khẩu quản trị";
 
+  const safeBrand = escapeHtml(params.brandName);
+  const safeEmail = escapeHtml(params.targetEmail);
+  const safeCode = escapeHtml(params.code);
+
   const subject = `[${params.brandName}] Mã OTP xác nhận ${actionLabel}`;
   const text = [
     `Xin chào quản trị viên ${params.brandName},`,
@@ -120,12 +128,12 @@ function buildOtpEmailContent(params: {
 
   const html = `
     <div style="font-family: Arial, sans-serif; color: #18222f; line-height: 1.6; max-width: 520px;">
-      <h2 style="color: #0f2437; margin: 0 0 12px;">Xác minh 2 bước ${params.brandName}</h2>
+      <h2 style="color: #0f2437; margin: 0 0 12px;">Xác minh 2 bước ${safeBrand}</h2>
       <p style="margin: 0 0 12px;">
-        Bạn vừa yêu cầu mã OTP để <strong>${actionLabel}</strong> cho tài khoản <strong>${params.targetEmail}</strong>.
+        Bạn vừa yêu cầu mã OTP để <strong>${actionLabel}</strong> cho tài khoản <strong>${safeEmail}</strong>.
       </p>
       <div style="background: #f5ecdc; border: 1px solid #c8a262; border-radius: 10px; padding: 14px 18px; text-align: center; margin: 16px 0;">
-        <span style="font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #0b1b2b;">${params.code}</span>
+        <span style="font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #0b1b2b;">${safeCode}</span>
       </div>
       <p style="margin: 0 0 8px; font-size: 13px; color: #526275;">
         Mã có hiệu lực trong <strong>5 phút</strong>, tối đa 5 lần nhập sai và chỉ dùng 1 lần.

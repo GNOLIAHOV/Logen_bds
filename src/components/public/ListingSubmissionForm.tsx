@@ -113,7 +113,7 @@ export function ListingSubmissionForm({
 
   const previewTitle =
     title.trim() ||
-    `${transactionType === "BUY" ? "Bán" : "Cho thuê"} ${propertyType} ${areaSqm || "..."}m² tại ${
+    `${transactionType === "BUY" ? "Bán" : "Cho thuê"} ${propertyType} ${areaSqm || "…"}m² tại ${
       district.trim() || "…"
     }, ${region}`;
 
@@ -695,7 +695,7 @@ export function ListingSubmissionForm({
                   type="tel"
                   value={ownerPhone}
                   onChange={(e) => setOwnerPhone(e.target.value)}
-                  placeholder="0901 234 567"
+                  placeholder="0912 345 678"
                   className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
                 />
                 {errors.ownerPhone && (

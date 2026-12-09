@@ -253,16 +253,80 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
+      {/* Mobile Cards (<768px) */}
+      <div className="space-y-3 md:hidden">
+        {items.map((p) => (
+          <article
+            key={p.id}
+            className="space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-semibold text-[var(--navy-900)]">{p.name}</p>
+                <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-[var(--ink-600)]">
+                  <span>{p.code}</span>
+                  <span>{p.legalStatus}</span>
+                </p>
+              </div>
+              <Star
+                className={`h-4 w-4 shrink-0 ${
+                  p.featured ? "fill-current text-[var(--gold-600)]" : "text-[var(--ink-400)]"
+                }`}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-[var(--ink-700)]">
+                {p.district}, {p.region}
+              </span>
+              <span className="font-bold text-[var(--navy-900)]">{p.priceLabel}</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+              <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]">
+                {PROJECT_STATUS_LABELS[p.status] || p.status}
+              </span>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/du-an/${p.slug}`}
+                  target="_blank"
+                  className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                >
+                  Xem
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openEdit(p)}
+                  className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                >
+                  Sửa
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(p.id, p.name)}
+                  aria-label={`Xóa ${p.name}`}
+                  className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Desktop Table (>=768px) */}
+      <div className="hidden overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] md:block">
         <table className="w-full min-w-[720px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-bg)] text-xs text-[var(--ink-600)]">
               <th className="p-3.5">Dự án</th>
-              <th className="p-3.5">Khu vực</th>
-              <th className="p-3.5">Trạng thái</th>
-              <th className="p-3.5">Giá khởi điểm</th>
-              <th className="p-3.5">Nổi bật</th>
-              <th className="p-3.5 text-right">Thao tác</th>
+              <th className="whitespace-nowrap p-3.5">Khu vực</th>
+              <th className="whitespace-nowrap p-3.5">Trạng thái</th>
+              <th className="whitespace-nowrap p-3.5">Giá khởi điểm</th>
+              <th className="whitespace-nowrap p-3.5">Nổi bật</th>
+              <th className="whitespace-nowrap p-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -275,13 +339,15 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                     <span>{p.legalStatus}</span>
                   </p>
                 </td>
-                <td className="p-3.5 text-xs text-[var(--ink-700)]">
+                <td className="whitespace-nowrap p-3.5 text-xs text-[var(--ink-700)]">
                   {p.district}, {p.region}
                 </td>
-                <td className="p-3.5 text-xs font-semibold">
+                <td className="whitespace-nowrap p-3.5 text-xs font-semibold">
                   {PROJECT_STATUS_LABELS[p.status] || p.status}
                 </td>
-                <td className="p-3.5 font-semibold text-[var(--navy-900)]">{p.priceLabel}</td>
+                <td className="whitespace-nowrap p-3.5 font-semibold text-[var(--navy-900)]">
+                  {p.priceLabel}
+                </td>
                 <td className="p-3.5">
                   <Star
                     className={`h-4 w-4 ${
@@ -289,25 +355,26 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                     }`}
                   />
                 </td>
-                <td className="p-3.5 text-right">
-                  <div className="inline-flex items-center gap-2">
+                <td className="whitespace-nowrap p-3.5 text-right">
+                  <div className="inline-flex items-center gap-2 whitespace-nowrap">
                     <Link
                       href={`/du-an/${p.slug}`}
                       target="_blank"
-                      className="text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                      className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                     >
                       Xem
                     </Link>
                     <button
                       type="button"
                       onClick={() => openEdit(p)}
-                      className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                      className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
                     >
                       Sửa
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(p.id, p.name)}
+                      aria-label={`Xóa ${p.name}`}
                       className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                     >
                       <Trash2 className="h-4 w-4" />

@@ -161,7 +161,9 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
     );
     expect(wrongPwRes.status).toBe(400);
 
-    // Non-localhost without email provider -> 503 (never leaks OTP!)
+    // Production or non-localhost without email provider & without OTP_LOCAL_PREVIEW=true -> 503 (never leaks OTP!)
+    const prevPreviewFlag = process.env.OTP_LOCAL_PREVIEW;
+    delete process.env.OTP_LOCAL_PREVIEW;
     const prodBlockedRes = await requestPasswordOtp(
       new Request("https://logen.vn/api/admin/auth/password/request-otp", {
         method: "POST",
@@ -177,6 +179,9 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
         }),
       }),
     );
+    if (prevPreviewFlag !== undefined) {
+      process.env.OTP_LOCAL_PREVIEW = prevPreviewFlag;
+    }
     expect(prodBlockedRes.status).toBe(503);
 
     // Valid localhost request -> 200 with 6-digit preview OTP

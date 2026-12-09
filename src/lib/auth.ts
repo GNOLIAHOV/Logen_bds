@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { AdminUser } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { isSameOriginRequest } from "@/lib/request-guard";
 import {
   SESSION_COOKIE_NAME,
   SESSION_TTL_SECONDS,
@@ -31,6 +32,15 @@ export async function getAdminSession(): Promise<AdminUser | null> {
 export async function requireAdminApi(req?: Request): Promise<
   { admin: AdminUser } | { errorResponse: NextResponse }
 > {
+  if (req && !isSameOriginRequest(req)) {
+    return {
+      errorResponse: NextResponse.json(
+        { error: "Yêu cầu không hợp lệ (khác nguồn gốc)." },
+        { status: 403 },
+      ),
+    };
+  }
+
   let token: string | undefined;
   if (req) {
     const cookieHeader = req.headers.get("cookie") || "";

@@ -2,6 +2,44 @@ import { z } from "zod";
 
 export const VN_PHONE_REGEX = /^(0|\+84)[0-9]{8,10}$/;
 
+export const safePublicImageSchema = z
+  .string()
+  .trim()
+  .min(1, "Đường dẫn ảnh không hợp lệ.")
+  .max(300, "Đường dẫn ảnh quá dài.")
+  .refine(
+    (v) =>
+      (v.startsWith("/api/uploads/") || v.startsWith("/images/")) &&
+      !v.includes("..") &&
+      !v.includes("\\") &&
+      !/\s/.test(v),
+    "Chỉ chấp nhận đường dẫn ảnh được tải lên hoặc ảnh mẫu của hệ thống.",
+  );
+
+export const safePrivateDocKeySchema = z
+  .string()
+  .trim()
+  .min(1, "Mã tệp giấy tờ không hợp lệ.")
+  .max(200, "Mã tệp giấy tờ quá dài.")
+  .refine(
+    (v) => /^[a-zA-Z0-9._-]+(\/[a-zA-Z0-9._-]+)*$/.test(v) && !v.includes(".."),
+    "Mã tệp giấy tờ không hợp lệ.",
+  );
+
+export const safeHttpsUrlSchema = z
+  .string()
+  .trim()
+  .min(8, "Đường dẫn chưa hợp lệ.")
+  .max(200, "Đường dẫn quá dài.")
+  .refine((v) => {
+    try {
+      const parsed = new URL(v);
+      return parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }, "Đường dẫn Zalo phải bắt đầu bằng https://.");
+
 function cleanPhone(val: string): string {
   return val.replace(/[\s.-]/g, "");
 }
@@ -30,9 +68,9 @@ export const ownerSubmissionSchema = z.object({
   title: z.string().trim().max(160).optional().default(""),
   legalStatus: z.string().trim().min(2, "Vui lòng chọn tình trạng pháp lý."),
   description: z.string().trim().max(4000).optional().default(""),
-  images: z.array(z.string().trim().min(1)).max(8, "Tối đa 8 ảnh bất động sản.").default([]),
+  images: z.array(safePublicImageSchema).max(8, "Tối đa 8 ảnh bất động sản.").default([]),
   privateDocImages: z
-    .array(z.string().trim().min(1))
+    .array(safePrivateDocKeySchema)
     .max(4, "Tối đa 4 ảnh giấy tờ pháp lý.")
     .default([]),
   ownerName: z.string().trim().min(2, "Vui lòng nhập họ tên người liên hệ.").max(100),
@@ -185,9 +223,9 @@ export const ownerResubmitSchema = z.object({
   title: z.string().trim().max(160).optional().default(""),
   legalStatus: z.string().trim().min(2, "Vui lòng chọn tình trạng pháp lý."),
   description: z.string().trim().max(4000).optional().default(""),
-  images: z.array(z.string().trim().min(1)).max(8, "Tối đa 8 ảnh bất động sản.").default([]),
+  images: z.array(safePublicImageSchema).max(8, "Tối đa 8 ảnh bất động sản.").default([]),
   privateDocImages: z
-    .array(z.string().trim().min(1))
+    .array(safePrivateDocKeySchema)
     .max(4, "Tối đa 4 ảnh giấy tờ pháp lý.")
     .default([]),
   ownerName: z.string().trim().min(2, "Vui lòng nhập họ tên người liên hệ.").max(100),
@@ -274,7 +312,7 @@ export const siteSettingsSchema = z.object({
   tagline: z.string().trim().min(4).max(160),
   hotline: z.string().trim().min(6).max(30),
   zaloPhone: z.string().trim().min(6).max(30),
-  zaloUrl: z.string().trim().min(6).max(200),
+  zaloUrl: safeHttpsUrlSchema,
   contactEmail: z.string().trim().email(),
   officeAddress: z.string().trim().min(4).max(250),
   workingHours: z.string().trim().min(4).max(120),

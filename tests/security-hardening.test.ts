@@ -1,0 +1,166 @@
+import { describe, expect, it } from "vitest";
+import { isLocalOtpPreviewAllowed } from "@/lib/admin-otp";
+import { formatCountdown } from "@/lib/format";
+import { signSubmissionToken } from "@/lib/moderation";
+import { isSameOriginRequest, readJsonBodyWithLimit } from "@/lib/request-guard";
+import { signSessionToken } from "@/lib/session-token";
+import { ownerSubmissionSchema, siteSettingsSchema } from "@/lib/validation";
+
+describe("Security hardening & shared formatter", () => {
+  it("formats OTP expiry countdown in MM:SS", () => {
+    expect(formatCountdown(300)).toBe("05:00");
+    expect(formatCountdown(65)).toBe("01:05");
+    expect(formatCountdown(0)).toBe("00:00");
+    expect(formatCountdown(-5)).toBe("00:00");
+  });
+
+  it("blocks Host: localhost spoofing for OTP local preview in production when OTP_LOCAL_PREVIEW is unset", () => {
+    const env = process.env as Record<string, string | undefined>;
+    const prevNodeEnv = env.NODE_ENV;
+    const prevPreview = env.OTP_LOCAL_PREVIEW;
+    const prevVercel = env.VERCEL;
+
+    try {
+      env.NODE_ENV = "production";
+      delete env.OTP_LOCAL_PREVIEW;
+      delete env.VERCEL;
+
+      const spoofedReq = new Request("https://real-domain.vn/api/admin/auth/password/request-otp", {
+        headers: { host: "localhost:3000" },
+      });
+      expect(isLocalOtpPreviewAllowed(spoofedReq)).toBe(false);
+
+      // Even if OTP_LOCAL_PREVIEW=true, cloud flags always force false
+      env.OTP_LOCAL_PREVIEW = "true";
+      env.VERCEL = "1";
+      expect(isLocalOtpPreviewAllowed(spoofedReq)).toBe(false);
+    } finally {
+      env.NODE_ENV = prevNodeEnv;
+      if (prevPreview === undefined) delete env.OTP_LOCAL_PREVIEW;
+      else env.OTP_LOCAL_PREVIEW = prevPreview;
+      if (prevVercel === undefined) delete env.VERCEL;
+      else env.VERCEL = prevVercel;
+    }
+  });
+
+  it("fails closed in production if SESSION_SECRET is missing or uses the default dev secret", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const prevNodeEnv = env.NODE_ENV;
+    const prevSecret = env.SESSION_SECRET;
+
+    try {
+      env.NODE_ENV = "production";
+      env.SESSION_SECRET = "logen-local-dev-secret-change-me-32chars-min";
+
+      await expect(
+        signSessionToken({
+          sub: "id",
+          email: "a@b.com",
+          v: 1,
+          exp: Math.floor(Date.now() / 1000) + 60,
+        }),
+      ).rejects.toThrow("SESSION_SECRET");
+
+      expect(() => signSubmissionToken("LG-SUB-1", "0901234567")).toThrow("SESSION_SECRET");
+
+      env.SESSION_SECRET = "";
+      expect(() => signSubmissionToken("LG-SUB-1", "0901234567")).toThrow("SESSION_SECRET");
+    } finally {
+      env.NODE_ENV = prevNodeEnv;
+      if (prevSecret === undefined) delete env.SESSION_SECRET;
+      else env.SESSION_SECRET = prevSecret;
+    }
+  });
+
+  it("rejects javascript: URLs for zaloUrl and untrusted image paths/traversal in submissions", () => {
+    const badSettings = siteSettingsSchema.safeParse({
+      brandName: "LOGEN",
+      tagline: "Nền tảng bất động sản minh bạch",
+      hotline: "0901 234 567",
+      zaloPhone: "0901234567",
+      zaloUrl: "javascript:alert(1)",
+      contactEmail: "lienhe@logen.vn",
+      officeAddress: "240 Nguyễn Văn Hưởng",
+      workingHours: "08:30 - 19:00",
+      regions: ["TP.HCM"],
+      heroHeadline: "Tiêu đề chuẩn mực",
+      heroSubtitle: "Mô tả ngắn trên trang chủ ít nhất 10 ký tự.",
+    });
+    expect(badSettings.success).toBe(false);
+
+    const baseSubmission = {
+      transactionType: "BUY",
+      propertyType: "Căn hộ",
+      region: "TP.HCM",
+      district: "Quận 7",
+      address: "123 Nguyễn Văn Linh",
+      areaSqm: 70,
+      legalStatus: "Sổ hồng riêng",
+      ownerName: "Anh Minh",
+      ownerPhone: "0908111222",
+      consent: true,
+    };
+
+    const badImg = ownerSubmissionSchema.safeParse({
+      ...baseSubmission,
+      images: ["https://evil.example/tracker.png"],
+      privateDocImages: ["seed/sample-redacted-doc.png"],
+    });
+    expect(badImg.success).toBe(false);
+
+    const badTraversal = ownerSubmissionSchema.safeParse({
+      ...baseSubmission,
+      images: ["/api/uploads/2026/12/photo.webp"],
+      privateDocImages: ["../.env"],
+    });
+    expect(badTraversal.success).toBe(false);
+
+    const validSubmission = ownerSubmissionSchema.safeParse({
+      ...baseSubmission,
+      images: ["/api/uploads/2026/12/photo.webp"],
+      privateDocImages: ["seed/sample-redacted-doc.png"],
+    });
+    expect(validSubmission.success).toBe(true);
+  });
+
+  it("enforces JSON body size caps and same-origin checks on mutating admin requests", async () => {
+    const hugePayload = JSON.stringify({ text: "a".repeat(70 * 1024) });
+    const hugeReq = new Request("http://localhost:3001/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: hugePayload,
+    });
+    const limited = await readJsonBodyWithLimit(hugeReq, 64 * 1024);
+    expect(limited.ok).toBe(false);
+    if (!limited.ok) {
+      expect(limited.response.status).toBe(413);
+    }
+
+    const crossOriginPost = new Request("http://localhost:3001/api/admin/settings", {
+      method: "POST",
+      headers: {
+        host: "localhost:3001",
+        origin: "https://evil.example",
+      },
+    });
+    expect(isSameOriginRequest(crossOriginPost)).toBe(false);
+
+    const sameOriginPost = new Request("http://localhost:3001/api/admin/settings", {
+      method: "POST",
+      headers: {
+        host: "localhost:3001",
+        origin: "http://localhost:3001",
+      },
+    });
+    expect(isSameOriginRequest(sameOriginPost)).toBe(true);
+
+    const getReq = new Request("http://localhost:3001/api/admin/settings", {
+      method: "GET",
+      headers: {
+        host: "localhost:3001",
+        origin: "https://evil.example",
+      },
+    });
+    expect(isSameOriginRequest(getReq)).toBe(true);
+  });
+});

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { attachSessionCookie, createAdminSessionCookieValue } from "@/lib/auth";
 import { verifyPassword } from "@/lib/password";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { readJsonBodyWithLimit } from "@/lib/request-guard";
 import { adminLoginSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
@@ -16,19 +17,23 @@ export async function POST(req: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Dữ liệu đăng nhập không hợp lệ." }, { status: 400 });
-  }
+  const bodyResult = await readJsonBodyWithLimit(req, 64 * 1024);
+  if (!bodyResult.ok) return bodyResult.response;
 
-  const parsed = adminLoginSchema.safeParse(body);
+  const parsed = adminLoginSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json({ error: "Email hoặc mật khẩu chưa đúng định dạng." }, { status: 400 });
   }
 
   const email = normalizeEmail(parsed.data.email);
+  const emailLimit = checkRateLimit(`admin-login-email:${email}`, 10, 10 * 60_000);
+  if (!emailLimit.allowed) {
+    return NextResponse.json(
+      { error: `Thử đăng nhập quá nhiều lần. Vui lòng đợi ${emailLimit.retryAfterSec} giây.` },
+      { status: 429 },
+    );
+  }
+
   const admin = await prisma.adminUser.findUnique({
     where: { email },
   });

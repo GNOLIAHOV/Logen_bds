@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeftRight, Heart, Loader2, Trash2 } from "lucide-react";
 import { useSavedCompare } from "@/components/providers/SavedCompareProvider";
@@ -29,6 +29,11 @@ export function CompareClient() {
   const [tab, setTab] = useState<"saved" | "compare">("saved");
   const [itemsBySlug, setItemsBySlug] = useState<Record<string, LiveListingItem>>({});
   const [loading, setLoading] = useState(false);
+  const pruneRef = useRef(pruneMissingSlugs);
+
+  useEffect(() => {
+    pruneRef.current = pruneMissingSlugs;
+  }, [pruneMissingSlugs]);
 
   const allSlugs = Array.from(new Set([...savedSlugs, ...compareSlugs]));
   const slugsKey = allSlugs.join(",");
@@ -56,7 +61,7 @@ export function CompareClient() {
           returnedSlugs.push(item.slug);
         }
         setItemsBySlug(map);
-        pruneMissingSlugs(returnedSlugs);
+        pruneRef.current(returnedSlugs);
       })
       .catch(() => {
         // Keep empty on transient network error

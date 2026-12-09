@@ -43,7 +43,22 @@ export const MODERATION_ISSUE_LABELS: Record<string, string> = Object.fromEntrie
 const DEFAULT_DEV_SECRET = "logen-local-dev-secret-change-me-32chars-min";
 
 function getSecret(override?: string): string {
-  return override || process.env.SESSION_SECRET || DEFAULT_DEV_SECRET;
+  if (override) return override;
+  const envSecret = process.env.SESSION_SECRET?.trim() || "";
+  if (process.env.NODE_ENV === "production") {
+    if (
+      !envSecret ||
+      envSecret.length < 32 ||
+      envSecret === DEFAULT_DEV_SECRET ||
+      envSecret.startsWith("replace-with-")
+    ) {
+      throw new Error(
+        "SESSION_SECRET must be configured with a random string (>= 32 chars) in production.",
+      );
+    }
+    return envSecret;
+  }
+  return envSecret || DEFAULT_DEV_SECRET;
 }
 
 export function normalizeVnPhone(raw: string): string {

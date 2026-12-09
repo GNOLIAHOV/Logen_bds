@@ -4,7 +4,7 @@ import { MAX_IMAGE_BYTES, storageProvider } from "@/lib/storage";
 
 export async function POST(req: Request) {
   const ip = getClientIp(req);
-  const limit = checkRateLimit(`upload-private:${ip}`, 30, 60_000);
+  const limit = checkRateLimit(`upload-private:${ip}`, 12, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: `Bạn thao tác quá nhanh. Vui lòng thử lại sau ${limit.retryAfterSec} giây.` },

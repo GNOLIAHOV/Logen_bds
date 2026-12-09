@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { issueAdminOtpChallenge, normalizeEmail } from "@/lib/admin-otp";
 import { prisma } from "@/lib/db";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { readJsonBodyWithLimit } from "@/lib/request-guard";
 import { getSiteSettings } from "@/lib/site-settings";
 import { adminForgotPasswordRequestSchema } from "@/lib/validation";
 
@@ -15,14 +16,10 @@ export async function POST(req: Request) {
     );
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
-  }
+  const bodyResult = await readJsonBodyWithLimit(req, 64 * 1024);
+  if (!bodyResult.ok) return bodyResult.response;
 
-  const parsed = adminForgotPasswordRequestSchema.safeParse(body);
+  const parsed = adminForgotPasswordRequestSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.issues[0]?.message || "Email không hợp lệ." },
@@ -31,6 +28,14 @@ export async function POST(req: Request) {
   }
 
   const email = normalizeEmail(parsed.data.email);
+  const emailLimit = checkRateLimit(`admin-forgot-email:${email}`, 5, 15 * 60_000);
+  if (!emailLimit.allowed) {
+    return NextResponse.json(
+      { error: `Yêu cầu khôi phục quá nhiều lần. Vui lòng đợi ${emailLimit.retryAfterSec} giây.` },
+      { status: 429 },
+    );
+  }
+
   const admin = await prisma.adminUser.findUnique({
     where: { email },
     select: { id: true, email: true },

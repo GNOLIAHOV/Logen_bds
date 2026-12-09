@@ -143,14 +143,64 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)]">
+      {/* Mobile Cards (<768px) */}
+      <div className="space-y-3 md:hidden">
+        {items.map((art) => (
+          <article
+            key={art.id}
+            className="space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
+          >
+            <div>
+              <p className="font-semibold text-[var(--navy-900)]">{art.title}</p>
+              <p className="mt-1 flex flex-wrap gap-x-2.5 text-xs text-[var(--ink-600)]">
+                <span>{ARTICLE_CATEGORY_LABELS[art.category] || art.category}</span>
+                <span>{art.readingMinutes} phút đọc</span>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+              <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]">
+                {art.status === "PUBLISHED" ? "Đã xuất bản" : "Bản nháp"}
+              </span>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/tin-tuc/${art.slug}`}
+                  target="_blank"
+                  className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                >
+                  Xem
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openEdit(art)}
+                  className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                >
+                  Sửa
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(art.id, art.title)}
+                  aria-label={`Xóa ${art.title}`}
+                  className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Desktop Table (>=768px) */}
+      <div className="hidden overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] md:block">
         <table className="w-full min-w-[700px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-bg)] text-xs text-[var(--ink-600)]">
               <th className="p-3.5">Tiêu đề</th>
-              <th className="p-3.5">Chuyên mục</th>
-              <th className="p-3.5">Trạng thái</th>
-              <th className="p-3.5 text-right">Thao tác</th>
+              <th className="whitespace-nowrap p-3.5">Chuyên mục</th>
+              <th className="whitespace-nowrap p-3.5">Trạng thái</th>
+              <th className="whitespace-nowrap p-3.5 text-right">Thao tác</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -160,31 +210,32 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                   <p className="font-semibold text-[var(--navy-900)]">{art.title}</p>
                   <p className="text-xs text-[var(--ink-600)]">{art.readingMinutes} phút đọc</p>
                 </td>
-                <td className="p-3.5 text-xs">
+                <td className="whitespace-nowrap p-3.5 text-xs">
                   {ARTICLE_CATEGORY_LABELS[art.category] || art.category}
                 </td>
-                <td className="p-3.5 text-xs font-semibold">
+                <td className="whitespace-nowrap p-3.5 text-xs font-semibold">
                   {art.status === "PUBLISHED" ? "Đã xuất bản" : "Bản nháp"}
                 </td>
-                <td className="p-3.5 text-right">
-                  <div className="inline-flex items-center gap-2">
+                <td className="whitespace-nowrap p-3.5 text-right">
+                  <div className="inline-flex items-center gap-2 whitespace-nowrap">
                     <Link
                       href={`/tin-tuc/${art.slug}`}
                       target="_blank"
-                      className="text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                      className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                     >
                       Xem
                     </Link>
                     <button
                       type="button"
                       onClick={() => openEdit(art)}
-                      className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                      className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
                     >
                       Sửa
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDelete(art.id, art.title)}
+                      aria-label={`Xóa ${art.title}`}
                       className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                     >
                       <Trash2 className="h-4 w-4" />
