@@ -116,11 +116,8 @@ export function SettingsAdminForm({
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-          Cài đặt trang web và tài khoản
+          Cài đặt
         </h1>
-        <p className="mt-1 text-sm text-[var(--ink-600)]">
-          Cập nhật thông tin hiển thị công khai hoặc quản lý email, mật khẩu đăng nhập.
-        </p>
       </div>
 
       {/* 2-Tab Navigation */}

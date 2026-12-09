@@ -66,13 +66,13 @@ export default async function HomePage() {
                 href="/du-an"
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--gold-500)] px-6 py-3 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
               >
-                <span>Khám phá dự án</span>
+                <span>Xem dự án</span>
               </Link>
               <Link
                 href="/dang-tin"
                 className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
               >
-                <span>Chủ nhà gửi tin</span>
+                <span>Gửi tin đăng</span>
               </Link>
             </div>
           </div>
@@ -89,14 +89,14 @@ export default async function HomePage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
-                Sản phẩm đang mở ({activeListingCount} tin đã duyệt)
+                Sản phẩm đang mở ({activeListingCount})
               </h2>
             </div>
             <Link
               href="/san-pham"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
             >
-              <span>Xem tất cả sản phẩm</span>
+              <span>Xem tất cả</span>
             </Link>
           </div>
 
@@ -114,14 +114,14 @@ export default async function HomePage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
-                Dự án nổi bật ({projectCount} dự án)
+                Dự án nổi bật ({projectCount})
               </h2>
             </div>
             <Link
               href="/du-an"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
             >
-              <span>Xem toàn bộ dự án</span>
+              <span>Xem tất cả</span>
             </Link>
           </div>
 
@@ -138,23 +138,20 @@ export default async function HomePage() {
         <div className="container-logen grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-5">
             <h2 className="font-display text-2xl font-bold leading-snug sm:text-3xl">
-              Rà soát hồ sơ trước khi đặt cọc và đồng hành trọn quy trình công chứng
+              Kiểm tra pháp lý trước khi đặt cọc
             </h2>
-            <p className="text-sm leading-relaxed text-white/80 sm:text-base">
-              Mỗi tin đăng từ chủ nhà đều trải qua bước gọi xác minh quyền sở hữu và đối chiếu giấy tờ trước khi hiển thị công khai. Khách mua và thuê luôn nắm rõ mình cần chuẩn bị gì ở từng bước.
-            </p>
             <ul className="space-y-2.5 text-sm text-white/90">
               <li className="flex items-center gap-2.5">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
-                <span>Kiểm tra sổ hồng, HĐMB, tình trạng thế chấp trước khi cọc</span>
+                <span>Đối chiếu sổ hồng, HĐMB rõ ràng</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
-                <span>Bàn hồ sơ giao dịch tương tác theo 4 tình huống thực tế</span>
+                <span>Bàn hồ sơ theo 4 tình huống thực tế</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
-                <span>Bảo mật tuyệt đối số điện thoại & giấy tờ riêng tư của chủ nhà</span>
+                <span>Bảo mật số điện thoại & giấy tờ chủ nhà</span>
               </li>
             </ul>
             <div className="flex flex-wrap gap-3 pt-2">
@@ -163,13 +160,13 @@ export default async function HomePage() {
                 className="inline-flex items-center gap-2 rounded-full bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
               >
                 <FileCheck2 className="h-4 w-4" aria-hidden="true" />
-                <span>Mở bàn hồ sơ giao dịch</span>
+                <span>Mở bàn hồ sơ</span>
               </Link>
               <Link
                 href="/gioi-thieu"
                 className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
               >
-                <span>Tìm hiểu quy trình làm việc</span>
+                <span>Quy trình làm việc</span>
               </Link>
             </div>
           </div>
@@ -177,30 +174,30 @@ export default async function HomePage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
             <div className="rounded-2xl border border-white/15 bg-white/5 p-5">
               <p className="font-display text-lg font-bold text-[var(--gold-400)]">
-                Chủ nhà đăng tin nhanh
+                Chủ nhà gửi tin
               </p>
               <p className="mt-1.5 text-sm text-white/80">
-                Không cần tạo tài khoản. Gửi thông tin, ảnh thực tế và giấy tờ (có thể che số) ngay trên web để đội ngũ kiểm duyệt và mở bán.
+                Không cần tài khoản, duyệt nhanh trong ngày.
               </p>
               <Link
                 href="/dang-tin"
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--gold-400)] hover:underline"
               >
-                <span>Điền phiếu đăng tin</span>
+                <span>Gửi tin ngay</span>
               </Link>
             </div>
             <div className="rounded-2xl border border-white/15 bg-white/5 p-5">
               <p className="font-display text-lg font-bold text-[var(--gold-400)]">
-                Công cụ cho người mua & thuê
+                Tin đã lưu & so sánh
               </p>
               <p className="mt-1.5 text-sm text-white/80">
-                Lưu danh sách quan tâm, so sánh song song tối đa 3 bất động sản và tính toán trước phương án vay ngân hàng.
+                So sánh tối đa 3 căn và tính vay ngân hàng.
               </p>
               <Link
                 href="/so-sanh"
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--gold-400)] hover:underline"
               >
-                <span>Mở trang tin đã lưu & so sánh</span>
+                <span>Mở công cụ</span>
               </Link>
             </div>
           </div>
@@ -213,7 +210,7 @@ export default async function HomePage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
-                Tin tức và kinh nghiệm giao dịch
+                Tin tức & kinh nghiệm
               </h2>
             </div>
             <Link
@@ -221,7 +218,7 @@ export default async function HomePage() {
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
             >
               <Newspaper className="h-4 w-4" aria-hidden="true" />
-              <span>Đọc tất cả bài viết</span>
+              <span>Xem tất cả</span>
             </Link>
           </div>
 
@@ -251,12 +248,11 @@ export default async function HomePage() {
                       </span>
                       <span>{art.readingMinutes} phút đọc</span>
                     </div>
-                    <h3 className="mt-2 font-display text-base font-bold leading-snug text-[var(--ink-900)]">
+                    <h3 className="mt-2 line-clamp-2 font-display text-base font-bold leading-snug text-[var(--ink-900)]">
                       <Link href={`/tin-tuc/${art.slug}`} className="block hover:text-[var(--navy-700)]">
                         {art.title}
                       </Link>
                     </h3>
-                    <p className="mt-2 line-clamp-2 text-sm text-[var(--ink-600)]">{art.excerpt}</p>
                   </div>
                 </div>
               </article>

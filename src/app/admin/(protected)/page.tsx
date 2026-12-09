@@ -70,11 +70,8 @@ export default async function AdminDashboardPage() {
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-          Bảng điều khiển quản trị
+          Tổng quan
         </h1>
-        <p className="mt-1 text-sm text-[var(--ink-600)]">
-          Theo dõi tin chủ nhà gửi mới, yêu cầu khách hàng và tình trạng giỏ hàng trong ngày.
-        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -105,19 +102,19 @@ export default async function AdminDashboardPage() {
         <section className="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
             <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
-              Tin chủ nhà chờ duyệt
+              Tin chờ duyệt
             </h2>
             <Link
               href="/admin/duyet-tin"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--navy-700)] hover:underline"
             >
-              <span>Mở bàn duyệt tin</span>
+              <span>Mở bàn duyệt</span>
             </Link>
           </div>
 
           {recentSubmissions.length === 0 ? (
             <p className="py-6 text-center text-sm text-[var(--ink-600)]">
-              Hiện không có tin nào đang chờ duyệt.
+              Chưa có tin chờ duyệt.
             </p>
           ) : (
             <ul className="divide-y divide-[var(--border-subtle)]">
@@ -149,19 +146,19 @@ export default async function AdminDashboardPage() {
         <section className="min-w-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
             <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
-              Yêu cầu tư vấn & lịch xem mới
+              Khách liên hệ mới
             </h2>
             <Link
               href="/admin/khach-hang"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--navy-700)] hover:underline"
             >
-              <span>Xem tất cả khách</span>
+              <span>Xem tất cả</span>
             </Link>
           </div>
 
           {recentLeads.length === 0 ? (
             <p className="py-6 text-center text-sm text-[var(--ink-600)]">
-              Chưa có yêu cầu khách hàng nào.
+              Chưa có khách liên hệ.
             </p>
           ) : (
             <ul className="divide-y divide-[var(--border-subtle)]">

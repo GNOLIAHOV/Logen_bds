@@ -28,7 +28,7 @@ const DEFAULT_SITE_SETTINGS: SiteSettingDTO = {
   regions: ["TP.HCM", "Đồng Nai"],
   heroHeadline: "Danh mục dự án & tài sản minh bạch pháp lý",
   heroSubtitle:
-    "Lựa chọn các dự án, căn hộ và nhà phố đã được rà soát hồ sơ rõ ràng tại TP.HCM và Đồng Nai.",
+    "Dự án, căn hộ và nhà phố đã rà soát hồ sơ tại TP.HCM và Đồng Nai.",
 };
 
 export const getSiteSettings = cache(async (): Promise<SiteSettingDTO> => {

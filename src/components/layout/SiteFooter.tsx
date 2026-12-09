@@ -25,34 +25,31 @@ export function SiteFooter({ settings }: SiteFooterProps) {
               <span>{settings.brandName}</span>
             </Link>
             <p className="text-sm leading-relaxed text-white/75">{settings.tagline}</p>
-            <p className="text-xs text-white/60">
-              Khu vực trọng tâm: {settings.regions.join(", ")}
-            </p>
           </div>
 
           <div>
             <h2 className="font-display text-sm font-semibold text-[var(--gold-400)]">
-              Danh mục chính
+              Danh mục
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm text-white/80">
               <li>
                 <Link href="/du-an" className="hover:text-white">
-                  Dự án bất động sản
+                  Dự án
                 </Link>
               </li>
               <li>
                 <Link href="/san-pham?nhu_cau=BUY" className="hover:text-white">
-                  Mua bán căn hộ & nhà đất
+                  Mua bán
                 </Link>
               </li>
               <li>
                 <Link href="/san-pham?nhu_cau=RENT" className="hover:text-white">
-                  Cho thuê căn hộ & nhà phố
+                  Cho thuê
                 </Link>
               </li>
               <li>
                 <Link href="/so-sanh" className="hover:text-white">
-                  Tin đã lưu & So sánh
+                  Tin đã lưu & so sánh
                 </Link>
               </li>
             </ul>
@@ -60,32 +57,32 @@ export function SiteFooter({ settings }: SiteFooterProps) {
 
           <div>
             <h2 className="font-display text-sm font-semibold text-[var(--gold-400)]">
-              Dịch vụ & Hướng dẫn
+              Dịch vụ
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm text-white/80">
               <li>
                 <Link href="/dang-tin" className="hover:text-white">
-                  Gửi tin đăng kiểm duyệt
+                  Gửi tin đăng
                 </Link>
               </li>
               <li>
                 <Link href="/tra-cuu-tin" className="hover:text-white">
-                  Tra cứu & bổ sung tin đăng
+                  Tra cứu hồ sơ
                 </Link>
               </li>
               <li>
                 <Link href="/dich-vu" className="hover:text-white">
-                  Bàn hồ sơ giao dịch & Pháp lý
+                  Bàn hồ sơ pháp lý
                 </Link>
               </li>
               <li>
                 <Link href="/tin-tuc" className="hover:text-white">
-                  Tin tức & Kinh nghiệm mua thuê
+                  Tin tức
                 </Link>
               </li>
               <li>
                 <Link href="/gioi-thieu" className="hover:text-white">
-                  Về {settings.brandName}
+                  Giới thiệu
                 </Link>
               </li>
             </ul>

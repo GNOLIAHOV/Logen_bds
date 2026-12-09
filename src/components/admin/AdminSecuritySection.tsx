@@ -254,17 +254,14 @@ export function AdminSecuritySection({
               Tài khoản quản trị
             </h2>
             <p className="mt-0.5 text-xs text-[var(--ink-600)]">
-              Email đăng nhập hiện tại:{" "}
-              <strong className="font-semibold text-[var(--ink-900)]">{currentAdminEmail}</strong>
+              Email: <strong className="font-semibold text-[var(--ink-900)]">{currentAdminEmail}</strong>
             </p>
             {!emailTransport.configured && (
               <div className="mt-1.5 space-y-1 text-xs text-[var(--ink-600)]">
-                <p>
-                  Chưa kết nối hộp thư gửi mail thật, mã xác minh sẽ hiện trên màn hình cục bộ để kiểm thử.
-                </p>
+                <p>Chưa bật gửi mail thật, mã hiện cục bộ.</p>
                 <details className="group">
                   <summary className="cursor-pointer font-semibold text-[var(--navy-900)] hover:underline">
-                    Xem cách bật gửi Gmail thật
+                    Cách bật gửi Gmail
                   </summary>
                   <p className="mt-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-2 text-xs text-[var(--ink-700)]">
                     Mở tệp <code className="font-mono">.env</code> và điền{" "}
@@ -306,7 +303,7 @@ export function AdminSecuritySection({
           </div>
 
           <p className="mt-1.5 text-xs text-[var(--ink-600)]">
-            Xác minh qua mã 6 số gửi về email trước khi đổi. Các phiên đăng nhập cũ sẽ tự đăng xuất.
+            Xác minh bằng mã 6 số gửi về email.
           </p>
 
           {pwError && (
@@ -499,8 +496,8 @@ export function AdminSecuritySection({
 
           <p className="mt-1.5 text-xs text-[var(--ink-600)]">
             {isDemoEmail
-              ? "Tài khoản đang dùng email mẫu nội bộ. Hãy đổi sang Gmail thật để nhận mã khi cần."
-              : "Dùng để đăng nhập và nhận mã xác minh. Mã 6 số sẽ gửi tới email mới trước khi áp dụng."}
+              ? "Đổi sang Gmail thật để nhận mã xác minh."
+              : "Gửi mã 6 số tới email mới để xác nhận."}
           </p>
 
           {emailError && (

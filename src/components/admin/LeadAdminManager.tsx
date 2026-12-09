@@ -86,11 +86,8 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-            Khách liên hệ & Lịch xem nhà ({filtered.length})
+            Khách liên hệ ({filtered.length})
           </h1>
-          <p className="mt-1 text-sm text-[var(--ink-600)]">
-            Theo dõi toàn bộ yêu cầu tư vấn, đặt lịch xem nhà và câu hỏi pháp lý từ khách hàng.
-          </p>
         </div>
 
         <div className="flex flex-wrap gap-2">

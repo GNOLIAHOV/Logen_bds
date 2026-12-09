@@ -236,11 +236,8 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-            Quản lý dự án ({items.length})
+            Dự án ({items.length})
           </h1>
-          <p className="mt-1 text-sm text-[var(--ink-600)]">
-            Cập nhật thông tin mở bán, pháp lý, mặt bằng, tiến độ và hình ảnh của từng dự án.
-          </p>
         </div>
 
         <button

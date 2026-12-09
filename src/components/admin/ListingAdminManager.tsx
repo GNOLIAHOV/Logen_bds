@@ -197,11 +197,8 @@ export function ListingAdminManager({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-            Quản lý sản phẩm ({filtered.length})
+            Sản phẩm ({filtered.length})
           </h1>
-          <p className="mt-1 text-sm text-[var(--ink-600)]">
-            Đổi nhanh trạng thái Đang mở / Đã bán / Đã cho thuê hoặc đăng sản phẩm mới.
-          </p>
         </div>
 
         <button

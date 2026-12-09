@@ -313,11 +313,8 @@ export function ModerationWorkbench({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-            Bàn duyệt tin chủ nhà gửi
+            Duyệt tin chủ nhà
           </h1>
-          <p className="mt-1 text-sm text-[var(--ink-600)]">
-            Xem hồ sơ khách gửi ở chế độ chỉ đọc. Nếu thiếu hoặc chưa khớp, tick lỗi để gửi link cho khách tự bổ sung.
-          </p>
         </div>
 
         <div className="flex flex-col items-start gap-2 sm:items-end">
@@ -680,14 +677,9 @@ export function ModerationWorkbench({
             </section>
 
             <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
-              <div>
-                <h3 className="font-display text-base font-bold text-[var(--navy-900)]">
-                  Kiểm tra & Gửi phản hồi cho chủ nhà
-                </h3>
-                <p className="mt-1 text-xs text-[var(--ink-600)]">
-                  Tick các điểm chưa đạt hoặc còn thiếu để hệ thống báo lại cho chủ nhà tự sửa.
-                </p>
-              </div>
+              <h3 className="font-display text-base font-bold text-[var(--navy-900)]">
+                Phản hồi chủ nhà
+              </h3>
 
               <div className="space-y-2">
                 {MODERATION_ISSUES.map((opt) => {
@@ -707,7 +699,7 @@ export function ModerationWorkbench({
                         onChange={() => toggleIssue(opt.id)}
                         className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--navy-900)]"
                       />
-                      <span>{opt.label}</span>
+                      <span>{opt.shortLabel}</span>
                     </label>
                   );
                 })}
@@ -718,14 +710,14 @@ export function ModerationWorkbench({
                   htmlFor="mod-note"
                   className="block text-xs font-semibold text-[var(--navy-900)]"
                 >
-                  Lời nhắn gửi chủ nhà (chi tiết cần sửa hoặc lý do)
+                  Ghi chú gửi khách
                 </label>
                 <textarea
                   id="mod-note"
                   rows={3}
                   value={moderationNote}
                   onChange={(e) => setModerationNote(e.target.value)}
-                  placeholder="VD: Nhờ anh/chị bổ sung ảnh phòng bếp, đường trước nhà và ghi rõ tiền cọc…"
+                  placeholder="VD: Bổ sung ảnh bếp và tiền cọc…"
                   className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
                 />
               </div>
@@ -742,7 +734,7 @@ export function ModerationWorkbench({
                   ) : (
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   )}
-                  <span>Duyệt & Đăng lên web</span>
+                  <span>Duyệt đăng</span>
                 </button>
 
                 <button
@@ -762,7 +754,7 @@ export function ModerationWorkbench({
                   className="inline-flex items-center gap-2 rounded-xl bg-[var(--danger-100)] px-4 py-2.5 text-sm font-bold text-[var(--danger-700)] hover:opacity-90 disabled:opacity-60"
                 >
                   <XCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>Từ chối tin</span>
+                  <span>Từ chối</span>
                 </button>
               </div>
             </section>

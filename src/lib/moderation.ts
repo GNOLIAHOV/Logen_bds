@@ -2,36 +2,44 @@ import { createHmac, timingSafeEqual } from "crypto";
 
 export interface ModerationIssueOption {
   id: string;
+  shortLabel: string;
   label: string;
 }
 
 export const MODERATION_ISSUES: readonly ModerationIssueOption[] = [
   {
     id: "MISSING_REAL_PHOTOS",
+    shortLabel: "Thiếu ảnh chụp thực tế",
     label: "Thiếu ảnh chụp thực tế rõ nét (cần tối thiểu mặt tiền/phòng chính, bếp và đường trước nhà)",
   },
   {
     id: "MISSING_LEGAL_DOCS",
+    shortLabel: "Thiếu ảnh sổ hồng / HĐMB",
     label: "Thiếu ảnh giấy tờ pháp lý (Sổ hồng/Sổ đỏ hoặc HĐMB) để đối chiếu",
   },
   {
     id: "UNCLEAR_ADDRESS",
+    shortLabel: "Địa chỉ, số nhà chưa rõ",
     label: "Địa chỉ cụ thể, số nhà, block hoặc phân khu chưa rõ ràng",
   },
   {
     id: "PRICE_AREA_MISMATCH",
+    shortLabel: "Giá hoặc diện tích chưa khớp",
     label: "Mức giá, diện tích hoặc số phòng ngủ/WC chưa khớp với thực tế hoặc giấy tờ",
   },
   {
     id: "INCOMPLETE_DESCRIPTION",
+    shortLabel: "Mô tả thiếu cọc / nội thất",
     label: "Mô tả hiện trạng còn sơ sài (chưa nêu rõ nội thất, tiền cọc hoặc điều kiện giao dịch)",
   },
   {
     id: "UNVERIFIED_OWNER",
+    shortLabel: "Chưa liên hệ được chủ nhà",
     label: "Chưa liên hệ xác minh được với chính chủ qua số điện thoại đăng ký",
   },
   {
     id: "WRONG_CATEGORY",
+    shortLabel: "Sai loại tin / nhu cầu",
     label: "Nhầm nhu cầu (Mua bán / Cho thuê) hoặc nhầm loại bất động sản",
   },
 ];

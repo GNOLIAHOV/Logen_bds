@@ -114,7 +114,9 @@ export function ListingCard({ listing, layout = "grid" }: ListingCardProps) {
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-600)]">
-            <span className="font-semibold text-[var(--navy-800)]">{listing.code}</span>
+            {layout === "list" && (
+              <span className="font-semibold text-[var(--navy-800)]">{listing.code}</span>
+            )}
             <span className="inline-flex items-center gap-1 rounded-full bg-[var(--gold-100)] px-2.5 py-0.5 font-medium text-[var(--navy-900)]">
               <ShieldCheck className="h-3.5 w-3.5 text-[var(--gold-600)]" aria-hidden="true" />
               {listing.legalStatus}

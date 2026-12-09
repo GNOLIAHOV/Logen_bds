@@ -127,11 +127,8 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-            Quản lý tin tức ({items.length})
+            Tin tức ({items.length})
           </h1>
-          <p className="mt-1 text-sm text-[var(--ink-600)]">
-            Viết và xuất bản bài phân tích thị trường, hướng dẫn pháp lý và kinh nghiệm mua thuê.
-          </p>
         </div>
         <button
           type="button"
