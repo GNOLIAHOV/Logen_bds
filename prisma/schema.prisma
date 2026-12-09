@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  passwordHash   String
+  name           String
+  sessionVersion Int      @default(1)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model SiteSetting {
+  id            String   @id @default("default")
+  brandName     String   @default("LOGEN")
+  tagline       String   @default("Nền tảng dự án, mua bán & pháp lý bất động sản minh bạch")
+  hotline       String   @default("0901 234 567")
+  zaloPhone     String   @default("0901234567")
+  zaloUrl       String   @default("https://zalo.me/0901234567")
+  contactEmail  String   @default("lienhe@logen.vn")
+  officeAddress String   @default("240 Nguyễn Văn Hưởng, Thảo Điền, TP. Thủ Đức, TP.HCM")
+  workingHours  String   @default("Thứ 2 – Chủ nhật: 08:30 – 19:00")
+  regionsJson   String   @default("[\"TP.HCM\",\"Đồng Nai\"]")
+  heroHeadline  String   @default("Danh mục dự án & tài sản minh bạch pháp lý")
+  heroSubtitle  String   @default("Lựa chọn các dự án, căn hộ và nhà phố đã được rà soát hồ sơ rõ ràng tại TP.HCM và Đồng Nai.")
+  updatedAt     DateTime @updatedAt
+}
+
+model Project {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  code             String    @unique
+  name             String
+  status           String    @default("OPENING") // OPENING | UPCOMING | HANDED_OVER
+  region           String
+  district         String
+  address          String
+  propertyType     String
+  priceFromMillion Float?
+  priceLabel       String
+  areaScale        String
+  legalStatus      String
+  handoverTime     String
+  summary          String
+  description      String
+  highlightsJson   String    @default("[]")
+  amenitiesJson    String    @default("[]")
+  commuteTimesJson String    @default("[]")
+  mapQuery         String    @default("")
+  latitude         Float?
+  longitude        Float?
+  floorplansJson   String    @default("[]")
+  timelineJson     String    @default("[]")
+  imagesJson       String    @default("[]")
+  featured         Boolean   @default(false)
+  sortOrder        Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  listings         Listing[]
+  leads            Lead[]
+}
+
+model Listing {
+  id                   String    @id @default(cuid())
+  slug                 String    @unique
+  code                 String    @unique
+  title                String
+  transactionType      String    // BUY | RENT
+  propertyType         String
+  region               String
+  district             String
+  address              String
+  priceMillion         Float?
+  areaSqm              Float
+  bedrooms             Int?
+  bathrooms            Int?
+  orientation          String    @default("")
+  legalStatus          String
+  description          String    @default("")
+  imagesJson           String    @default("[]")
+  privateDocImagesJson String    @default("[]")
+  status               String    @default("PENDING") // DRAFT | PENDING | NEEDS_INFO | PUBLISHED | SOLD | RENTED | REJECTED | HIDDEN
+  source               String    @default("ADMIN") // ADMIN | OWNER_SUBMISSION
+  ownerName            String    @default("")
+  ownerPhone           String    @default("")
+  ownerEmail           String    @default("")
+  submissionCode       String?   @unique
+  moderationNote       String    @default("")
+  featured             Boolean   @default(false)
+  projectId            String?
+  project              Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  publishedAt          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  leads                Lead[]
+}
+
+model Lead {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  type          String   @default("CONSULTATION") // CONSULTATION | VIEWING | LEGAL
+  topic         String
+  fullName      String
+  phone         String
+  email         String   @default("")
+  message       String   @default("")
+  preferredDate String   @default("")
+  sourcePath    String   @default("/lien-he")
+  projectId     String?
+  project       Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  listingId     String?
+  listing       Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  status        String   @default("NEW") // NEW | CONTACTED | SCHEDULED | DONE | CLOSED
+  adminNote     String   @default("")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Article {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  title          String
+  category       String    // THI_TRUONG | PHAP_LY | KINH_NGHIEM
+  excerpt        String
+  content        String
+  coverImage     String
+  readingMinutes Int       @default(4)
+  featured       Boolean   @default(false)
+  status         String    @default("PUBLISHED") // DRAFT | PUBLISHED
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
