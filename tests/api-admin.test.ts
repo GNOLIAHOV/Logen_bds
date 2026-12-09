@@ -2,6 +2,7 @@ import { describe, it, expect, afterAll } from "vitest";
 import { prisma } from "@/lib/db";
 import { GET as getPrivateFile } from "@/app/api/admin/private-files/[...path]/route";
 import { POST as adminLogin } from "@/app/api/admin/auth/login/route";
+import { POST as requestPasswordOtp } from "@/app/api/admin/auth/password/request-otp/route";
 import { POST as changePassword } from "@/app/api/admin/auth/password/route";
 import { GET as getAdminSettings } from "@/app/api/admin/settings/route";
 import { PATCH as patchAdminListing } from "@/app/api/admin/listings/[id]/route";
@@ -22,6 +23,7 @@ afterAll(async () => {
   if (tempAdminListingId) {
     await prisma.listing.delete({ where: { id: tempAdminListingId } }).catch(() => {});
   }
+  await prisma.adminOtpChallenge.deleteMany({}).catch(() => {});
   await prisma.adminUser.update({
     where: { email: adminEmail },
     data: { passwordHash: hashPassword(adminPassword), sessionVersion: 1 },
@@ -102,23 +104,59 @@ describe("Admin API routes", () => {
     expect(updated.item.publishedAt).toBeTruthy();
   });
 
-  it("revokes old session cookies immediately when Admin changes password", async () => {
+  it("revokes old session cookies immediately when Admin changes password via 2-step OTP", async () => {
+    await prisma.adminOtpChallenge.deleteMany({});
+
     const loginRes = await adminLogin(
       new Request("http://localhost/api/admin/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.9.1" },
         body: JSON.stringify({ email: adminEmail, password: adminPassword }),
       }),
     );
     const oldCookie = extractCookie(loginRes.headers.get("set-cookie"));
 
+    // Without OTP must be rejected cleanly
+    const blockedRes = await changePassword(
+      new Request("http://localhost/api/admin/auth/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: oldCookie, "x-forwarded-for": "10.0.9.2" },
+        body: JSON.stringify({
+          email: adminEmail,
+          currentPassword: adminPassword,
+          newPassword: "NewLogenPass@2026",
+        }),
+      }),
+    );
+    expect(blockedRes.status).toBe(400);
+
+    // Step 1: check email exists and request OTP
+    const otpReqRes = await requestPasswordOtp(
+      new Request("http://localhost/api/admin/auth/password/request-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", cookie: oldCookie, "x-forwarded-for": "10.0.9.3" },
+        body: JSON.stringify({
+          email: adminEmail,
+          currentPassword: adminPassword,
+        }),
+      }),
+    );
+    expect(otpReqRes.status).toBe(200);
+    const otpData = await otpReqRes.json();
+    expect(otpData.emailExists).toBe(true);
+    expect(otpData.devOtpPreview).toMatch(/^\d{6}$/);
+
+    // Step 2: verify OTP and rotate password
     const rotateRes = await changePassword(
       new Request("http://localhost/api/admin/auth/password", {
         method: "POST",
-        headers: { "Content-Type": "application/json", cookie: oldCookie },
+        headers: { "Content-Type": "application/json", cookie: oldCookie, "x-forwarded-for": "10.0.9.4" },
         body: JSON.stringify({
+          email: adminEmail,
           currentPassword: adminPassword,
           newPassword: "NewLogenPass@2026",
+          otpCode: otpData.devOtpPreview,
+          challengeId: otpData.challengeId,
         }),
       }),
     );

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { normalizeEmail } from "@/lib/admin-otp";
 import { prisma } from "@/lib/db";
 import { attachSessionCookie, createAdminSessionCookieValue } from "@/lib/auth";
 import { verifyPassword } from "@/lib/password";
@@ -27,8 +28,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Email hoặc mật khẩu chưa đúng định dạng." }, { status: 400 });
   }
 
+  const email = normalizeEmail(parsed.data.email);
   const admin = await prisma.adminUser.findUnique({
-    where: { email: parsed.data.email },
+    where: { email },
   });
   if (!admin || !verifyPassword(parsed.data.password, admin.passwordHash)) {
     return NextResponse.json({ error: "Email hoặc mật khẩu không chính xác." }, { status: 401 });

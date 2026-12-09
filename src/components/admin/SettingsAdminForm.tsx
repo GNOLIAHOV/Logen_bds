@@ -2,12 +2,24 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Loader2, Plus, Save, X } from "lucide-react";
+import { Loader2, Plus, Save, X } from "lucide-react";
 import { toast } from "sonner";
+import { AdminSecuritySection } from "@/components/admin/AdminSecuritySection";
 import { syncZaloUrlFromPhone } from "@/lib/constants";
+import type { EmailTransportSummary } from "@/lib/mailer";
 import type { SiteSettingDTO } from "@/lib/site-settings";
 
-export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSettingDTO }) {
+interface SettingsAdminFormProps {
+  initialSettings: SiteSettingDTO;
+  adminEmail: string;
+  emailTransport: EmailTransportSummary;
+}
+
+export function SettingsAdminForm({
+  initialSettings,
+  adminEmail,
+  emailTransport,
+}: SettingsAdminFormProps) {
   const router = useRouter();
   const [brandName, setBrandName] = useState(initialSettings.brandName);
   const [tagline, setTagline] = useState(initialSettings.tagline);
@@ -22,10 +34,6 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
   const [heroHeadline, setHeroHeadline] = useState(initialSettings.heroHeadline);
   const [heroSubtitle, setHeroSubtitle] = useState(initialSettings.heroSubtitle);
   const [savingSettings, setSavingSettings] = useState(false);
-
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [savingPw, setSavingPw] = useState(false);
 
   useEffect(() => {
     setBrandName(initialSettings.brandName);
@@ -93,36 +101,14 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
     }
   };
 
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingPw(true);
-    try {
-      const res = await fetch("/api/admin/auth/password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        toast.error(data.error || "Không thể đổi mật khẩu.");
-        return;
-      }
-      setCurrentPassword("");
-      setNewPassword("");
-      toast.success("Đã đổi mật khẩu và vô hiệu hóa các phiên đăng nhập cũ.");
-    } finally {
-      setSavingPw(false);
-    }
-  };
-
   return (
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-          Cài đặt trang web và mật khẩu
+          Cài đặt web và bảo mật OTP
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-600)]">
-          Chỉnh sửa tên thương hiệu, số Hotline, Zalo, khu vực hoạt động và thông điệp trang chủ mà không cần đụng code.
+          Chỉnh sửa tên thương hiệu, số Hotline, Zalo, khu vực hoạt động và quản lý xác minh 2 bước OTP.
         </p>
       </div>
 
@@ -232,7 +218,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
               </span>
             ))}
           </div>
-          <div className="mt-2.5 flex gap-2 max-w-sm">
+          <div className="mt-2.5 flex max-w-sm gap-2">
             <input
               type="text"
               value={newRegion}
@@ -291,52 +277,7 @@ export function SettingsAdminForm({ initialSettings }: { initialSettings: SiteSe
         </button>
       </form>
 
-      {/* Password Rotation */}
-      <form
-        onSubmit={handleChangePassword}
-        className="max-w-xl space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6"
-      >
-        <div className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-[var(--gold-600)]" aria-hidden="true" />
-          <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
-            Đổi mật khẩu đăng nhập
-          </h2>
-        </div>
-        <p className="text-xs text-[var(--ink-600)]">
-          Sau khi đổi mật khẩu, tất cả các phiên đăng nhập cũ trên trình duyệt khác sẽ bị đăng xuất tự động.
-        </p>
-
-        <div>
-          <label className="block text-xs font-semibold">Mật khẩu hiện tại</label>
-          <input
-            type="password"
-            required
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold">Mật khẩu mới (tối thiểu 8 ký tự)</label>
-          <input
-            type="password"
-            required
-            minLength={8}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={savingPw}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)]"
-        >
-          <span>{savingPw ? "Đang cập nhật…" : "Cập nhật mật khẩu"}</span>
-        </button>
-      </form>
+      <AdminSecuritySection initialAdminEmail={adminEmail} emailTransport={emailTransport} />
     </div>
   );
 }

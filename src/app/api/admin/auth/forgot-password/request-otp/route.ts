@@ -1,0 +1,76 @@
+import { NextResponse } from "next/server";
+import { issueAdminOtpChallenge, normalizeEmail } from "@/lib/admin-otp";
+import { prisma } from "@/lib/db";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getSiteSettings } from "@/lib/site-settings";
+import { adminForgotPasswordRequestSchema } from "@/lib/validation";
+
+export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const limit = checkRateLimit(`admin-forgot-otp:${ip}`, 6, 10 * 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: `Yêu cầu khôi phục quá nhiều lần. Vui lòng đợi ${limit.retryAfterSec} giây.` },
+      { status: 429 },
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 });
+  }
+
+  const parsed = adminForgotPasswordRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || "Email không hợp lệ." },
+      { status: 400 },
+    );
+  }
+
+  const email = normalizeEmail(parsed.data.email);
+  const admin = await prisma.adminUser.findUnique({
+    where: { email },
+    select: { id: true, email: true },
+  });
+
+  if (!admin) {
+    return NextResponse.json(
+      {
+        error: "Email này không tồn tại trong hệ thống quản trị.",
+        emailExists: false,
+      },
+      { status: 404 },
+    );
+  }
+
+  const settings = await getSiteSettings();
+  const issued = await issueAdminOtpChallenge({
+    adminId: admin.id,
+    targetEmail: admin.email,
+    purpose: "RESET_PASSWORD",
+    brandName: settings.brandName,
+    req,
+  });
+
+  if (!issued.ok) {
+    return NextResponse.json(
+      {
+        error: issued.error,
+        emailExists: true,
+        ...(issued.retryAfterSec ? { retryAfterSec: issued.retryAfterSec } : {}),
+      },
+      { status: issued.status },
+    );
+  }
+
+  return NextResponse.json(
+    {
+      ...issued,
+      emailExists: true,
+    },
+    { status: 200 },
+  );
+}

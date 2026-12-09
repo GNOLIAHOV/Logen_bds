@@ -84,9 +84,40 @@ export const adminLoginSchema = z.object({
   password: z.string().min(6, "Mật khẩu tối thiểu 6 ký tự."),
 });
 
+export const adminPasswordOtpRequestSchema = z.object({
+  email: z.string().trim().email("Vui lòng nhập email quản trị hợp lệ."),
+  currentPassword: z.string().min(1, "Vui lòng nhập mật khẩu hiện tại."),
+});
+
 export const adminPasswordChangeSchema = z.object({
+  email: z.string().trim().email("Vui lòng nhập email quản trị hợp lệ."),
   currentPassword: z.string().min(1, "Vui lòng nhập mật khẩu hiện tại."),
   newPassword: z.string().min(8, "Mật khẩu mới cần ít nhất 8 ký tự."),
+  otpCode: z.string().trim().regex(/^\d{6}$/, "Mã OTP phải gồm đúng 6 chữ số."),
+  challengeId: z.string().trim().optional(),
+});
+
+export const adminEmailOtpRequestSchema = z.object({
+  newEmail: z.string().trim().email("Vui lòng nhập địa chỉ email mới hợp lệ."),
+  currentPassword: z.string().min(1, "Vui lòng nhập mật khẩu hiện tại."),
+});
+
+export const adminEmailChangeSchema = z.object({
+  newEmail: z.string().trim().email("Vui lòng nhập địa chỉ email mới hợp lệ."),
+  currentPassword: z.string().min(1, "Vui lòng nhập mật khẩu hiện tại."),
+  otpCode: z.string().trim().regex(/^\d{6}$/, "Mã OTP phải gồm đúng 6 chữ số."),
+  challengeId: z.string().trim().optional(),
+});
+
+export const adminForgotPasswordRequestSchema = z.object({
+  email: z.string().trim().email("Vui lòng nhập email quản trị hợp lệ."),
+});
+
+export const adminForgotPasswordVerifySchema = z.object({
+  email: z.string().trim().email("Vui lòng nhập email quản trị hợp lệ."),
+  otpCode: z.string().trim().regex(/^\d{6}$/, "Mã OTP phải gồm đúng 6 chữ số."),
+  newPassword: z.string().min(8, "Mật khẩu mới cần ít nhất 8 ký tự."),
+  challengeId: z.string().trim().optional(),
 });
 
 export const adminListingSchema = z.object({

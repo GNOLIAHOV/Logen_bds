@@ -74,8 +74,16 @@ describe("Moderation token, Zalo/Email helpers, and customer self-fix API lifecy
 
     const prevResend = process.env.RESEND_API_KEY;
     const prevWebhook = process.env.EMAIL_WEBHOOK_URL;
+    const prevGmailUser = process.env.GMAIL_USER;
+    const prevGmailPass = process.env.GMAIL_APP_PASSWORD;
+    const prevSmtpHost = process.env.SMTP_HOST;
+    const prevProvider = process.env.EMAIL_PROVIDER;
     delete process.env.RESEND_API_KEY;
     delete process.env.EMAIL_WEBHOOK_URL;
+    delete process.env.GMAIL_USER;
+    delete process.env.GMAIL_APP_PASSWORD;
+    delete process.env.SMTP_HOST;
+    delete process.env.EMAIL_PROVIDER;
 
     const noProvider = await sendCustomerModerationEmail({
       to: "khach@example.com",
@@ -91,6 +99,10 @@ describe("Moderation token, Zalo/Email helpers, and customer self-fix API lifecy
 
     if (prevResend !== undefined) process.env.RESEND_API_KEY = prevResend;
     if (prevWebhook !== undefined) process.env.EMAIL_WEBHOOK_URL = prevWebhook;
+    if (prevGmailUser !== undefined) process.env.GMAIL_USER = prevGmailUser;
+    if (prevGmailPass !== undefined) process.env.GMAIL_APP_PASSWORD = prevGmailPass;
+    if (prevSmtpHost !== undefined) process.env.SMTP_HOST = prevSmtpHost;
+    if (prevProvider !== undefined) process.env.EMAIL_PROVIDER = prevProvider;
   });
 
   it("completes full owner submit -> admin NEEDS_INFO notify -> guest lookup & self-fix -> admin publish lock", async () => {

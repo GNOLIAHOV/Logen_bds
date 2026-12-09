@@ -8,13 +8,31 @@ datasource db {
 }
 
 model AdminUser {
-  id             String   @id @default(cuid())
-  email          String   @unique
+  id             String              @id @default(cuid())
+  email          String              @unique
   passwordHash   String
   name           String
-  sessionVersion Int      @default(1)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  sessionVersion Int                 @default(1)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  otpChallenges  AdminOtpChallenge[]
+}
+
+model AdminOtpChallenge {
+  id          String    @id @default(cuid())
+  adminId     String
+  admin       AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  purpose     String    // CHANGE_PASSWORD | CHANGE_EMAIL | RESET_PASSWORD
+  targetEmail String
+  codeHash    String
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(5)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([adminId, purpose, consumedAt])
+  @@index([targetEmail, purpose, createdAt])
 }
 
 model SiteSetting {
