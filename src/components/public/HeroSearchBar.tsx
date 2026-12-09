@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, ChevronDown, Home, Search, ShieldCheck } from "lucide-react";
+import { Building2, Home, Search, ShieldCheck } from "lucide-react";
 
 interface HeroSearchBarProps {
   regions: string[];
@@ -99,7 +99,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
       <form onSubmit={handleSubmit} className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-5">
         {tab !== "SERVICE" ? (
           <>
-            <div className="lg:col-span-1">
+            <div>
               <label htmlFor="hero-search-q" className="sr-only">
                 Từ khóa tìm kiếm
               </label>
@@ -113,12 +113,12 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                     ? "Tên dự án, quận/huyện..."
                     : "Tên đường, dự án, mã tin..."
                 }
-                className="h-11 w-full rounded-xl border border-white/15 bg-white px-3.5 text-sm text-[var(--ink-900)] placeholder:text-[var(--ink-400)]"
+                className="w-full rounded-xl border border-white/15 bg-white px-3.5 py-2.5 text-sm leading-5 text-[var(--ink-900)] placeholder:text-[var(--ink-400)]"
               />
             </div>
 
             {tab === "PROJECT" ? (
-              <div className="relative">
+              <div>
                 <label htmlFor="hero-project-status" className="sr-only">
                   Trạng thái dự án
                 </label>
@@ -126,20 +126,16 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                   id="hero-project-status"
                   value={projectStatus}
                   onChange={(e) => setProjectStatus(e.target.value)}
-                  className="h-11 w-full appearance-none rounded-xl border border-white/15 bg-white pl-3.5 pr-9 text-sm text-[var(--ink-900)]"
+                  className="w-full rounded-xl border border-white/15 bg-white px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
                 >
                   <option value="">Tất cả trạng thái</option>
                   <option value="OPENING">Đang mở bán</option>
                   <option value="UPCOMING">Sắp mở bán</option>
                   <option value="HANDED_OVER">Đã bàn giao</option>
                 </select>
-                <ChevronDown
-                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-600)]"
-                  aria-hidden="true"
-                />
               </div>
             ) : (
-              <div className="relative">
+              <div>
                 <label htmlFor="hero-transaction-type" className="sr-only">
                   Nhu cầu
                 </label>
@@ -147,20 +143,16 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                   id="hero-transaction-type"
                   value={transactionType}
                   onChange={(e) => setTransactionType(e.target.value)}
-                  className="h-11 w-full appearance-none rounded-xl border border-white/15 bg-white pl-3.5 pr-9 text-sm text-[var(--ink-900)]"
+                  className="w-full rounded-xl border border-white/15 bg-white px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
                 >
                   <option value="">Mua bán & Cho thuê</option>
                   <option value="BUY">Mua bán</option>
                   <option value="RENT">Cho thuê</option>
                 </select>
-                <ChevronDown
-                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-600)]"
-                  aria-hidden="true"
-                />
               </div>
             )}
 
-            <div className="relative">
+            <div>
               <label htmlFor="hero-region" className="sr-only">
                 Khu vực
               </label>
@@ -168,7 +160,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                 id="hero-region"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="h-11 w-full appearance-none rounded-xl border border-white/15 bg-white pl-3.5 pr-9 text-sm text-[var(--ink-900)]"
+                className="w-full rounded-xl border border-white/15 bg-white px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
               >
                 <option value="">Tất cả khu vực</option>
                 {regions.map((r) => (
@@ -177,13 +169,9 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                   </option>
                 ))}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-600)]"
-                aria-hidden="true"
-              />
             </div>
 
-            <div className="relative">
+            <div>
               <label htmlFor="hero-price" className="sr-only">
                 Mức giá
               </label>
@@ -191,7 +179,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                 id="hero-price"
                 value={priceBucket}
                 onChange={(e) => setPriceBucket(e.target.value)}
-                className="h-11 w-full appearance-none rounded-xl border border-white/15 bg-white pl-3.5 pr-9 text-sm text-[var(--ink-900)]"
+                className="w-full rounded-xl border border-white/15 bg-white px-3 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
               >
                 <option value="">Mức giá dự kiến</option>
                 {tab === "LISTING" && transactionType === "RENT" ? (
@@ -208,14 +196,10 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
                   </>
                 )}
               </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-600)]"
-                aria-hidden="true"
-              />
             </div>
           </>
         ) : (
-          <div className="relative md:col-span-2 lg:col-span-4">
+          <div className="md:col-span-2 lg:col-span-4">
             <label htmlFor="hero-legal-situation" className="sr-only">
               Chọn tình huống giao dịch
             </label>
@@ -223,23 +207,19 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
               id="hero-legal-situation"
               value={legalSituation}
               onChange={(e) => setLegalSituation(e.target.value)}
-              className="h-11 w-full appearance-none rounded-xl border border-white/15 bg-white pl-3.5 pr-9 text-sm text-[var(--ink-900)]"
+              className="w-full rounded-xl border border-white/15 bg-white px-3.5 py-2.5 text-sm leading-5 text-[var(--ink-900)]"
             >
               <option value="buy-titled">Mua nhà đất đã có sổ hồng / sổ đỏ</option>
               <option value="buy-spa">Mua lại căn hộ đang Hợp đồng mua bán</option>
               <option value="sell-property">Chuẩn bị hồ sơ bán bất động sản</option>
               <option value="rent-property">Kiểm tra hợp đồng thuê nhà, căn hộ</option>
             </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-600)]"
-              aria-hidden="true"
-            />
           </div>
         )}
 
         <button
           type="submit"
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--gold-500)] px-4 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)] md:col-span-2 lg:col-span-1"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--gold-500)] px-4 py-2.5 text-sm font-bold leading-5 text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)] md:col-span-2 lg:col-span-1"
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           <span>

@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarCheck, MessageCircle, Phone } from "lucide-react";
 import type { SiteSettingDTO } from "@/lib/site-settings";
@@ -7,12 +10,26 @@ interface StickyContactBarProps {
 }
 
 export function StickyContactBar({ settings }: StickyContactBarProps) {
+  const [visibleDesktop, setVisibleDesktop] = useState(false);
   const telHref = `tel:${settings.hotline.replace(/\s+/g, "")}`;
+
+  useEffect(() => {
+    const onScroll = () => {
+      setVisibleDesktop(window.scrollY > 280);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <>
-      {/* Desktop compact floating action dock */}
-      <div className="fixed bottom-4 right-4 z-30 hidden items-center gap-1.5 rounded-full border border-white/15 bg-[var(--navy-950)]/92 p-1.5 shadow-xl backdrop-blur-md md:flex">
+      {/* Desktop compact floating action dock (appears after scrolling past hero) */}
+      <div
+        className={`fixed bottom-4 right-4 z-30 hidden items-center gap-1.5 rounded-full border border-white/15 bg-[var(--navy-950)]/92 p-1.5 shadow-xl backdrop-blur-md transition-opacity duration-200 md:flex ${
+          visibleDesktop ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      >
         <a
           href={telHref}
           className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/20"
