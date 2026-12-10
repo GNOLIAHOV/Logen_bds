@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   FileText,
   PhoneCall,
+  Search,
   Send,
 } from "lucide-react";
 import { SUBMISSION_WORKFLOW_STEPS } from "@/lib/submission-data";
@@ -36,48 +37,56 @@ export function SubmissionHeroSection({ brandName }: SubmissionHeroSectionProps)
       />
 
       <div className="relative z-10 space-y-8 p-6 sm:p-10">
-        <div className="max-w-2xl space-y-5">
-          <div className="space-y-3">
-            <h1 className="font-display text-3xl font-semibold leading-[1.15] tracking-[-0.03em] text-white sm:text-5xl">
-              Đăng tin nhà đất{" "}
-              <span className="text-[var(--gold-400)]">qua kiểm duyệt</span>
-            </h1>
-            <p className="text-sm leading-relaxed text-white/80 sm:text-base">
-              Chủ nhà gửi hồ sơ, {brandName} xác minh trước khi đăng.
-            </p>
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl space-y-5">
+            <div className="space-y-3">
+              <h1 className="font-display text-3xl font-semibold leading-[1.15] tracking-[-0.03em] text-white sm:text-5xl">
+                Đăng tin nhà đất{" "}
+                <span className="text-[var(--gold-400)]">qua kiểm duyệt</span>
+              </h1>
+              <p className="text-sm leading-relaxed text-white/80 sm:text-base">
+                Chủ nhà gửi hồ sơ, {brandName} xác minh trước khi đăng.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="#gui-tin"
+                className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--gold-500)] px-6 py-3 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
+              >
+                <span>Điền thông tin tài sản</span>
+                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href="#chuan-bi"
+                className="inline-flex whitespace-nowrap items-center rounded-full bg-[var(--navy-900)]/90 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)]"
+              >
+                Cần chuẩn bị gì
+              </a>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href="#gui-tin"
-              className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--gold-500)] px-6 py-3 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
+          <div className="w-full max-w-sm shrink-0 rounded-2xl bg-[var(--navy-900)]/95 p-5 shadow-md lg:w-[320px]">
+            <p className="text-xs font-semibold text-[var(--gold-400)]">Đã gửi tin trước đó?</p>
+            <p className="mt-1 text-xs leading-relaxed text-white/80">
+              Xem tiến độ duyệt hoặc bổ sung ảnh, giấy tờ.
+            </p>
+            <Link
+              href="/tra-cuu-tin"
+              className="mt-4 inline-flex w-full whitespace-nowrap items-center justify-center gap-2 rounded-full bg-[var(--surface-card)] px-4 py-2.5 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
             >
-              <span>Điền thông tin tài sản</span>
-              <ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href="#chuan-bi"
-              className="inline-flex whitespace-nowrap items-center rounded-full bg-[var(--navy-900)]/90 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)]"
-            >
-              Cần chuẩn bị gì
-            </a>
+              <Search className="h-4 w-4 text-[var(--gold-600)]" aria-hidden="true" />
+              <span>Tra cứu & bổ sung hồ sơ</span>
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
 
         {/* Docked Folder-Tab Strip: Đường đi của một tin */}
         <div>
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div className="inline-flex items-center gap-2 rounded-t-2xl bg-[var(--navy-900)]/95 px-4 py-2 text-xs font-semibold text-[var(--gold-400)]">
-              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Đường đi của một tin</span>
-            </div>
-            <Link
-              href="/tra-cuu-tin"
-              className="inline-flex whitespace-nowrap items-center gap-1 pb-1.5 text-xs font-semibold text-white/85 transition-colors hover:text-[var(--gold-400)]"
-            >
-              <span>Tra cứu & bổ sung hồ sơ</span>
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+          <div className="inline-flex items-center gap-2 rounded-t-2xl bg-[var(--navy-900)]/95 px-4 py-2 text-xs font-semibold text-[var(--gold-400)]">
+            <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+            <span>Đường đi của một tin</span>
           </div>
 
           <div className="grid gap-3 rounded-b-2xl rounded-tr-2xl bg-[var(--navy-900)]/90 p-3 sm:grid-cols-2 lg:grid-cols-4">
