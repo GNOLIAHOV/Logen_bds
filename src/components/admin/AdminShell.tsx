@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { LogenMark } from "@/components/ui/BrandLogo";
 
 interface AdminShellProps {
   adminName: string;
@@ -113,9 +114,7 @@ export function AdminShell({
       <aside className="hidden flex-col justify-between bg-[var(--navy-950)] p-5 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:overflow-y-auto">
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 border-b border-white/10 pb-4">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--gold-500)] text-[var(--navy-950)]">
-              <Building2 className="h-5 w-5" aria-hidden="true" />
-            </span>
+            <LogenMark size="md" badge />
             <div>
               <p className="font-display text-base font-bold">Quản trị {brandName}</p>
               <p className="text-[11px] text-white/60">Tài khoản quản trị viên</p>
@@ -156,8 +155,9 @@ export function AdminShell({
       <div className="flex min-w-0 flex-col">
         <div className="sticky top-0 z-20 lg:hidden">
           <header className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3">
-            <span className="font-display text-base font-bold text-[var(--navy-900)]">
-              Quản trị {brandName}
+            <span className="inline-flex items-center gap-2 font-display text-base font-bold text-[var(--navy-900)]">
+              <LogenMark size="sm" tone="light" />
+              <span>Quản trị {brandName}</span>
             </span>
             <button
               type="button"

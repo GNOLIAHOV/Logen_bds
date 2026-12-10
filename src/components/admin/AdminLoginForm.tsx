@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, CheckCircle2, KeyRound, Loader2, Lock, RefreshCw } from "lucide-react";
+import { CheckCircle2, KeyRound, Loader2, Lock, RefreshCw } from "lucide-react";
+import { LogenMark } from "@/components/ui/BrandLogo";
 import { toast } from "sonner";
 import { PasswordInput } from "@/components/admin/PasswordInput";
 import { sanitizeAdminNextPath } from "@/lib/constants";
@@ -356,9 +357,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
       className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-7 shadow-lg sm:p-8"
     >
       <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--navy-900)] text-[var(--gold-400)]">
-          <Building2 className="h-6 w-6" aria-hidden="true" />
-        </span>
+        <LogenMark size="lg" badge />
         <div>
           <h1 className="font-display text-xl font-extrabold text-[var(--navy-900)]">
             {brandName ? `Đăng nhập quản trị ${brandName}` : "Đăng nhập cổng quản trị"}

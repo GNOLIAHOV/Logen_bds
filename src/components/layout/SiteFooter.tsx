@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight, Building2 } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import type { SiteSettingDTO } from "@/lib/site-settings";
 
 interface SiteFooterProps {
@@ -18,14 +19,8 @@ export function SiteFooter({ settings }: SiteFooterProps) {
       <div className="container-logen py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.15fr_1.25fr]">
           <div className="space-y-4">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2.5 font-display text-xl font-bold whitespace-nowrap"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--gold-500)] text-[var(--navy-950)]">
-                <Building2 className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span>{settings.brandName}</span>
+            <Link href="/" className="inline-flex whitespace-nowrap">
+              <BrandLogo brandName={settings.brandName} tone="dark" size="lg" />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-white/70">{settings.tagline}</p>
             <div className="pt-1">

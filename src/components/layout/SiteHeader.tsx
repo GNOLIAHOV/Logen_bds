@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Building2, ChevronDown, Heart, Menu, X } from "lucide-react";
+import { ChevronDown, Heart, Menu, X } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useSavedCompare } from "@/components/providers/SavedCompareProvider";
 
 interface SiteHeaderProps {
@@ -78,14 +79,8 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[var(--navy-950)]/95 text-white backdrop-blur-md">
       <div className="container-logen flex h-16 items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-white whitespace-nowrap"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--gold-500)] text-[var(--navy-950)]">
-            <Building2 className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span>{brandName}</span>
+        <Link href="/" className="whitespace-nowrap">
+          <BrandLogo brandName={brandName} tone="dark" size="md" />
         </Link>
 
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 lg:flex">

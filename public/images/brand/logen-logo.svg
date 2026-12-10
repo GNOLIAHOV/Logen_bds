@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 48" fill="none">
+  <rect x="2" y="2" width="44" height="44" rx="11" fill="#0b1b2b" stroke="#c8a262" stroke-opacity="0.35" stroke-width="1.2" />
+  <g transform="translate(4.8 4.8) scale(0.8)">
+    <path d="M10 38 V15 L25 9.5 V26.5" stroke="#fdfcfa" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M16 32 H38 V38 H10" stroke="#c8a262" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="29.5" y="19" width="7.5" height="9" rx="2.2" fill="#d8b77c" />
+  </g>
+  <text
+    x="58"
+    y="32"
+    fill="#0f2437"
+    font-family="Plus Jakarta Sans, Arial, sans-serif"
+    font-size="25"
+    font-weight="700"
+    letter-spacing="-0.5"
+  >
+    Logen
+  </text>
+</svg>
