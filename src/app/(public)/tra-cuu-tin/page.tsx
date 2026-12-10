@@ -25,16 +25,16 @@ export default async function TrackSubmissionPage({
       <div className="container-logen space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <h1 className="font-display text-3xl font-extrabold text-[var(--navy-900)] sm:text-4xl">
+            <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[var(--navy-900)] sm:text-4xl">
               Tra cứu và bổ sung tin đăng
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-              Theo dõi tiến độ duyệt và cập nhật thông tin theo phản hồi kiểm duyệt.
+            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
+              Theo dõi tiến độ duyệt và tự bổ sung thông tin khi cần.
             </p>
           </div>
           <Link
             href="/dang-tin"
-            className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-2 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]"
+            className="whitespace-nowrap rounded-full bg-[var(--surface-card)] px-5 py-2.5 text-sm font-semibold text-[var(--navy-900)] shadow-sm transition-colors hover:bg-[var(--gold-100)]"
           >
             Gửi tin đăng mới
           </Link>
