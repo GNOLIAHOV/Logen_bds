@@ -149,7 +149,11 @@ export function applyBrandName(text: string, brandName: string): string {
     .replace(/Logen/g, brandName);
 }
 
-export function buildGmailComposeUrl(email: string, subject?: string): string {
+export function buildGmailComposeUrl(
+  email: string,
+  subject?: string,
+  body?: string,
+): string {
   const cleanEmail = email.trim();
   if (!cleanEmail) return "";
   const params = new URLSearchParams({
@@ -159,6 +163,9 @@ export function buildGmailComposeUrl(email: string, subject?: string): string {
   });
   if (subject?.trim()) {
     params.set("su", subject.trim());
+  }
+  if (body?.trim()) {
+    params.set("body", body.trim());
   }
   return `https://mail.google.com/mail/?${params.toString()}`;
 }

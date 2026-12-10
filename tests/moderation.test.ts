@@ -96,6 +96,8 @@ describe("Moderation token, Zalo/Email helpers, and customer self-fix API lifecy
     });
     expect(noProvider.channel).toBe("EMAIL_UNCONFIGURED");
     expect(noProvider.delivered).toBe(false);
+    expect(noProvider.detail).not.toContain(".env");
+    expect(noProvider.detail).not.toContain("RESEND_API_KEY");
 
     if (prevResend !== undefined) process.env.RESEND_API_KEY = prevResend;
     if (prevWebhook !== undefined) process.env.EMAIL_WEBHOOK_URL = prevWebhook;

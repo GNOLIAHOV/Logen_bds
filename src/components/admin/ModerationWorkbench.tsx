@@ -21,6 +21,7 @@ import { ADMIN_CARD, ADMIN_TEXTAREA, AdminPageHeader } from "@/components/admin/
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import type { CustomerEmailResult } from "@/lib/customer-email";
 import {
+  buildGmailComposeUrl,
   formatPriceMillion,
   LISTING_STATUS_LABELS,
   safeParseJsonArray,
@@ -794,7 +795,7 @@ export function ModerationWorkbench({
 
                 {activeNotification ? (
                   <div
-                    className={`flex items-start gap-2 rounded-xl p-3 text-xs ${
+                    className={`flex items-start gap-2 rounded-2xl p-3 text-xs ${
                       activeNotification.emailResult.delivered
                         ? "bg-[var(--success-100)] text-[var(--success-700)]"
                         : "bg-[var(--gold-100)]/60 text-[var(--ink-700)]"
@@ -805,7 +806,7 @@ export function ModerationWorkbench({
                   </div>
                 ) : (
                   selected.customerNotifyChannel && (
-                    <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-bg)] p-3 text-xs text-[var(--ink-600)]">
+                    <div className="flex items-start gap-2 rounded-2xl bg-[var(--surface-bg)] p-3 text-xs text-[var(--ink-600)]">
                       <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>
                         {selected.customerNotifyChannel === "EMAIL_SENT" ||
@@ -822,6 +823,22 @@ export function ModerationWorkbench({
                 </pre>
 
                 <div className="flex flex-wrap gap-2">
+                  {selected.ownerEmail.trim() && (
+                    <a
+                      href={buildGmailComposeUrl(
+                        selected.ownerEmail,
+                        `Thông báo hồ sơ ${selected.submissionCode || selected.code}`,
+                        composedMessage,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--navy-900)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--navy-800)]"
+                    >
+                      <Mail className="h-3.5 w-3.5 text-[var(--gold-400)]" aria-hidden="true" />
+                      <span>Mở Gmail gửi khách</span>
+                    </a>
+                  )}
+
                   <button
                     type="button"
                     onClick={handleCopyAndOpenZalo}

@@ -68,7 +68,7 @@ export async function sendCustomerModerationEmail(params: {
       attempted: true,
       delivered: false,
       channel: "EMAIL_UNCONFIGURED",
-      detail: `Khách có email (${to}) nhưng máy chủ chưa cấu hình RESEND_API_KEY, Gmail SMTP hoặc EMAIL_WEBHOOK_URL trong .env. Hãy dùng nút gửi Zalo bên dưới.`,
+      detail: `Chưa bật gửi email tự động tới ${to}. Bạn có thể mở Gmail soạn sẵn hoặc gửi qua Zalo bên dưới.`,
     };
   }
 
@@ -76,6 +76,6 @@ export async function sendCustomerModerationEmail(params: {
     attempted: true,
     delivered: false,
     channel: "EMAIL_FAILED",
-    detail: `${res.detail} Hãy dùng nút gửi Zalo bên dưới.`,
+    detail: "Chưa gửi được email tự động. Bạn có thể mở Gmail soạn sẵn hoặc gửi qua Zalo bên dưới.",
   };
 }
