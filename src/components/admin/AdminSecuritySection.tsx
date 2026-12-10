@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ADMIN_BTN_GOLD, ADMIN_BTN_PRIMARY, ADMIN_BTN_SECONDARY, ADMIN_CARD, ADMIN_INPUT } from "@/components/admin/AdminPageHeader";
 import { PasswordInput } from "@/components/admin/PasswordInput";
 import { formatCountdown } from "@/lib/format";
 import type { EmailTransportSummary } from "@/lib/mailer";
@@ -289,7 +290,7 @@ export function AdminSecuritySection({
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         {/* Card 1: Change Password */}
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
+        <div className={ADMIN_CARD}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <KeyRound className="h-5 w-5 text-[var(--gold-600)]" aria-hidden="true" />
@@ -309,7 +310,7 @@ export function AdminSecuritySection({
           {pwError && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-[var(--danger-700)]/30 bg-[var(--danger-100)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger-700)]"
+              className="mt-4 rounded-2xl bg-[var(--danger-100)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger-700)]"
             >
               {pwError}
             </div>
@@ -318,7 +319,7 @@ export function AdminSecuritySection({
           {pwStep === 1 ? (
             <form onSubmit={handlePasswordStep1Submit} className="mt-4 space-y-3.5">
               <div>
-                <label htmlFor="pw-email-check" className="block text-xs font-semibold">
+                <label htmlFor="pw-email-check" className="block text-xs font-semibold text-[var(--navy-900)]">
                   Email quản trị cần xác minh
                 </label>
                 <input
@@ -328,12 +329,12 @@ export function AdminSecuritySection({
                   value={pwEmail}
                   onChange={(e) => setPwEmail(e.target.value)}
                   placeholder="tenban@gmail.com"
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 text-sm"
+                  className={ADMIN_INPUT}
                 />
               </div>
 
               <div>
-                <label htmlFor="pw-current" className="block text-xs font-semibold">
+                <label htmlFor="pw-current" className="block text-xs font-semibold text-[var(--navy-900)]">
                   Mật khẩu hiện tại
                 </label>
                 <PasswordInput
@@ -342,14 +343,14 @@ export function AdminSecuritySection({
                   autoComplete="current-password"
                   value={pwCurrentPassword}
                   onChange={(e) => setPwCurrentPassword(e.target.value)}
-                  className="mt-1 h-10 px-3 text-sm"
+                  className="mt-1.5 h-10 px-3 text-sm"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={pwLoading}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--navy-900)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                className={ADMIN_BTN_PRIMARY}
               >
                 {pwLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
                 <span>{pwLoading ? "Đang kiểm tra…" : "Gửi mã xác minh"}</span>
@@ -357,7 +358,7 @@ export function AdminSecuritySection({
             </form>
           ) : (
             <form onSubmit={handlePasswordStep2Submit} className="mt-4 space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--success-700)]/25 bg-[var(--success-100)] px-3.5 py-2.5 text-xs text-[var(--success-700)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--success-100)] px-3.5 py-2.5 text-xs text-[var(--success-700)]">
                 <div className="flex items-center gap-2 font-semibold">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Đã gửi mã 6 số tới {pwEmail}.</span>
@@ -368,7 +369,7 @@ export function AdminSecuritySection({
               </div>
 
               {pwDevOtp && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--warning-700)]/30 bg-[var(--warning-100)] px-3.5 py-2 text-xs text-[var(--warning-700)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--warning-100)] px-3.5 py-2 text-xs text-[var(--warning-700)]">
                   <div>
                     <span className="font-medium">Mã thử cục bộ: </span>
                     <strong className="font-mono text-base font-bold text-[var(--navy-950)]">
@@ -378,7 +379,7 @@ export function AdminSecuritySection({
                   <button
                     type="button"
                     onClick={() => setPwOtpCode(pwDevOtp)}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                    className="rounded-full bg-[var(--surface-card)] px-3 py-1 text-xs font-semibold text-[var(--navy-900)]"
                   >
                     Điền nhanh mã
                   </button>
@@ -386,7 +387,7 @@ export function AdminSecuritySection({
               )}
 
               <div>
-                <label htmlFor="pw-otp-code" className="block text-xs font-semibold">
+                <label htmlFor="pw-otp-code" className="block text-xs font-semibold text-[var(--navy-900)]">
                   Mã xác minh (6 chữ số)
                 </label>
                 <input
@@ -399,13 +400,13 @@ export function AdminSecuritySection({
                   value={pwOtpCode}
                   onChange={(e) => setPwOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   placeholder="Nhập 6 chữ số"
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 font-mono text-sm"
+                  className={`${ADMIN_INPUT} font-mono`}
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="pw-new" className="block text-xs font-semibold">
+                  <label htmlFor="pw-new" className="block text-xs font-semibold text-[var(--navy-900)]">
                     Mật khẩu mới (tối thiểu 8 ký tự)
                   </label>
                   <PasswordInput
@@ -415,11 +416,11 @@ export function AdminSecuritySection({
                     autoComplete="new-password"
                     value={pwNewPassword}
                     onChange={(e) => setPwNewPassword(e.target.value)}
-                    className="mt-1 h-10 px-3 text-sm"
+                    className="mt-1.5 h-10 px-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label htmlFor="pw-confirm" className="block text-xs font-semibold">
+                  <label htmlFor="pw-confirm" className="block text-xs font-semibold text-[var(--navy-900)]">
                     Nhập lại mật khẩu mới
                   </label>
                   <PasswordInput
@@ -429,7 +430,7 @@ export function AdminSecuritySection({
                     autoComplete="new-password"
                     value={pwConfirmPassword}
                     onChange={(e) => setPwConfirmPassword(e.target.value)}
-                    className="mt-1 h-10 px-3 text-sm"
+                    className="mt-1.5 h-10 px-3 text-sm"
                   />
                   {pwMismatch && (
                     <p className="mt-1 text-xs font-medium text-[var(--danger-700)]">
@@ -448,7 +449,7 @@ export function AdminSecuritySection({
                 <button
                   type="submit"
                   disabled={pwLoading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--gold-500)] px-4 py-2.5 text-sm font-bold text-[var(--navy-950)] disabled:opacity-60"
+                  className={ADMIN_BTN_GOLD}
                 >
                   {pwLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
                   <span>{pwLoading ? "Đang cập nhật…" : "Đổi mật khẩu"}</span>
@@ -458,7 +459,7 @@ export function AdminSecuritySection({
                   type="button"
                   disabled={pwLoading || pwCooldown > 0}
                   onClick={requestPasswordOtp}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-2.5 text-xs font-semibold text-[var(--ink-700)] disabled:opacity-60"
+                  className={ADMIN_BTN_SECONDARY}
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{pwCooldown > 0 ? `Gửi lại (${pwCooldown}s)` : "Gửi lại mã"}</span>
@@ -471,7 +472,7 @@ export function AdminSecuritySection({
                     setPwStep(1);
                     setPwError("");
                   }}
-                  className="rounded-xl px-3 py-2.5 text-xs font-semibold text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                  className="rounded-full px-3 py-2 text-xs font-semibold text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                 >
                   Quay lại bước 1
                 </button>
@@ -481,7 +482,7 @@ export function AdminSecuritySection({
         </div>
 
         {/* Card 2: Change Admin Login Email */}
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
+        <div className={ADMIN_CARD}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Mail className="h-5 w-5 text-[var(--gold-600)]" aria-hidden="true" />
@@ -503,7 +504,7 @@ export function AdminSecuritySection({
           {emailError && (
             <div
               role="alert"
-              className="mt-4 rounded-xl border border-[var(--danger-700)]/30 bg-[var(--danger-100)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger-700)]"
+              className="mt-4 rounded-2xl bg-[var(--danger-100)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger-700)]"
             >
               {emailError}
             </div>
@@ -512,7 +513,7 @@ export function AdminSecuritySection({
           {emailStep === 1 ? (
             <form onSubmit={handleEmailStep1Submit} className="mt-4 space-y-3.5">
               <div>
-                <label htmlFor="admin-new-email" className="block text-xs font-semibold">
+                <label htmlFor="admin-new-email" className="block text-xs font-semibold text-[var(--navy-900)]">
                   Email quản trị mới
                 </label>
                 <input
@@ -522,12 +523,12 @@ export function AdminSecuritySection({
                   value={emailNewAddress}
                   onChange={(e) => setEmailNewAddress(e.target.value)}
                   placeholder="tenban@gmail.com"
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 text-sm"
+                  className={ADMIN_INPUT}
                 />
               </div>
 
               <div>
-                <label htmlFor="email-current-pw" className="block text-xs font-semibold">
+                <label htmlFor="email-current-pw" className="block text-xs font-semibold text-[var(--navy-900)]">
                   Mật khẩu hiện tại để xác nhận
                 </label>
                 <PasswordInput
@@ -536,14 +537,14 @@ export function AdminSecuritySection({
                   autoComplete="current-password"
                   value={emailCurrentPassword}
                   onChange={(e) => setEmailCurrentPassword(e.target.value)}
-                  className="mt-1 h-10 px-3 text-sm"
+                  className="mt-1.5 h-10 px-3 text-sm"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={emailLoading}
-                className="inline-flex items-center gap-2 rounded-xl border border-[var(--navy-900)] bg-[var(--surface-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--navy-900)] disabled:opacity-60"
+                className={ADMIN_BTN_SECONDARY}
               >
                 {emailLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
                 <span>{emailLoading ? "Đang gửi…" : "Gửi mã tới email mới"}</span>
@@ -551,7 +552,7 @@ export function AdminSecuritySection({
             </form>
           ) : (
             <form onSubmit={handleEmailStep2Submit} className="mt-4 space-y-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--success-700)]/25 bg-[var(--success-100)] px-3.5 py-2.5 text-xs text-[var(--success-700)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--success-100)] px-3.5 py-2.5 text-xs text-[var(--success-700)]">
                 <div className="flex items-center gap-2 font-semibold">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Đã gửi mã 6 số tới {emailNewAddress}.</span>
@@ -562,7 +563,7 @@ export function AdminSecuritySection({
               </div>
 
               {emailDevOtp && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--warning-700)]/30 bg-[var(--warning-100)] px-3.5 py-2 text-xs text-[var(--warning-700)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--warning-100)] px-3.5 py-2 text-xs text-[var(--warning-700)]">
                   <div>
                     <span className="font-medium">Mã thử cục bộ: </span>
                     <strong className="font-mono text-base font-bold text-[var(--navy-950)]">
@@ -572,7 +573,7 @@ export function AdminSecuritySection({
                   <button
                     type="button"
                     onClick={() => setEmailOtpCode(emailDevOtp)}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                    className="rounded-full bg-[var(--surface-card)] px-3 py-1 text-xs font-semibold text-[var(--navy-900)]"
                   >
                     Điền nhanh mã
                   </button>
@@ -580,7 +581,7 @@ export function AdminSecuritySection({
               )}
 
               <div>
-                <label htmlFor="email-otp-code" className="block text-xs font-semibold">
+                <label htmlFor="email-otp-code" className="block text-xs font-semibold text-[var(--navy-900)]">
                   Mã xác minh gửi tới {emailNewAddress}
                 </label>
                 <input
@@ -593,7 +594,7 @@ export function AdminSecuritySection({
                   value={emailOtpCode}
                   onChange={(e) => setEmailOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                   placeholder="Nhập 6 chữ số"
-                  className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 font-mono text-sm"
+                  className={`${ADMIN_INPUT} font-mono`}
                 />
               </div>
 
@@ -601,7 +602,7 @@ export function AdminSecuritySection({
                 <button
                   type="submit"
                   disabled={emailLoading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--navy-900)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                  className={ADMIN_BTN_PRIMARY}
                 >
                   {emailLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
                   <span>{emailLoading ? "Đang cập nhật…" : "Xác nhận đổi email"}</span>
@@ -611,7 +612,7 @@ export function AdminSecuritySection({
                   type="button"
                   disabled={emailLoading || emailCooldown > 0}
                   onClick={requestEmailChangeOtp}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-2.5 text-xs font-semibold text-[var(--ink-700)] disabled:opacity-60"
+                  className={ADMIN_BTN_SECONDARY}
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{emailCooldown > 0 ? `Gửi lại (${emailCooldown}s)` : "Gửi lại mã"}</span>
@@ -624,7 +625,7 @@ export function AdminSecuritySection({
                     setEmailStep(1);
                     setEmailError("");
                   }}
-                  className="rounded-xl px-3 py-2.5 text-xs font-semibold text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                  className="rounded-full px-3 py-2 text-xs font-semibold text-[var(--ink-600)] hover:text-[var(--navy-900)]"
                 >
                   Hủy
                 </button>

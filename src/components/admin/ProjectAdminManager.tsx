@@ -6,6 +6,12 @@ import { useRouter } from "next/navigation";
 import { Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_CARD,
+  AdminPageHeader,
+} from "@/components/admin/AdminPageHeader";
+import {
   ProjectFormModal,
   type ProjectModalTab,
 } from "@/components/admin/ProjectFormModal";
@@ -348,30 +354,21 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-            Dự án ({items.length})
-          </h1>
-        </div>
-
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--navy-900)] px-4 py-2.5 text-sm font-semibold text-white"
-        >
-          <Plus className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
-          <span>Thêm dự án</span>
-        </button>
-      </div>
+      <AdminPageHeader
+        title={`Dự án (${items.length})`}
+        subtitle="Quản lý danh mục dự án, tiến độ và mặt bằng căn hộ."
+        actions={
+          <button type="button" onClick={openCreate} className={ADMIN_BTN_PRIMARY}>
+            <Plus className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
+            <span>Thêm dự án</span>
+          </button>
+        }
+      />
 
       {/* Mobile Cards (<768px) */}
       <div className="space-y-3 md:hidden">
         {items.map((p) => (
-          <article
-            key={p.id}
-            className="space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
-          >
+          <article key={p.id} className={`space-y-2.5 ${ADMIN_CARD} p-4`}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-semibold text-[var(--navy-900)]">{p.name}</p>
@@ -411,7 +408,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                 <button
                   type="button"
                   onClick={() => openEdit(p)}
-                  className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                  className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
                 >
                   Sửa
                 </button>
@@ -419,7 +416,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                   type="button"
                   onClick={() => handleDelete(p.id, p.name)}
                   aria-label={`Xóa ${p.name}`}
-                  className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                  className="rounded-full p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -430,10 +427,10 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
       </div>
 
       {/* Desktop Table (>=768px) */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] md:block">
+      <div className="hidden overflow-x-auto rounded-3xl bg-[var(--surface-card)] shadow-sm md:block">
         <table className="w-full min-w-[720px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-bg)] text-xs text-[var(--ink-600)]">
+            <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-slate)]/60 text-xs text-[var(--ink-600)]">
               <th className="p-3.5">Dự án</th>
               <th className="whitespace-nowrap p-3.5">Khu vực</th>
               <th className="whitespace-nowrap p-3.5">Trạng thái</th>
@@ -481,7 +478,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                     <button
                       type="button"
                       onClick={() => openEdit(p)}
-                      className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                      className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
                     >
                       Sửa
                     </button>
@@ -489,7 +486,7 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                       type="button"
                       onClick={() => handleDelete(p.id, p.name)}
                       aria-label={`Xóa ${p.name}`}
-                      className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                      className="rounded-full p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

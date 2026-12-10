@@ -5,6 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Phone, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_CARD,
+  ADMIN_SELECT,
+  AdminPageHeader,
+} from "@/components/admin/AdminPageHeader";
 import { LEAD_STATUS_LABELS, LEAD_TYPE_LABELS } from "@/lib/format";
 
 export interface AdminLeadRecord {
@@ -83,53 +89,50 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-            Khách liên hệ ({filtered.length})
-          </h1>
-        </div>
+      <AdminPageHeader
+        title={`Khách liên hệ (${filtered.length})`}
+        subtitle="Theo dõi, phân loại và lưu ghi chú xử lý từng yêu cầu."
+        actions={
+          <>
+            <select
+              aria-label="Lọc theo loại yêu cầu"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className={`${ADMIN_SELECT} bg-[var(--surface-card)] shadow-sm`}
+            >
+              <option value="ALL">Tất cả loại yêu cầu</option>
+              {Object.entries(LEAD_TYPE_LABELS).map(([k, l]) => (
+                <option key={k} value={k}>
+                  {l}
+                </option>
+              ))}
+            </select>
 
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm leading-5"
-          >
-            <option value="ALL">Tất cả loại yêu cầu</option>
-            {Object.entries(LEAD_TYPE_LABELS).map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm leading-5"
-          >
-            <option value="ALL">Tất cả trạng thái</option>
-            {Object.entries(LEAD_STATUS_LABELS).map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+            <select
+              aria-label="Lọc theo trạng thái xử lý"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className={`${ADMIN_SELECT} bg-[var(--surface-card)] shadow-sm`}
+            >
+              <option value="ALL">Tất cả trạng thái</option>
+              {Object.entries(LEAD_STATUS_LABELS).map(([k, l]) => (
+                <option key={k} value={k}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </>
+        }
+      />
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-10 text-center text-sm text-[var(--ink-600)]">
+        <div className={`${ADMIN_CARD} p-10 text-center text-sm text-[var(--ink-600)]`}>
           Chưa có yêu cầu nào khớp bộ lọc.
         </div>
       ) : (
         <div className="space-y-4">
           {filtered.map((lead) => (
-            <article
-              key={lead.id}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5"
-            >
+            <article key={lead.id} className={ADMIN_CARD}>
               <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -197,11 +200,12 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                 <div className="w-full space-y-2.5 lg:w-80">
                   <div className="flex items-center gap-2">
                     <select
+                      aria-label={`Trạng thái xử lý ${lead.code}`}
                       value={lead.status}
                       onChange={(e) =>
                         updateLead(lead.id, { status: e.target.value }, "Đã đổi trạng thái.")
                       }
-                      className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold leading-4"
+                      className="h-9 flex-1 rounded-xl bg-[var(--surface-bg)] px-3 text-xs font-semibold leading-4 text-[var(--navy-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
                     >
                       {Object.entries(LEAD_STATUS_LABELS).map(([k, l]) => (
                         <option key={k} value={k}>
@@ -213,7 +217,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                       type="button"
                       onClick={() => handleDelete(lead.id)}
                       aria-label={`Xóa yêu cầu ${lead.code}`}
-                      className="rounded-xl p-2 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                      className="rounded-full p-2 text-[var(--danger-700)] transition-colors hover:bg-[var(--danger-100)]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -227,7 +231,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                         setNotes((prev) => ({ ...prev, [lead.id]: e.target.value }))
                       }
                       placeholder="Ghi chú chăm sóc…"
-                      className="h-9 flex-1 rounded-xl border border-[var(--border-subtle)] px-3 text-xs"
+                      className="h-9 flex-1 rounded-xl bg-[var(--surface-bg)] px-3 text-xs text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
                     />
                     <button
                       type="button"
@@ -238,7 +242,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                           "Đã lưu ghi chú.",
                         )
                       }
-                      className="inline-flex items-center gap-1 rounded-xl bg-[var(--navy-900)] px-3 text-xs font-semibold text-white"
+                      className={`${ADMIN_BTN_PRIMARY} h-9 px-4 py-0 text-xs`}
                     >
                       <Save className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Lưu</span>

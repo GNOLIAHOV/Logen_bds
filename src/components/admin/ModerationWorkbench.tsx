@@ -17,6 +17,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ADMIN_CARD, ADMIN_TEXTAREA, AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ImageLightbox } from "@/components/ui/ImageLightbox";
 import type { CustomerEmailResult } from "@/lib/customer-email";
 import {
@@ -310,73 +311,71 @@ export function ModerationWorkbench({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-            Duyệt tin chủ nhà
-          </h1>
-        </div>
+      <AdminPageHeader
+        title="Duyệt tin chủ nhà"
+        subtitle="Đối chiếu thông tin, giấy tờ pháp lý và phản hồi chủ nhà."
+        actions={
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <div className="flex flex-wrap gap-2">
+              {FILTER_TABS.map((t) => {
+                const count = items.filter((i) => i.status === t.id).length;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setStatusTab(t.id);
+                      const first = items.find(
+                        (i) =>
+                          i.status === t.id &&
+                          (txFilter === "ALL" || i.transactionType === txFilter),
+                      );
+                      if (first) selectRow(first);
+                    }}
+                    className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      statusTab === t.id
+                        ? "bg-[var(--navy-900)] text-white"
+                        : "bg-[var(--surface-card)] text-[var(--ink-700)] shadow-sm hover:bg-[var(--gold-100)]"
+                    }`}
+                  >
+                    {t.label} ({count})
+                  </button>
+                );
+              })}
+            </div>
 
-        <div className="flex flex-col items-start gap-2 sm:items-end">
-          <div className="flex flex-wrap gap-2">
-            {FILTER_TABS.map((t) => {
-              const count = items.filter((i) => i.status === t.id).length;
-              return (
+            <div className="flex flex-wrap gap-1.5">
+              {TRANSACTION_FILTERS.map((tf) => (
                 <button
-                  key={t.id}
+                  key={tf.id}
                   type="button"
                   onClick={() => {
-                    setStatusTab(t.id);
+                    setTxFilter(tf.id);
                     const first = items.find(
                       (i) =>
-                        i.status === t.id &&
-                        (txFilter === "ALL" || i.transactionType === txFilter),
+                        i.status === statusTab &&
+                        (tf.id === "ALL" || i.transactionType === tf.id),
                     );
                     if (first) selectRow(first);
                   }}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                    statusTab === t.id
-                      ? "bg-[var(--navy-900)] text-white"
-                      : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-700)]"
+                  className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    txFilter === tf.id
+                      ? "bg-[var(--gold-500)] font-semibold text-[var(--navy-950)]"
+                      : "bg-[var(--surface-card)] text-[var(--ink-600)] shadow-sm hover:bg-[var(--gold-100)]"
                   }`}
                 >
-                  {t.label} ({count})
+                  {tf.label}
                 </button>
-              );
-            })}
+              ))}
+            </div>
           </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {TRANSACTION_FILTERS.map((tf) => (
-              <button
-                key={tf.id}
-                type="button"
-                onClick={() => {
-                  setTxFilter(tf.id);
-                  const first = items.find(
-                    (i) =>
-                      i.status === statusTab &&
-                      (tf.id === "ALL" || i.transactionType === tf.id),
-                  );
-                  if (first) selectRow(first);
-                }}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
-                  txFilter === tf.id
-                    ? "bg-[var(--gold-500)] font-semibold text-[var(--navy-950)]"
-                    : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-600)]"
-                }`}
-              >
-                {tf.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Queue strip */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2.5 overflow-x-auto pb-1">
         {visibleList.length === 0 ? (
-          <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-3 text-sm text-[var(--ink-600)]">
+          <p className="rounded-2xl bg-[var(--surface-card)] px-4 py-3 text-sm text-[var(--ink-600)] shadow-sm">
             Không có hồ sơ nào ở trạng thái &ldquo;{LISTING_STATUS_LABELS[statusTab]}&rdquo;.
           </p>
         ) : (
@@ -388,10 +387,10 @@ export function ModerationWorkbench({
                 key={row.id}
                 type="button"
                 onClick={() => selectRow(row)}
-                className={`w-[250px] shrink-0 rounded-xl border p-3 text-left transition-colors ${
+                className={`w-[250px] shrink-0 rounded-2xl p-3.5 text-left shadow-sm transition-colors ${
                   isSelected
-                    ? "border-[var(--navy-900)] bg-[var(--navy-900)] text-white"
-                    : "border-[var(--border-subtle)] bg-[var(--surface-card)] hover:bg-[var(--gold-100)]/40"
+                    ? "bg-[var(--navy-900)] text-white"
+                    : "bg-[var(--surface-card)] hover:bg-[var(--gold-100)]/50"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -432,7 +431,7 @@ export function ModerationWorkbench({
         <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
           {/* Left Column: 100% Read-Only Customer Dossier */}
           <div className="space-y-5 min-w-0">
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 sm:p-6">
+            <section className={ADMIN_CARD}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-[var(--navy-900)] px-3 py-1 text-xs font-semibold text-white">
@@ -580,7 +579,7 @@ export function ModerationWorkbench({
             </section>
 
             {/* Private Legal Docs Viewer (Read-only) */}
-            <section className="rounded-2xl border border-[var(--gold-500)]/40 bg-[var(--surface-card)] p-5">
+            <section className={ADMIN_CARD}>
               <div className="flex items-center gap-2">
                 <ShieldAlert className="h-5 w-5 text-[var(--gold-600)]" aria-hidden="true" />
                 <h3 className="font-display text-base font-bold text-[var(--navy-900)]">
@@ -631,7 +630,7 @@ export function ModerationWorkbench({
 
           {/* Right Column: Contact + Checklist + Decision + Notify */}
           <div className="space-y-5 min-w-0">
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
+            <section className={ADMIN_CARD}>
               <h3 className="font-display text-base font-bold text-[var(--navy-900)]">
                 Thông tin chủ nhà (Nội bộ)
               </h3>
@@ -652,7 +651,7 @@ export function ModerationWorkbench({
                     <>
                       <a
                         href={`tel:${selected.ownerPhone}`}
-                        className="inline-flex items-center gap-1 rounded-full bg-[var(--navy-900)] px-2.5 py-1 text-xs font-semibold text-white"
+                        className="inline-flex whitespace-nowrap items-center gap-1 rounded-full bg-[var(--navy-900)] px-3 py-1 text-xs font-semibold text-white"
                       >
                         <Phone className="h-3 w-3" aria-hidden="true" />
                         <span>Gọi xác minh</span>
@@ -660,7 +659,7 @@ export function ModerationWorkbench({
                       <button
                         type="button"
                         onClick={() => copyText(selected.ownerPhone, "Đã sao chép số điện thoại.")}
-                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-xs"
+                        className="inline-flex whitespace-nowrap items-center gap-1 rounded-full bg-[var(--surface-bg)] px-3 py-1 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]"
                       >
                         <Copy className="h-3 w-3" aria-hidden="true" />
                         <span>Sao chép</span>
@@ -677,7 +676,7 @@ export function ModerationWorkbench({
               </div>
             </section>
 
-            <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
+            <section className={`space-y-4 ${ADMIN_CARD}`}>
               <h3 className="font-display text-base font-bold text-[var(--navy-900)]">
                 Phản hồi chủ nhà
               </h3>
@@ -688,10 +687,10 @@ export function ModerationWorkbench({
                   return (
                     <label
                       key={opt.id}
-                      className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-2.5 text-xs transition-colors ${
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-2xl p-3 text-xs transition-colors ${
                         checked
-                          ? "border-[var(--warning-700)]/50 bg-[var(--warning-100)]/50 text-[var(--ink-900)]"
-                          : "border-[var(--border-subtle)] bg-[var(--surface-bg)] text-[var(--ink-700)]"
+                          ? "bg-[var(--warning-100)]/65 text-[var(--ink-900)]"
+                          : "bg-[var(--surface-bg)] text-[var(--ink-700)]"
                       }`}
                     >
                       <input
@@ -719,7 +718,7 @@ export function ModerationWorkbench({
                   value={moderationNote}
                   onChange={(e) => setModerationNote(e.target.value)}
                   placeholder="VD: Bổ sung ảnh bếp và tiền cọc…"
-                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
+                  className={ADMIN_TEXTAREA}
                 />
               </div>
 
@@ -728,7 +727,7 @@ export function ModerationWorkbench({
                   type="button"
                   disabled={saving}
                   onClick={() => handleDecision("PUBLISHED")}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--success-700)] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-60"
+                  className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--success-700)] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-60"
                 >
                   {saving ? (
                     <Loader2 className="h-4 w-4" aria-hidden="true" />
@@ -742,7 +741,7 @@ export function ModerationWorkbench({
                   type="button"
                   disabled={saving}
                   onClick={() => handleDecision("NEEDS_INFO")}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--warning-100)] px-4 py-2.5 text-sm font-bold text-[var(--warning-700)] hover:opacity-90 disabled:opacity-60"
+                  className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--warning-100)] px-4 py-2.5 text-sm font-bold text-[var(--warning-700)] hover:opacity-90 disabled:opacity-60"
                 >
                   <AlertCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Yêu cầu bổ sung</span>
@@ -752,7 +751,7 @@ export function ModerationWorkbench({
                   type="button"
                   disabled={saving}
                   onClick={() => handleDecision("REJECTED")}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--danger-100)] px-4 py-2.5 text-sm font-bold text-[var(--danger-700)] hover:opacity-90 disabled:opacity-60"
+                  className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--danger-100)] px-4 py-2.5 text-sm font-bold text-[var(--danger-700)] hover:opacity-90 disabled:opacity-60"
                 >
                   <XCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Từ chối</span>
@@ -761,7 +760,7 @@ export function ModerationWorkbench({
             </section>
 
             {shouldShowNotificationBox && (
-              <section className="space-y-3 rounded-2xl border border-[var(--navy-900)]/20 bg-[var(--surface-card)] p-5">
+              <section className={`space-y-3 ${ADMIN_CARD}`}>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="font-display text-sm font-bold text-[var(--navy-900)]">
                     Gửi thông báo về cho khách hàng
@@ -798,7 +797,7 @@ export function ModerationWorkbench({
                   )
                 )}
 
-                <pre className="max-h-52 overflow-y-auto whitespace-pre-wrap rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-3 font-sans text-xs leading-relaxed text-[var(--ink-700)]">
+                <pre className="max-h-52 overflow-y-auto whitespace-pre-wrap rounded-2xl bg-[var(--surface-bg)] p-3.5 font-sans text-xs leading-relaxed text-[var(--ink-700)]">
                   {composedMessage}
                 </pre>
 
@@ -806,7 +805,7 @@ export function ModerationWorkbench({
                   <button
                     type="button"
                     onClick={handleCopyAndOpenZalo}
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-[var(--gold-500)] px-3.5 py-2 text-xs font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--gold-500)] px-4 py-2 text-xs font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
                   >
                     <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     <span className="whitespace-nowrap">Sao chép & mở Zalo khách</span>
@@ -815,7 +814,7 @@ export function ModerationWorkbench({
                   <button
                     type="button"
                     onClick={() => copyText(composedMessage, "Đã sao chép nội dung tin nhắn.")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--navy-900)]"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--surface-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]"
                   >
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Sao chép tin nhắn</span>
@@ -829,7 +828,7 @@ export function ModerationWorkbench({
                         "Đã sao chép liên kết tra cứu & tự bổ sung.",
                       )
                     }
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-semibold text-[var(--navy-900)]"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--surface-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Sao chép liên kết</span>

@@ -5,6 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Search, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_CARD,
+  ADMIN_SELECT,
+  AdminPageHeader,
+} from "@/components/admin/AdminPageHeader";
 import { ListingFormModal } from "@/components/admin/ListingFormModal";
 import { mergeRegionOptions } from "@/lib/constants";
 import {
@@ -194,38 +201,33 @@ export function ListingAdminManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-            Sản phẩm ({filtered.length})
-          </h1>
-        </div>
-
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--navy-900)] px-4 py-2.5 text-sm font-semibold text-white"
-        >
-          <Plus className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
-          <span>Thêm sản phẩm</span>
-        </button>
-      </div>
+      <AdminPageHeader
+        title={`Sản phẩm (${filtered.length})`}
+        subtitle="Quản lý căn hộ, nhà phố, biệt thự và đất nền đang mở."
+        actions={
+          <button type="button" onClick={openCreate} className={ADMIN_BTN_PRIMARY}>
+            <Plus className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
+            <span>Thêm sản phẩm</span>
+          </button>
+        }
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--ink-400)]" />
+          <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[var(--ink-400)]" />
           <input
             type="text"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Tìm theo tiêu đề, mã tin, quận…"
-            className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] pl-9 pr-3 text-sm"
+            className="h-10 w-full rounded-xl bg-[var(--surface-card)] pl-10 pr-3.5 text-sm text-[var(--ink-900)] shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
           />
         </div>
         <select
+          aria-label="Lọc theo trạng thái sản phẩm"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm leading-5"
+          className={`${ADMIN_SELECT} bg-[var(--surface-card)] shadow-sm`}
         >
           <option value="ALL">Tất cả trạng thái</option>
           {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
@@ -239,10 +241,7 @@ export function ListingAdminManager({
       {/* Mobile Cards (<768px) */}
       <div className="space-y-3 md:hidden">
         {filtered.map((item) => (
-          <article
-            key={item.id}
-            className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
-          >
+          <article key={item.id} className={`space-y-3 ${ADMIN_CARD} p-4`}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-semibold text-[var(--navy-900)]">{item.title}</p>
@@ -314,7 +313,7 @@ export function ListingAdminManager({
                 {item.source === "OWNER_SUBMISSION" ? (
                   <Link
                     href={`/admin/duyet-tin?id=${item.id}`}
-                    className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]/60"
+                    className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
                   >
                     Xem & duyệt
                   </Link>
@@ -322,7 +321,7 @@ export function ListingAdminManager({
                   <button
                     type="button"
                     onClick={() => openEdit(item)}
-                    className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                    className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
                   >
                     Sửa
                   </button>
@@ -331,7 +330,7 @@ export function ListingAdminManager({
                   type="button"
                   onClick={() => handleDelete(item.id, item.title)}
                   aria-label={`Xóa ${item.title}`}
-                  className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                  className="rounded-full p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -342,10 +341,10 @@ export function ListingAdminManager({
       </div>
 
       {/* Desktop Table (>=768px) */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] md:block">
+      <div className="hidden overflow-x-auto rounded-3xl bg-[var(--surface-card)] shadow-sm md:block">
         <table className="w-full min-w-[780px] border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-bg)] text-xs text-[var(--ink-600)]">
+            <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-slate)]/60 text-xs text-[var(--ink-600)]">
               <th className="p-3.5">Mã / Sản phẩm</th>
               <th className="whitespace-nowrap p-3.5">Khu vực</th>
               <th className="whitespace-nowrap p-3.5">Giá</th>
@@ -425,7 +424,7 @@ export function ListingAdminManager({
                     {item.source === "OWNER_SUBMISSION" ? (
                       <Link
                         href={`/admin/duyet-tin?id=${item.id}`}
-                        className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]/60"
+                        className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
                       >
                         Xem & duyệt
                       </Link>
@@ -433,7 +432,7 @@ export function ListingAdminManager({
                       <button
                         type="button"
                         onClick={() => openEdit(item)}
-                        className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                        className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
                       >
                         Sửa
                       </button>
@@ -442,7 +441,7 @@ export function ListingAdminManager({
                       type="button"
                       onClick={() => handleDelete(item.id, item.title)}
                       aria-label={`Xóa ${item.title}`}
-                      className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                      className="rounded-full p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

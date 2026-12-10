@@ -4,6 +4,14 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Globe, Loader2, Plus, Save, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_CARD,
+  ADMIN_INPUT,
+  ADMIN_TEXTAREA,
+  AdminPageHeader,
+} from "@/components/admin/AdminPageHeader";
 import { AdminSecuritySection } from "@/components/admin/AdminSecuritySection";
 import { syncZaloUrlFromPhone } from "@/lib/constants";
 import type { EmailTransportSummary } from "@/lib/mailer";
@@ -114,27 +122,26 @@ export function SettingsAdminForm({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-          Cài đặt
-        </h1>
-      </div>
+      <AdminPageHeader
+        title="Cài đặt"
+        subtitle="Quản lý thông tin thương hiệu, kênh liên hệ và bảo mật tài khoản."
+      />
 
       {/* 2-Tab Navigation */}
       <div
         role="tablist"
         aria-label="Phân mục cài đặt"
-        className="inline-flex flex-wrap gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5"
+        className="inline-flex flex-wrap gap-1.5 rounded-full bg-[var(--surface-card)] p-1.5 shadow-sm"
       >
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === "site"}
           onClick={() => switchTab("site")}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex whitespace-nowrap items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
             activeTab === "site"
               ? "bg-[var(--navy-900)] text-white"
-              : "text-[var(--ink-700)] hover:bg-[var(--surface-muted)]"
+              : "text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
           }`}
         >
           <Globe className="h-4 w-4" aria-hidden="true" />
@@ -145,10 +152,10 @@ export function SettingsAdminForm({
           role="tab"
           aria-selected={activeTab === "security"}
           onClick={() => switchTab("security")}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex whitespace-nowrap items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
             activeTab === "security"
               ? "bg-[var(--navy-900)] text-white"
-              : "text-[var(--ink-700)] hover:bg-[var(--surface-muted)]"
+              : "text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
           }`}
         >
           <ShieldCheck className="h-4 w-4" aria-hidden="true" />
@@ -157,54 +164,51 @@ export function SettingsAdminForm({
       </div>
 
       {activeTab === "site" ? (
-        <form
-          onSubmit={handleSaveSettings}
-          className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6"
-        >
+        <form onSubmit={handleSaveSettings} className={`space-y-5 ${ADMIN_CARD}`}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold">Tên thương hiệu</label>
+              <label className="block text-xs font-semibold text-[var(--navy-900)]">Tên thương hiệu</label>
               <input
                 required
                 value={brandName}
                 onChange={(e) => setBrandName(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                className={ADMIN_INPUT}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold">Email liên hệ công khai</label>
+              <label className="block text-xs font-semibold text-[var(--navy-900)]">Email liên hệ công khai</label>
               <input
                 required
                 type="email"
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                className={ADMIN_INPUT}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold">Mô tả ngắn thương hiệu</label>
+            <label className="block text-xs font-semibold text-[var(--navy-900)]">Mô tả ngắn thương hiệu</label>
             <input
               required
               value={tagline}
               onChange={(e) => setTagline(e.target.value)}
-              className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+              className={ADMIN_INPUT}
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-semibold">Số Hotline</label>
+              <label className="block text-xs font-semibold text-[var(--navy-900)]">Số Hotline</label>
               <input
                 required
                 value={hotline}
                 onChange={(e) => setHotline(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                className={ADMIN_INPUT}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold">Số Zalo</label>
+              <label className="block text-xs font-semibold text-[var(--navy-900)]">Số Zalo</label>
               <input
                 required
                 value={zaloPhone}
@@ -213,43 +217,43 @@ export function SettingsAdminForm({
                   setZaloUrl((curr) => syncZaloUrlFromPhone(nextPhone, zaloPhone, curr));
                   setZaloPhone(nextPhone);
                 }}
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                className={ADMIN_INPUT}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold">Đường dẫn Zalo</label>
+              <label className="block text-xs font-semibold text-[var(--navy-900)]">Đường dẫn Zalo</label>
               <input
                 required
                 value={zaloUrl}
                 onChange={(e) => setZaloUrl(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                className={ADMIN_INPUT}
               />
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold">Địa chỉ văn phòng</label>
+              <label className="block text-xs font-semibold text-[var(--navy-900)]">Địa chỉ văn phòng</label>
               <input
                 required
                 value={officeAddress}
                 onChange={(e) => setOfficeAddress(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                className={ADMIN_INPUT}
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold">Giờ làm việc</label>
+              <label className="block text-xs font-semibold text-[var(--navy-900)]">Giờ làm việc</label>
               <input
                 required
                 value={workingHours}
                 onChange={(e) => setWorkingHours(e.target.value)}
-                className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+                className={ADMIN_INPUT}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold">Khu vực hoạt động (Tỉnh / Thành phố)</label>
+            <label className="block text-xs font-semibold text-[var(--navy-900)]">Khu vực hoạt động (Tỉnh / Thành phố)</label>
             <div className="mt-2 flex flex-wrap gap-2">
               {regions.map((r) => (
                 <span
@@ -269,12 +273,12 @@ export function SettingsAdminForm({
                 value={newRegion}
                 onChange={(e) => setNewRegion(e.target.value)}
                 placeholder="Thêm tỉnh/thành (VD: Bình Dương)"
-                className="h-9 flex-1 rounded-xl border border-[var(--border-subtle)] px-3 text-xs"
+                className="h-9 flex-1 rounded-xl bg-[var(--surface-bg)] px-3 text-xs text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
               />
               <button
                 type="button"
                 onClick={addRegion}
-                className="inline-flex items-center gap-1 rounded-xl border border-[var(--navy-900)] px-3 text-xs font-semibold text-[var(--navy-900)]"
+                className={ADMIN_BTN_SECONDARY}
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Thêm</span>
@@ -283,23 +287,23 @@ export function SettingsAdminForm({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold">Tiêu đề lớn ở đầu trang chủ</label>
+            <label className="block text-xs font-semibold text-[var(--navy-900)]">Tiêu đề lớn ở đầu trang chủ</label>
             <input
               required
               value={heroHeadline}
               onChange={(e) => setHeroHeadline(e.target.value)}
-              className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm"
+              className={ADMIN_INPUT}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold">Đoạn giới thiệu ở đầu trang chủ</label>
+            <label className="block text-xs font-semibold text-[var(--navy-900)]">Đoạn giới thiệu ở đầu trang chủ</label>
             <textarea
               required
               rows={2}
               value={heroSubtitle}
               onChange={(e) => setHeroSubtitle(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm"
+              className={ADMIN_TEXTAREA}
             />
             {removedRegionMentionedInSubtitle && (
               <p className="mt-1 text-xs text-[var(--warning-700)]">
@@ -311,7 +315,7 @@ export function SettingsAdminForm({
           <button
             type="submit"
             disabled={savingSettings}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--navy-900)] px-5 py-2.5 text-sm font-semibold text-white"
+            className={ADMIN_BTN_PRIMARY}
           >
             {savingSettings ? (
               <Loader2 className="h-4 w-4" aria-hidden="true" />

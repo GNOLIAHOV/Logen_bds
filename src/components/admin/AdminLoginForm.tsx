@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, KeyRound, Loader2, Lock, RefreshCw } from "lucide-react";
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, Lock, RefreshCw } from "lucide-react";
 import { LogenMark } from "@/components/ui/BrandLogo";
 import { toast } from "sonner";
 import { PasswordInput } from "@/components/admin/PasswordInput";
@@ -158,14 +159,14 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
 
   if (mode === "forgot") {
     return (
-      <div className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-7 shadow-lg sm:p-8">
+      <div className="w-full space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--navy-900)] text-[var(--gold-400)]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--navy-900)] text-[var(--gold-400)]">
               <KeyRound className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h1 className="font-display text-lg font-extrabold text-[var(--navy-900)]">
+              <h1 className="font-display text-xl font-semibold tracking-[-0.025em] text-[var(--navy-900)]">
                 Khôi phục mật khẩu
               </h1>
               <p className="text-xs text-[var(--ink-600)]">Bước {forgotStep}/2</p>
@@ -177,7 +178,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
               setMode("login");
               setForgotError("");
             }}
-            className="shrink-0 text-xs font-semibold text-[var(--navy-900)] hover:underline"
+            className="shrink-0 whitespace-nowrap rounded-full bg-[var(--surface-bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]"
           >
             Quay lại đăng nhập
           </button>
@@ -186,7 +187,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
         {forgotError && (
           <div
             role="alert"
-            className="rounded-xl border border-[var(--danger-700)]/30 bg-[var(--danger-100)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger-700)]"
+            className="rounded-2xl bg-[var(--danger-100)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger-700)]"
           >
             {forgotError}
           </div>
@@ -198,7 +199,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
               Nhập email tài khoản quản trị để hệ thống kiểm tra và gửi mã xác minh 6 chữ số.
             </p>
             <div>
-              <label htmlFor="forgot-admin-email" className="block text-xs font-semibold text-[var(--ink-900)]">
+              <label htmlFor="forgot-admin-email" className="block text-xs font-semibold text-[var(--navy-900)]">
                 Email quản trị
               </label>
               <input
@@ -208,14 +209,14 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
                 value={forgotEmail}
                 onChange={(e) => setForgotEmail(e.target.value)}
                 placeholder="tenban@gmail.com"
-                className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 text-sm"
+                className="mt-1.5 h-11 w-full rounded-xl bg-[var(--surface-bg)] px-3.5 text-sm text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
               />
             </div>
 
             <button
               type="submit"
               disabled={forgotLoading}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--navy-900)] text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)] disabled:opacity-60"
+              className="inline-flex h-11 w-full whitespace-nowrap items-center justify-center gap-2 rounded-full bg-[var(--navy-900)] text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)] disabled:opacity-60"
             >
               {forgotLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
               <span>{forgotLoading ? "Đang kiểm tra…" : "Gửi mã xác minh"}</span>
@@ -223,7 +224,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
           </form>
         ) : (
           <form onSubmit={handleForgotStep2Submit} className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--success-700)]/25 bg-[var(--success-100)] px-3.5 py-2.5 text-xs text-[var(--success-700)]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--success-100)] px-3.5 py-2.5 text-xs text-[var(--success-700)]">
               <div className="flex items-center gap-2 font-semibold">
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Đã gửi mã 6 số tới {forgotEmail}.</span>
@@ -236,7 +237,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
             </div>
 
             {forgotDevOtp && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--warning-700)]/30 bg-[var(--warning-100)] px-3.5 py-2 text-xs text-[var(--warning-700)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--warning-100)] px-3.5 py-2 text-xs text-[var(--warning-700)]">
                 <div>
                   <span className="font-medium">Mã thử cục bộ: </span>
                   <strong className="font-mono text-base font-bold text-[var(--navy-950)]">
@@ -246,7 +247,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
                 <button
                   type="button"
                   onClick={() => setForgotOtpCode(forgotDevOtp)}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                  className="rounded-full bg-[var(--surface-card)] px-3 py-1 text-xs font-semibold text-[var(--navy-900)]"
                 >
                   Điền nhanh mã
                 </button>
@@ -254,7 +255,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
             )}
 
             <div>
-              <label htmlFor="forgot-otp-code" className="block text-xs font-semibold text-[var(--ink-900)]">
+              <label htmlFor="forgot-otp-code" className="block text-xs font-semibold text-[var(--navy-900)]">
                 Mã xác minh (6 chữ số)
               </label>
               <input
@@ -267,12 +268,12 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
                 value={forgotOtpCode}
                 onChange={(e) => setForgotOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 placeholder="Nhập 6 chữ số"
-                className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 font-mono text-sm"
+                className="mt-1.5 h-11 w-full rounded-xl bg-[var(--surface-bg)] px-3.5 font-mono text-sm text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
               />
             </div>
 
             <div>
-              <label htmlFor="forgot-new-password" className="block text-xs font-semibold text-[var(--ink-900)]">
+              <label htmlFor="forgot-new-password" className="block text-xs font-semibold text-[var(--navy-900)]">
                 Mật khẩu mới (tối thiểu 8 ký tự)
               </label>
               <PasswordInput
@@ -287,7 +288,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
             </div>
 
             <div>
-              <label htmlFor="forgot-confirm-password" className="block text-xs font-semibold text-[var(--ink-900)]">
+              <label htmlFor="forgot-confirm-password" className="block text-xs font-semibold text-[var(--navy-900)]">
                 Nhập lại mật khẩu mới
               </label>
               <PasswordInput
@@ -315,7 +316,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
               <button
                 type="submit"
                 disabled={forgotLoading}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--gold-500)] px-4 text-sm font-bold text-[var(--navy-950)] disabled:opacity-60"
+                className="inline-flex h-11 flex-1 whitespace-nowrap items-center justify-center gap-2 rounded-full bg-[var(--gold-500)] px-4 text-sm font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)] disabled:opacity-60"
               >
                 {forgotLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
                 <span>{forgotLoading ? "Đang xử lý…" : "Đặt lại mật khẩu"}</span>
@@ -325,7 +326,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
                 type="button"
                 disabled={forgotLoading || forgotCooldown > 0}
                 onClick={requestForgotOtp}
-                className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 text-xs font-semibold text-[var(--ink-700)] disabled:opacity-60"
+                className="inline-flex h-11 whitespace-nowrap items-center gap-1.5 rounded-full bg-[var(--surface-bg)] px-4 text-xs font-semibold text-[var(--ink-700)] hover:bg-[var(--gold-100)] disabled:opacity-60"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{forgotCooldown > 0 ? `${forgotCooldown}s` : "Gửi lại"}</span>
@@ -352,15 +353,12 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="w-full max-w-md space-y-5 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-7 shadow-lg sm:p-8"
-    >
+    <form onSubmit={handleSubmit} className="w-full space-y-5">
       <div className="flex items-center gap-3">
         <LogenMark size="lg" badge />
         <div>
-          <h1 className="font-display text-xl font-extrabold text-[var(--navy-900)]">
-            {brandName ? `Đăng nhập quản trị ${brandName}` : "Đăng nhập cổng quản trị"}
+          <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] text-[var(--navy-900)]">
+            {brandName ? `Đăng nhập ${brandName}` : "Đăng nhập quản trị"}
           </h1>
           <p className="text-xs text-[var(--ink-600)]">Khu vực quản lý nội bộ</p>
         </div>
@@ -369,14 +367,14 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-xl border border-[var(--danger-700)]/30 bg-[var(--danger-100)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger-700)]"
+          className="rounded-2xl bg-[var(--danger-100)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger-700)]"
         >
           {errorMsg}
         </div>
       )}
 
       <div>
-        <label htmlFor="admin-email" className="block text-xs font-semibold text-[var(--ink-900)]">
+        <label htmlFor="admin-email" className="block text-xs font-semibold text-[var(--navy-900)]">
           Email quản trị
         </label>
         <input
@@ -386,13 +384,13 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="tenban@gmail.com"
-          className="mt-1.5 h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 text-sm"
+          className="mt-1.5 h-11 w-full rounded-xl bg-[var(--surface-bg)] px-3.5 text-sm text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
         />
       </div>
 
       <div>
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor="admin-password" className="block text-xs font-semibold text-[var(--ink-900)]">
+          <label htmlFor="admin-password" className="block text-xs font-semibold text-[var(--navy-900)]">
             Mật khẩu
           </label>
           <button
@@ -403,7 +401,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
               setForgotError("");
               setMode("forgot");
             }}
-            className="text-xs font-semibold text-[var(--navy-900)] hover:underline"
+            className="text-xs font-semibold text-[var(--gold-600)] hover:text-[var(--navy-900)]"
           >
             Quên mật khẩu?
           </button>
@@ -422,7 +420,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--navy-900)] text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)] disabled:opacity-60"
+        className="inline-flex h-11 w-full whitespace-nowrap items-center justify-center gap-2 rounded-full bg-[var(--navy-900)] text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)] disabled:opacity-60"
       >
         {submitting ? (
           <Loader2 className="h-4 w-4" aria-hidden="true" />
@@ -431,6 +429,16 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
         )}
         <span>{submitting ? "Đang xác thực…" : "Đăng nhập hệ thống"}</span>
       </button>
+
+      <div className="pt-2 text-center lg:hidden">
+        <Link
+          href="/"
+          className="inline-flex whitespace-nowrap items-center gap-1.5 text-xs font-semibold text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Quay lại trang công khai</span>
+        </Link>
+      </div>
     </form>
   );
 }

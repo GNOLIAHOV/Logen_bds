@@ -223,7 +223,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-modal-title"
-        className="flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl bg-[var(--surface-card)] shadow-2xl sm:max-h-[90vh] sm:rounded-2xl"
+        className="flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl bg-[var(--surface-card)] shadow-lg sm:max-h-[90vh] sm:rounded-3xl"
       >
         {/* Sticky Modal Header */}
         <div className="shrink-0 border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 pt-4 pb-3 sm:px-6">

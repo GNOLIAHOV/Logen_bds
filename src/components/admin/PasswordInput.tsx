@@ -13,7 +13,7 @@ export function PasswordInput({ className = "", ...props }: PasswordInputProps) 
       <input
         {...props}
         type={visible ? "text" : "password"}
-        className={`w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] pr-10 ${className}`}
+        className={`w-full rounded-xl bg-[var(--surface-bg)] pr-10 text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)] ${className}`}
       />
       <button
         type="button"

@@ -9,6 +9,12 @@ import { toast } from "sonner";
 import { ImageUploader } from "@/components/ui/ImageUploader";
 import { MarkdownContent } from "@/components/ui/MarkdownContent";
 import { ARTICLE_CATEGORY_LABELS } from "@/lib/format";
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_CARD,
+  AdminPageHeader,
+} from "./AdminPageHeader";
 
 export interface AdminArticleRecord {
   id: string;
@@ -125,28 +131,26 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-extrabold text-[var(--navy-900)]">
-            Tin tức ({items.length})
-          </h1>
-        </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--navy-900)] px-4 py-2.5 text-sm font-semibold text-white"
-        >
-          <Plus className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
-          <span>Viết bài mới</span>
-        </button>
-      </div>
+      <AdminPageHeader
+        title={`Tin tức (${items.length})`}
+        actions={
+          <button
+            type="button"
+            onClick={openCreate}
+            className={ADMIN_BTN_PRIMARY}
+          >
+            <Plus className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
+            <span>Viết bài mới</span>
+          </button>
+        }
+      />
 
       {/* Mobile Cards (<768px) */}
       <div className="space-y-3 md:hidden">
         {items.map((art) => (
           <article
             key={art.id}
-            className="space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
+            className={`${ADMIN_CARD} space-y-2.5 p-5`}
           >
             <div>
               <p className="font-semibold text-[var(--navy-900)]">{art.title}</p>
@@ -173,7 +177,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                 <button
                   type="button"
                   onClick={() => openEdit(art)}
-                  className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                  className={`${ADMIN_BTN_SECONDARY} px-3 py-1.5 text-xs`}
                 >
                   Sửa
                 </button>
@@ -181,7 +185,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                   type="button"
                   onClick={() => handleDelete(art.id, art.title)}
                   aria-label={`Xóa ${art.title}`}
-                  className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                  className="rounded-full p-2 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -192,7 +196,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
       </div>
 
       {/* Desktop Table (>=768px) */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] md:block">
+      <div className="hidden overflow-x-auto rounded-3xl bg-[var(--surface-card)] shadow-sm md:block">
         <table className="w-full min-w-[700px] border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-bg)] text-xs text-[var(--ink-600)]">
@@ -228,7 +232,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                     <button
                       type="button"
                       onClick={() => openEdit(art)}
-                      className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]"
+                      className={`${ADMIN_BTN_SECONDARY} px-3 py-1.5 text-xs`}
                     >
                       Sửa
                     </button>
@@ -236,7 +240,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
                       type="button"
                       onClick={() => handleDelete(art.id, art.title)}
                       aria-label={`Xóa ${art.title}`}
-                      className="rounded-lg p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                      className="rounded-full p-2 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -252,7 +256,7 @@ export function ArticleAdminManager({ initialItems }: { initialItems: AdminArtic
         typeof document !== "undefined" &&
         createPortal(
           <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[var(--surface-card)] p-6 shadow-lg">
+            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[var(--surface-card)] p-6 shadow-lg">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
               <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
                 {editingId ? "Chỉnh sửa bài viết" : "Thêm bài viết mới"}

@@ -97,7 +97,7 @@ export function ListingFormModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[var(--surface-card)] p-6 shadow-lg">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[var(--surface-card)] p-6 shadow-lg">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
           <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
             {editingId ? "Chỉnh sửa sản phẩm" : "Thêm sản phẩm mới"}
