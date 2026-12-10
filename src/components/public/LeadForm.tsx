@@ -354,7 +354,7 @@ export function LeadForm({
         className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--navy-900)] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)] disabled:opacity-60"
       >
         {submitting ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-4 w-4" aria-hidden="true" />
         ) : (
           <Send className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { ImageUploader } from "@/components/ui/ImageUploader";
 import { PriceMillionInput } from "@/components/admin/PriceMillionInput";
@@ -92,11 +93,11 @@ export function ListingFormModal({
   onClose,
   onSubmit,
 }: ListingFormModalProps) {
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[var(--surface-card)] p-6 shadow-xl">
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[var(--surface-card)] p-6 shadow-lg">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
           <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
             {editingId ? "Chỉnh sửa sản phẩm" : "Thêm sản phẩm mới"}
@@ -312,6 +313,7 @@ export function ListingFormModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

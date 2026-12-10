@@ -217,7 +217,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
               disabled={forgotLoading}
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--navy-900)] text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)] disabled:opacity-60"
             >
-              {forgotLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {forgotLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
               <span>{forgotLoading ? "Đang kiểm tra…" : "Gửi mã xác minh"}</span>
             </button>
           </form>
@@ -317,7 +317,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
                 disabled={forgotLoading}
                 className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--gold-500)] px-4 text-sm font-bold text-[var(--navy-950)] disabled:opacity-60"
               >
-                {forgotLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {forgotLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
                 <span>{forgotLoading ? "Đang xử lý…" : "Đặt lại mật khẩu"}</span>
               </button>
 
@@ -425,7 +425,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
         className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--navy-900)] text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)] disabled:opacity-60"
       >
         {submitting ? (
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+          <Loader2 className="h-4 w-4" aria-hidden="true" />
         ) : (
           <Lock className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
         )}

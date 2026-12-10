@@ -351,7 +351,7 @@ export function AdminSecuritySection({
                 disabled={pwLoading}
                 className="inline-flex items-center gap-2 rounded-xl bg-[var(--navy-900)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
               >
-                {pwLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {pwLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
                 <span>{pwLoading ? "Đang kiểm tra…" : "Gửi mã xác minh"}</span>
               </button>
             </form>
@@ -450,7 +450,7 @@ export function AdminSecuritySection({
                   disabled={pwLoading}
                   className="inline-flex items-center gap-2 rounded-xl bg-[var(--gold-500)] px-4 py-2.5 text-sm font-bold text-[var(--navy-950)] disabled:opacity-60"
                 >
-                  {pwLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                  {pwLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
                   <span>{pwLoading ? "Đang cập nhật…" : "Đổi mật khẩu"}</span>
                 </button>
 
@@ -545,7 +545,7 @@ export function AdminSecuritySection({
                 disabled={emailLoading}
                 className="inline-flex items-center gap-2 rounded-xl border border-[var(--navy-900)] bg-[var(--surface-bg)] px-4 py-2.5 text-sm font-semibold text-[var(--navy-900)] disabled:opacity-60"
               >
-                {emailLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                {emailLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
                 <span>{emailLoading ? "Đang gửi…" : "Gửi mã tới email mới"}</span>
               </button>
             </form>
@@ -603,7 +603,7 @@ export function AdminSecuritySection({
                   disabled={emailLoading}
                   className="inline-flex items-center gap-2 rounded-xl bg-[var(--navy-900)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                 >
-                  {emailLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                  {emailLoading && <Loader2 className="h-4 w-4" aria-hidden="true" />}
                   <span>{emailLoading ? "Đang cập nhật…" : "Xác nhận đổi email"}</span>
                 </button>
 

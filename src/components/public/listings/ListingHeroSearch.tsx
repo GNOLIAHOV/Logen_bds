@@ -65,7 +65,7 @@ export function ListingHeroSearch({
           <span className="block text-[var(--gold-600)]">đã kiểm duyệt</span>
         </h1>
         <p className="text-sm text-[var(--ink-600)]">
-          Ghi rõ giá, diện tích thực, vị trí và pháp lý từng căn.
+          Rõ giá, diện tích thực, vị trí và pháp lý từng căn.
         </p>
       </div>
 
@@ -90,7 +90,7 @@ export function ListingHeroSearch({
             <span className="block text-[var(--gold-600)]">đã kiểm duyệt</span>
           </h1>
           <p className="mt-2.5 text-sm text-[var(--ink-600)] sm:text-base">
-            Ghi rõ giá, diện tích thực, vị trí và pháp lý từng căn.
+            Rõ giá, diện tích thực, vị trí và pháp lý từng căn.
           </p>
         </div>
 

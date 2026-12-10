@@ -428,7 +428,7 @@ export function FloorplansTimelineEditor({
                           className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--surface-muted)] disabled:opacity-60"
                         >
                           {uploadingIdx === idx ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                            <Loader2 className="h-3.5 w-3.5" aria-hidden="true" />
                           ) : (
                             <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
                           )}

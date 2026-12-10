@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 interface ImageLightboxProps {
@@ -33,14 +34,16 @@ export function ImageLightbox({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeIndex, images.length, onClose, onChangeIndex]);
 
-  if (activeIndex === null || !images[activeIndex]) return null;
+  if (activeIndex === null || !images[activeIndex] || typeof document === "undefined") {
+    return null;
+  }
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Xem ảnh phóng to"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4"
       onClick={onClose}
     >
       <button
@@ -94,6 +97,7 @@ export function ImageLightbox({
           <ChevronRight className="h-6 w-6" />
         </button>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

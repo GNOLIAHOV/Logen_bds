@@ -149,7 +149,7 @@ export function ImageUploader({
           className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[var(--navy-700)] bg-[var(--surface-bg)] px-4 py-2.5 text-sm font-medium text-[var(--navy-900)] transition-colors hover:bg-[var(--gold-100)]"
         >
           {uploading ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <Loader2 className="h-4 w-4" aria-hidden="true" />
           ) : (
             <ImagePlus className="h-4 w-4" aria-hidden="true" />
           )}

@@ -7,10 +7,17 @@ import {
 import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { readJsonBodyWithLimit } from "@/lib/request-guard";
+import { isSameOriginRequest, readJsonBodyWithLimit } from "@/lib/request-guard";
 import { adminForgotPasswordVerifySchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json(
+      { error: "Yêu cầu không hợp lệ (khác nguồn gốc)." },
+      { status: 403 },
+    );
+  }
+
   const ip = getClientIp(req);
   const limit = checkRateLimit(`admin-forgot-verify:${ip}`, 12, 10 * 60_000);
   if (!limit.allowed) {

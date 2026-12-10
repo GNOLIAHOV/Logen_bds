@@ -731,7 +731,7 @@ export function ModerationWorkbench({
                   className="inline-flex items-center gap-2 rounded-xl bg-[var(--success-700)] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90 disabled:opacity-60"
                 >
                   {saving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4" aria-hidden="true" />
                   ) : (
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   )}

@@ -5,11 +5,18 @@ import { safeParseJsonArray } from "@/lib/format";
 import { verifySubmissionToken } from "@/lib/moderation";
 import { notifyAdminNonBlocking } from "@/lib/notify";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { readJsonBodyWithLimit } from "@/lib/request-guard";
+import { isSameOriginRequest, readJsonBodyWithLimit } from "@/lib/request-guard";
 import { getSiteSettings } from "@/lib/site-settings";
 import { ownerResubmitSchema } from "@/lib/validation";
 
 export async function PATCH(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json(
+      { error: "Yêu cầu không hợp lệ (khác nguồn gốc)." },
+      { status: 403 },
+    );
+  }
+
   const ip = getClientIp(req);
   const limit = checkRateLimit(`submission-resubmit:${ip}`, 15, 60_000);
   if (!limit.allowed) {

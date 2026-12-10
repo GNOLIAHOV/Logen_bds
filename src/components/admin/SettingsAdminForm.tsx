@@ -314,7 +314,7 @@ export function SettingsAdminForm({
             className="inline-flex items-center gap-2 rounded-xl bg-[var(--navy-900)] px-5 py-2.5 text-sm font-semibold text-white"
           >
             {savingSettings ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4" aria-hidden="true" />
             ) : (
               <Save className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
             )}

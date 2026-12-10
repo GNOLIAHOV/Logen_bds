@@ -4,11 +4,18 @@ import { prisma } from "@/lib/db";
 import { generateCode } from "@/lib/format";
 import { notifyAdminNonBlocking } from "@/lib/notify";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { readJsonBodyWithLimit } from "@/lib/request-guard";
+import { isSameOriginRequest, readJsonBodyWithLimit } from "@/lib/request-guard";
 import { getSiteSettings } from "@/lib/site-settings";
 import { leadCreateSchema } from "@/lib/validation";
 
 export async function POST(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json(
+      { error: "Yêu cầu không hợp lệ (khác nguồn gốc)." },
+      { status: 403 },
+    );
+  }
+
   const ip = getClientIp(req);
   const limit = checkRateLimit(`lead:${ip}`, 20, 60_000);
   if (!limit.allowed) {

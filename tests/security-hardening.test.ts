@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { POST as leadsPost } from "@/app/api/leads/route";
+import { POST as submissionsPost } from "@/app/api/submissions/route";
 import { isLocalOtpPreviewAllowed } from "@/lib/admin-otp";
 import { requireAdminApi } from "@/lib/auth";
 import { sanitizeAdminNextPath } from "@/lib/constants";
@@ -184,6 +186,32 @@ describe("Security hardening & shared formatter", () => {
       },
     });
     expect(isSameOriginRequest(crossReferer)).toBe(false);
+
+    const crossLeadRes = await leadsPost(
+      new Request("http://localhost:3001/api/leads", {
+        method: "POST",
+        headers: {
+          host: "localhost:3001",
+          origin: "https://evil.example",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({}),
+      }),
+    );
+    expect(crossLeadRes.status).toBe(403);
+
+    const crossSubRes = await submissionsPost(
+      new Request("http://localhost:3001/api/submissions", {
+        method: "POST",
+        headers: {
+          host: "localhost:3001",
+          "sec-fetch-site": "cross-site",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({}),
+      }),
+    );
+    expect(crossSubRes.status).toBe(403);
   });
 
   it("sanitizes admin login nextPath against open redirects and handles malformed session cookies safely", async () => {

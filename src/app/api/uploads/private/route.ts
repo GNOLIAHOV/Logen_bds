@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { isSameOriginRequest } from "@/lib/request-guard";
 import { MAX_IMAGE_BYTES, storageProvider } from "@/lib/storage";
 
 export async function POST(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json(
+      { error: "Yêu cầu không hợp lệ (khác nguồn gốc)." },
+      { status: 403 },
+    );
+  }
+
   const ip = getClientIp(req);
   const limit = checkRateLimit(`upload-private:${ip}`, 12, 60_000);
   if (!limit.allowed) {

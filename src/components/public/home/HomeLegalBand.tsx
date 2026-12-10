@@ -9,7 +9,7 @@ const LEGAL_QUICK_LINKS = [
     icon: FileCheck2,
   },
   {
-    href: "/dich-vu#cong-chung",
+    href: "/dich-vu#nhom-cong-chung",
     title: "Công chứng & thủ tục sang tên",
     subtitle: "Dự thảo hợp đồng, kê khai thuế và theo dõi biên nhận.",
     icon: Scale,

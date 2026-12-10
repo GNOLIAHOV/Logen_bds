@@ -8,7 +8,7 @@ import {
   verifySubmissionToken,
 } from "@/lib/moderation";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
-import { readJsonBodyWithLimit } from "@/lib/request-guard";
+import { isSameOriginRequest, readJsonBodyWithLimit } from "@/lib/request-guard";
 import { submissionLookupSchema } from "@/lib/validation";
 
 function phonesMatchConstantTime(aRaw: string, bRaw: string): boolean {
@@ -22,6 +22,13 @@ function phonesMatchConstantTime(aRaw: string, bRaw: string): boolean {
 }
 
 export async function POST(req: Request) {
+  if (!isSameOriginRequest(req)) {
+    return NextResponse.json(
+      { error: "Yêu cầu không hợp lệ (khác nguồn gốc)." },
+      { status: 403 },
+    );
+  }
+
   const ip = getClientIp(req);
   const limit = checkRateLimit(`submission-lookup:${ip}`, 20, 60_000);
   if (!limit.allowed) {
