@@ -576,7 +576,7 @@ export function ListingSubmissionForm({
               Số điện thoại chỉ dùng để {brandName} gọi xác minh và không hiển thị công khai.
             </p>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="sub-owner-name" className="block text-xs font-semibold text-[var(--navy-900)]">
                   Họ tên *
@@ -586,7 +586,7 @@ export function ListingSubmissionForm({
                   type="text"
                   value={ownerName}
                   onChange={(e) => setOwnerName(e.target.value)}
-                  placeholder="Chủ nhà hoặc người ủy quyền"
+                  placeholder="Họ và tên chủ nhà"
                   className={INPUT_CLASS}
                 />
                 {errors.ownerName && (
@@ -611,7 +611,7 @@ export function ListingSubmissionForm({
                 )}
               </div>
 
-              <div>
+              <div className="sm:col-span-2">
                 <label htmlFor="sub-owner-email" className="block text-xs font-semibold text-[var(--navy-900)]">
                   Email (tùy chọn)
                 </label>
@@ -620,7 +620,7 @@ export function ListingSubmissionForm({
                   type="email"
                   value={ownerEmail}
                   onChange={(e) => setOwnerEmail(e.target.value)}
-                  placeholder="Email nhận thông báo"
+                  placeholder="Email nhận thông báo kiểm duyệt"
                   className={INPUT_CLASS}
                 />
               </div>
