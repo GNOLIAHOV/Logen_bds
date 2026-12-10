@@ -52,14 +52,14 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
   };
 
   return (
-    <div className="w-full rounded-2xl border border-white/20 bg-[var(--navy-950)]/85 p-3 shadow-lg backdrop-blur-md sm:p-4">
+    <div className="w-full rounded-3xl border border-white/15 bg-[var(--navy-950)]/80 p-3.5 shadow-lg backdrop-blur-md sm:p-5">
       <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Chọn nhóm tìm kiếm">
         <button
           type="button"
           role="tab"
           aria-selected={tab === "PROJECT"}
           onClick={() => handleTabChange("PROJECT")}
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex whitespace-nowrap items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
             tab === "PROJECT"
               ? "bg-[var(--gold-500)] text-[var(--navy-950)]"
               : "bg-white/10 text-white/85 hover:bg-white/15"
@@ -73,7 +73,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
           role="tab"
           aria-selected={tab === "LISTING"}
           onClick={() => handleTabChange("LISTING")}
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex whitespace-nowrap items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
             tab === "LISTING"
               ? "bg-[var(--gold-500)] text-[var(--navy-950)]"
               : "bg-white/10 text-white/85 hover:bg-white/15"
@@ -87,7 +87,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
           role="tab"
           aria-selected={tab === "SERVICE"}
           onClick={() => handleTabChange("SERVICE")}
-          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+          className={`inline-flex whitespace-nowrap items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
             tab === "SERVICE"
               ? "bg-[var(--gold-500)] text-[var(--navy-950)]"
               : "bg-white/10 text-white/85 hover:bg-white/15"
@@ -224,7 +224,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
 
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--gold-500)] px-4 py-2.5 text-sm font-bold leading-5 text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)] md:col-span-2 lg:col-span-1"
+          className="lgn-btn-sheen inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-xl bg-[var(--gold-500)] px-4 py-2.5 text-sm font-bold leading-5 text-[var(--navy-950)] hover:bg-[var(--gold-400)] md:col-span-2 lg:col-span-1"
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           <span>
