@@ -73,7 +73,7 @@ export default async function AboutPage() {
       <section className="py-10 sm:py-14">
         <div className="container-logen">
           <h1 className="max-w-3xl font-display text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--navy-900)] sm:text-5xl">
-            Môi giới nhà đất{" "}
+            Công ty bất động sản{" "}
             <span className="block text-[var(--gold-600)]">tại {regionLine}</span>
           </h1>
 
