@@ -52,7 +52,7 @@ export function HomeLegalBand() {
                 as="h2"
                 accentWordCount={4}
                 accentClassName="text-[var(--gold-400)]"
-                className="font-display text-2xl font-extrabold leading-tight text-white sm:text-4xl"
+                className="font-display text-2xl font-semibold leading-tight tracking-[-0.025em] text-white sm:text-4xl"
               />
               <RevealOnScroll delayMs={100}>
                 <p className="max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">

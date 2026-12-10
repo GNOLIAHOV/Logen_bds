@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, MapPin } from "lucide-react";
 import { computeScrollProgress, lerp } from "@/lib/home-motion";
 
 interface HomeBrandCollageProps {
@@ -11,7 +11,7 @@ interface HomeBrandCollageProps {
 }
 
 /**
- * Renders the sticky 4-photo scroll collage on desktop and a compact stacked collage on mobile.
+ * Renders the asymmetric staggered 4-photo scroll collage on desktop and stacked collage on mobile.
  */
 export function HomeBrandCollage({ brandName, regions }: HomeBrandCollageProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -58,97 +58,98 @@ export function HomeBrandCollage({ brandName, regions }: HomeBrandCollageProps) 
 
   return (
     <>
-      {/* Desktop Sticky Scroll Collage */}
+      {/* Desktop Asymmetric Sticky Scroll Collage */}
       <section
         ref={sectionRef}
         aria-label={`Giới thiệu ${brandName}`}
         className="relative hidden h-[185svh] bg-[var(--surface-bg)] lg:block"
       >
-        <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden pt-12">
-          <div className="container-logen relative flex h-[78svh] items-center justify-center lg:scale-[0.82] xl:scale-100">
-            {/* Top-left photo (starts centered & large, shrinks smoothly into corner) */}
+        <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden pt-16">
+          <div className="relative mx-auto flex h-[82svh] max-h-[760px] w-full max-w-[1320px] items-center justify-center px-6">
+            {/* Photo 1: Top-Left Anchor (starts centered & large, settles crisp at scale 1) */}
             <div
-              className="pointer-events-none absolute left-1/2 top-1/2 z-20 w-[480px] overflow-hidden rounded-3xl bg-[var(--navy-900)] shadow-lg"
+              className="lgn-collage-photo pointer-events-none absolute left-6 top-[5%] z-20 w-[250px] overflow-hidden rounded-3xl bg-[var(--navy-900)] xl:w-[320px]"
               style={{
-                transform: `translate(-50%, -50%) translate(${lerp(0, -405, phasePhotos)}px, ${lerp(0, -145, phasePhotos)}px) scale(${lerp(1.18, 0.54, phasePhotos)})`,
+                transform: `translate(${lerp(440, 0, phasePhotos)}px, ${lerp(140, 0, phasePhotos)}px) scale(${lerp(1.48, 1, phasePhotos)})`,
               }}
             >
               <img
                 src="/images/seed/listing-apt-living.webp"
                 alt={`Không gian căn hộ do ${brandName} thẩm định`}
                 decoding="async"
-                className="aspect-[4/3] w-full object-cover"
+                className="aspect-[5/4] w-full object-cover"
               />
               <span
-                className="absolute bottom-3 left-3 rounded-full bg-[var(--navy-950)]/80 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md"
+                className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-card)]/90 px-3 py-1.5 text-xs font-semibold text-[var(--navy-900)] backdrop-blur-md"
                 style={{ opacity: phaseCopy }}
               >
-                {regionLabel}
+                <MapPin className="h-3.5 w-3.5 text-[var(--gold-600)]" aria-hidden="true" />
+                <span>{regionLabel}</span>
               </span>
             </div>
 
-            {/* Bottom-left flanking photo */}
+            {/* Photo 2: Bottom-Left Staggered Inward */}
             <div
-              className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[236px] overflow-hidden rounded-2xl bg-[var(--navy-900)] shadow-md"
+              className="lgn-collage-photo pointer-events-none absolute left-[5%] bottom-[4%] z-10 w-[216px] overflow-hidden rounded-3xl bg-[var(--navy-900)] xl:left-[7%] xl:w-[264px]"
               style={{
-                opacity: lerp(0.18, 1, phasePhotos),
-                transform: `translate(-50%, -50%) translate(${lerp(-470, -405, phasePhotos)}px, ${lerp(200, 145, phasePhotos)}px) rotate(${lerp(7, 0, phasePhotos)}deg) scale(${lerp(0.84, 1, phasePhotos)})`,
+                opacity: lerp(0.16, 1, phasePhotos),
+                transform: `translate(${lerp(-80, 0, phasePhotos)}px, ${lerp(64, 0, phasePhotos)}px) rotate(${lerp(6, 0, phasePhotos)}deg) scale(${lerp(0.86, 1, phasePhotos)})`,
               }}
             >
               <img
                 src="/images/seed/project-river-city.webp"
                 alt="Toàn cảnh khu căn hộ ven sông"
                 decoding="async"
-                className="aspect-[16/10] w-full object-cover"
+                className="aspect-[4/3] w-full object-cover"
               />
             </div>
 
-            {/* Top-right flanking photo */}
+            {/* Photo 3: Top-Right Wide Anchor */}
             <div
-              className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[248px] overflow-hidden rounded-2xl bg-[var(--navy-900)] shadow-md"
+              className="lgn-collage-photo pointer-events-none absolute right-6 top-[3%] z-10 w-[240px] overflow-hidden rounded-3xl bg-[var(--navy-900)] xl:w-[296px]"
               style={{
-                opacity: lerp(0.18, 1, phasePhotos),
-                transform: `translate(-50%, -50%) translate(${lerp(475, 405, phasePhotos)}px, ${lerp(-205, -145, phasePhotos)}px) rotate(${lerp(-6, 0, phasePhotos)}deg) scale(${lerp(0.84, 1, phasePhotos)})`,
+                opacity: lerp(0.16, 1, phasePhotos),
+                transform: `translate(${lerp(80, 0, phasePhotos)}px, ${lerp(-56, 0, phasePhotos)}px) rotate(${lerp(-6, 0, phasePhotos)}deg) scale(${lerp(0.86, 1, phasePhotos)})`,
               }}
             >
               <img
                 src="/images/seed/project-garden-villas.webp"
                 alt="Khu biệt thự sân vườn đã rà soát hồ sơ"
                 decoding="async"
-                className="aspect-[4/3] w-full object-cover"
+                className="aspect-[16/10] w-full object-cover"
               />
             </div>
 
-            {/* Bottom-right flanking photo */}
+            {/* Photo 4: Bottom-Right Tall Portrait */}
             <div
-              className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[236px] overflow-hidden rounded-2xl bg-[var(--navy-900)] shadow-md"
+              className="lgn-collage-photo pointer-events-none absolute right-[4%] bottom-[3%] z-10 w-[184px] overflow-hidden rounded-3xl bg-[var(--navy-900)] xl:right-[6%] xl:w-[228px]"
               style={{
-                opacity: lerp(0.18, 1, phasePhotos),
-                transform: `translate(-50%, -50%) translate(${lerp(465, 405, phasePhotos)}px, ${lerp(205, 145, phasePhotos)}px) rotate(${lerp(5, 0, phasePhotos)}deg) scale(${lerp(0.84, 1, phasePhotos)})`,
+                opacity: lerp(0.16, 1, phasePhotos),
+                transform: `translate(${lerp(72, 0, phasePhotos)}px, ${lerp(72, 0, phasePhotos)}px) rotate(${lerp(5, 0, phasePhotos)}deg) scale(${lerp(0.86, 1, phasePhotos)})`,
               }}
             >
               <img
                 src="/images/seed/listing-townhouse.webp"
                 alt="Nhà phố thương mại kiểm duyệt minh bạch"
                 decoding="async"
-                className="aspect-[16/10] w-full object-cover"
+                className="aspect-[3/4] w-full object-cover"
               />
             </div>
 
             {/* Center Editorial Copy */}
             <div
-              className="relative z-30 max-w-md text-center"
+              className="relative z-30 max-w-sm text-center xl:max-w-lg"
               style={{
                 opacity: phaseCopy,
                 transform: `translateY(${lerp(24, 0, phaseCopy)}px)`,
                 pointerEvents: phaseCopy > 0.25 ? "auto" : "none",
               }}
             >
-              <h2 className="font-display text-3xl font-extrabold leading-tight text-[var(--navy-900)] xl:text-4xl">
+              <h2 className="font-display text-4xl font-semibold leading-[1.14] tracking-[-0.03em] text-[var(--navy-900)] xl:text-[3.35rem]">
                 Tìm nhà, lo giấy tờ{" "}
                 <span className="text-[var(--gold-600)]">cùng một đầu mối</span>
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[var(--ink-600)] xl:text-base">
+              <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-[var(--ink-600)]">
                 {brandName} giới thiệu dự án, rà soát tin đăng và hỗ trợ pháp lý tại{" "}
                 {regions.join(", ")}.
               </p>
@@ -169,13 +170,13 @@ export function HomeBrandCollage({ brandName, regions }: HomeBrandCollageProps) 
       {/* Mobile Compact Stacked Collage */}
       <section className="py-12 lg:hidden">
         <div className="container-logen space-y-6 text-center">
-          <h2 className="font-display text-2xl font-extrabold leading-tight text-[var(--navy-900)] sm:text-3xl">
+          <h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.025em] text-[var(--navy-900)] sm:text-3xl">
             Tìm nhà, lo giấy tờ{" "}
             <span className="text-[var(--gold-600)]">cùng một đầu mối</span>
           </h2>
 
           <div className="mx-auto max-w-md">
-            <div className="overflow-hidden rounded-3xl bg-[var(--navy-900)] shadow-md">
+            <div className="lgn-collage-photo overflow-hidden rounded-3xl bg-[var(--navy-900)]">
               <img
                 src="/images/seed/listing-apt-living.webp"
                 alt={`Không gian căn hộ do ${brandName} thẩm định`}

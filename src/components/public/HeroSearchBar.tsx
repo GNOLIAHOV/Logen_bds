@@ -52,8 +52,12 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
   };
 
   return (
-    <div className="w-full rounded-3xl border border-white/15 bg-[var(--navy-950)]/80 p-3.5 shadow-lg backdrop-blur-md sm:p-5">
-      <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Chọn nhóm tìm kiếm">
+    <div className="w-full">
+      <div
+        className="inline-flex flex-wrap gap-1.5 rounded-t-2xl bg-[var(--navy-950)]/80 px-3 pt-3 pb-2.5 backdrop-blur-md"
+        role="tablist"
+        aria-label="Chọn nhóm tìm kiếm"
+      >
         <button
           type="button"
           role="tab"
@@ -98,7 +102,8 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-5">
+      <div className="rounded-b-3xl rounded-tr-3xl bg-[var(--navy-950)]/80 p-3.5 shadow-lg backdrop-blur-md sm:p-4">
+        <form onSubmit={handleSubmit} className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-5">
         {tab !== "SERVICE" ? (
           <>
             <div>
@@ -236,6 +241,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
           </span>
         </button>
       </form>
+      </div>
     </div>
   );
 }

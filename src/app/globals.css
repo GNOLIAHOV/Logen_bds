@@ -32,6 +32,7 @@
   --glass-row-hover: var(--navy-800);
   --sheen-highlight: linear-gradient(110deg, transparent 25%, rgba(253, 252, 250, 0.42) 50%, transparent 75%);
   --shadow-btn-hover: 0 8px 24px rgba(11, 27, 43, 0.24);
+  --shadow-collage: 0 24px 56px rgba(11, 27, 43, 0.12);
   --hero-scrim: linear-gradient(95deg, rgba(11, 27, 43, 0.92) 0%, rgba(11, 27, 43, 0.72) 50%, rgba(11, 27, 43, 0.22) 100%);
   --hero-top-scrim: linear-gradient(180deg, rgba(11, 27, 43, 0.56) 0%, rgba(11, 27, 43, 0) 100%);
   --hero-full-scrim: linear-gradient(100deg, rgba(11, 27, 43, 0.9) 0%, rgba(11, 27, 43, 0.66) 52%, rgba(11, 27, 43, 0.28) 100%);
@@ -230,6 +231,10 @@ button:disabled {
 .lgn-glass-row:hover {
   transform: translateY(-2px);
   background-color: var(--glass-row-hover);
+}
+
+.lgn-collage-photo {
+  box-shadow: var(--shadow-collage);
 }
 
 .no-scrollbar {

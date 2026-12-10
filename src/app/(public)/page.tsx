@@ -71,7 +71,7 @@ export default async function HomePage() {
               immediate={true}
               accentWordCount={2}
               accentClassName="text-[var(--gold-400)]"
-              className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-[3.75rem]"
+              className="font-display text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl lg:text-[4.25rem]"
             />
             <p className="max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
               {settings.heroSubtitle}

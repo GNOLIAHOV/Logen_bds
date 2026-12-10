@@ -29,7 +29,7 @@ export function HomeNewsEditorial({ articles }: HomeNewsEditorialProps) {
           <RevealWords
             text="Tin tức & kinh nghiệm"
             as="h2"
-            className="font-display text-2xl font-extrabold text-[var(--navy-900)] sm:text-3xl"
+            className="font-display text-2xl font-semibold tracking-[-0.025em] text-[var(--navy-900)] sm:text-3xl"
           />
 
           <Link
@@ -62,17 +62,15 @@ export function HomeNewsEditorial({ articles }: HomeNewsEditorialProps) {
                 />
               </ImageCurtain>
 
-              <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="rounded-full bg-[var(--navy-950)]/85 px-3 py-1 text-xs font-semibold text-[var(--gold-400)] backdrop-blur-md">
+              <div className="relative z-10 -mx-4 -mt-4 sm:-mx-5 sm:-mt-5">
+                <span className="inline-block rounded-br-2xl bg-[var(--navy-950)]/90 px-4 py-2 text-xs font-semibold text-[var(--gold-400)]">
                   {ARTICLE_CATEGORY_LABELS[art.category] || art.category}
-                </span>
-                <span className="rounded-full bg-[var(--navy-950)]/75 px-2.5 py-1 text-xs text-white/85 backdrop-blur-md">
-                  {art.readingMinutes} phút đọc
                 </span>
               </div>
 
               <div className="relative z-10 rounded-2xl bg-[var(--navy-950)]/80 p-4 text-white backdrop-blur-md">
-                <h3 className="line-clamp-2 font-display text-base font-bold leading-snug text-white">
+                <p className="text-xs text-white/70">{art.readingMinutes} phút đọc</p>
+                <h3 className="mt-1.5 line-clamp-2 font-display text-base font-bold leading-snug text-white">
                   {art.title}
                 </h3>
                 <p className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--gold-400)]">

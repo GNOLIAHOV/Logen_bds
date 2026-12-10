@@ -51,7 +51,7 @@ export function HomeListingsCarousel({
             <RevealWords
               text={`Sản phẩm đang mở (${totalCount})`}
               as="h2"
-              className="font-display text-2xl font-extrabold text-[var(--navy-900)] sm:text-3xl"
+              className="font-display text-2xl font-semibold tracking-[-0.025em] text-[var(--navy-900)] sm:text-3xl"
             />
           </div>
 
