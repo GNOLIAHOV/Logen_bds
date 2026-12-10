@@ -22,11 +22,12 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
   const lines = content.split(/\r?\n/);
   const blocks: React.ReactNode[] = [];
   let listItems: string[] = [];
+  let orderedItems: string[] = [];
 
-  const flushList = (keyPrefix: number) => {
+  const flushUnordered = (keyPrefix: number) => {
     if (listItems.length === 0) return;
     blocks.push(
-      <ul key={`list-${keyPrefix}`} className="my-4 list-disc space-y-2 pl-6 text-[var(--ink-700)]">
+      <ul key={`ul-${keyPrefix}`} className="my-4 list-disc space-y-2 pl-6 text-[var(--ink-700)]">
         {listItems.map((item, idx) => (
           <li key={idx} className="leading-relaxed">
             {renderInline(item)}
@@ -37,19 +38,46 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
     listItems = [];
   };
 
+  const flushOrdered = (keyPrefix: number) => {
+    if (orderedItems.length === 0) return;
+    blocks.push(
+      <ol
+        key={`ol-${keyPrefix}`}
+        className="my-4 list-decimal space-y-2 pl-6 text-[var(--ink-700)]"
+      >
+        {orderedItems.map((item, idx) => (
+          <li key={idx} className="leading-relaxed">
+            {renderInline(item)}
+          </li>
+        ))}
+      </ol>,
+    );
+    orderedItems = [];
+  };
+
   lines.forEach((rawLine, index) => {
     const line = rawLine.trim();
     if (!line) {
-      flushList(index);
+      flushUnordered(index);
+      flushOrdered(index);
       return;
     }
 
     if (line.startsWith("- ") || line.startsWith("* ")) {
+      flushOrdered(index);
       listItems.push(line.slice(2));
       return;
     }
 
-    flushList(index);
+    const orderedMatch = line.match(/^\d+\.\s+(.+)$/);
+    if (orderedMatch) {
+      flushUnordered(index);
+      orderedItems.push(orderedMatch[1]);
+      return;
+    }
+
+    flushUnordered(index);
+    flushOrdered(index);
 
     if (line.startsWith("### ")) {
       blocks.push(
@@ -67,7 +95,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
       blocks.push(
         <h2
           key={index}
-          className="mt-8 mb-3 font-display text-xl font-bold text-[var(--navy-900)]"
+          className="mt-8 mb-3 font-display text-xl font-semibold tracking-[-0.02em] text-[var(--navy-900)] sm:text-2xl"
         >
           {renderInline(line.slice(3))}
         </h2>,
@@ -79,7 +107,7 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
       blocks.push(
         <blockquote
           key={index}
-          className="my-4 border-l-4 border-[var(--gold-500)] bg-[var(--gold-100)]/40 px-4 py-3 text-sm italic text-[var(--ink-700)]"
+          className="my-5 rounded-2xl bg-[var(--surface-slate)] px-5 py-4 text-sm leading-relaxed text-[var(--ink-700)]"
         >
           {renderInline(line.slice(2))}
         </blockquote>,
@@ -94,7 +122,8 @@ export function MarkdownContent({ content }: MarkdownContentProps) {
     );
   });
 
-  flushList(lines.length);
+  flushUnordered(lines.length);
+  flushOrdered(lines.length);
 
   return <div className="text-base">{blocks}</div>;
 }
