@@ -2,10 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LayoutGrid, List, RotateCcw, Search } from "lucide-react";
+import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
 import { ListingCard, type PublicListingCardItem } from "@/components/public/ListingCard";
+import { ListingFilterSidebar } from "@/components/public/listings/ListingFilterSidebar";
+import { ListingHeroSearch } from "@/components/public/listings/ListingHeroSearch";
 import { mergeRegionOptions } from "@/lib/constants";
 import { convertPriceInputUnit, parsePriceBucketToUnit } from "@/lib/format";
+import {
+  buildListingPriceBucket,
+  matchesListingCategoryGroup,
+  type ListingCategoryGroup,
+} from "@/lib/listing-filter";
 
 export interface ListingCatalogRecord extends PublicListingCardItem {
   publishedAt: string | null;
@@ -14,8 +21,10 @@ export interface ListingCatalogRecord extends PublicListingCardItem {
 interface ListingsCatalogClientProps {
   listings: ListingCatalogRecord[];
   regions: string[];
+  brandName: string;
   initialFilters: {
     q: string;
+    categoryGroup: ListingCategoryGroup;
     transactionType: string;
     region: string;
     district: string;
@@ -27,21 +36,51 @@ interface ListingsCatalogClientProps {
   };
 }
 
+interface SyncFilterPayload {
+  q: string;
+  categoryGroup: ListingCategoryGroup;
+  transactionType: string;
+  region: string;
+  district: string;
+  propertyType: string;
+  legalStatus: string;
+  bedrooms: string;
+  sort: string;
+  minPrice: string;
+  maxPrice: string;
+  unit: "TY" | "TRIEU";
+}
+
+const PAGE_SIZE = 9;
+
+const CATEGORY_BAR_TABS: { id: ListingCategoryGroup; label: string }[] = [
+  { id: "", label: "Tất cả" },
+  { id: "CAN_HO", label: "Căn hộ" },
+  { id: "NHA_DAT", label: "Nhà đất" },
+];
+
+/**
+ * Interactive public catalog for /san-pham: L-cutout hero search, sticky chip sidebar,
+ * category tabs, 3-column static card grid / list view, and URL-synced filters.
+ */
 export function ListingsCatalogClient({
   listings,
   regions,
   initialFilters,
 }: ListingsCatalogClientProps) {
   const router = useRouter();
-  const [q, setQ] = useState(initialFilters.q);
-  const [transactionType, setTransactionType] = useState(initialFilters.transactionType);
-  const [region, setRegion] = useState(initialFilters.region);
-  const [district, setDistrict] = useState(initialFilters.district);
-  const [propertyType, setPropertyType] = useState(initialFilters.propertyType);
   const initialUnit: "TY" | "TRIEU" =
     initialFilters.transactionType === "RENT" ? "TRIEU" : "TY";
   const initialRange = parsePriceBucketToUnit(initialFilters.priceBucket, initialUnit);
 
+  const [q, setQ] = useState(initialFilters.q);
+  const [categoryGroup, setCategoryGroup] = useState<ListingCategoryGroup>(
+    initialFilters.categoryGroup,
+  );
+  const [transactionType, setTransactionType] = useState(initialFilters.transactionType);
+  const [region, setRegion] = useState(initialFilters.region);
+  const [district, setDistrict] = useState(initialFilters.district);
+  const [propertyType, setPropertyType] = useState(initialFilters.propertyType);
   const [priceUnit, setPriceUnit] = useState<"TY" | "TRIEU">(initialUnit);
   const [minPriceInput, setMinPriceInput] = useState(initialRange.min);
   const [maxPriceInput, setMaxPriceInput] = useState(initialRange.max);
@@ -49,6 +88,8 @@ export function ListingsCatalogClient({
   const [bedrooms, setBedrooms] = useState(initialFilters.bedrooms);
   const [sort, setSort] = useState(initialFilters.sort || "newest");
   const [layout, setLayout] = useState<"grid" | "list">("grid");
+  const [showFilters, setShowFilters] = useState(true);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -62,6 +103,7 @@ export function ListingsCatalogClient({
       initialFilters.transactionType === "RENT" ? "TRIEU" : "TY";
     const range = parsePriceBucketToUnit(initialFilters.priceBucket, unit);
     setQ(initialFilters.q);
+    setCategoryGroup(initialFilters.categoryGroup);
     setTransactionType(initialFilters.transactionType);
     setRegion(initialFilters.region);
     setDistrict(initialFilters.district);
@@ -74,6 +116,7 @@ export function ListingsCatalogClient({
     setSort(initialFilters.sort || "newest");
   }, [
     initialFilters.q,
+    initialFilters.categoryGroup,
     initialFilters.transactionType,
     initialFilters.region,
     initialFilters.district,
@@ -101,55 +144,96 @@ export function ListingsCatalogClient({
     return Array.from(new Set(listings.map((l) => l.legalStatus))).sort();
   }, [listings]);
 
-  const buildPriceBucket = (
-    minStr: string,
-    maxStr: string,
-    unit: "TY" | "TRIEU",
-  ): string => {
-    if (!minStr.trim() && !maxStr.trim()) return "";
-    const mult = unit === "TY" ? 1000 : 1;
-    const minM = minStr.trim() ? Math.round(Number(minStr) * mult) : 0;
-    const maxM = maxStr.trim() ? Math.round(Number(maxStr) * mult) : 999999;
-    return `${minM}-${maxM}`;
-  };
+  const buildPayload = (overrides: Partial<SyncFilterPayload> = {}): SyncFilterPayload => ({
+    q,
+    categoryGroup,
+    transactionType,
+    region,
+    district,
+    propertyType,
+    legalStatus,
+    bedrooms,
+    sort,
+    minPrice: minPriceInput,
+    maxPrice: maxPriceInput,
+    unit: priceUnit,
+    ...overrides,
+  });
 
-  const syncUrl = (next: {
-    q: string;
-    transactionType: string;
-    region: string;
-    district: string;
-    propertyType: string;
-    legalStatus: string;
-    bedrooms: string;
-    sort: string;
-    minPrice?: string;
-    maxPrice?: string;
-    unit?: "TY" | "TRIEU";
-  }) => {
+  const syncUrl = (next: SyncFilterPayload) => {
     const params = new URLSearchParams();
     if (next.q.trim()) params.set("q", next.q.trim());
+    if (next.categoryGroup) params.set("nhom", next.categoryGroup);
     if (next.transactionType) params.set("nhu_cau", next.transactionType);
     if (next.region) params.set("khu_vuc", next.region);
     if (next.district) params.set("quan", next.district);
     if (next.propertyType) params.set("loai", next.propertyType);
     if (next.legalStatus) params.set("phap_ly", next.legalStatus);
     if (next.bedrooms) params.set("pn", next.bedrooms);
-    const bucket = buildPriceBucket(
-      next.minPrice ?? minPriceInput,
-      next.maxPrice ?? maxPriceInput,
-      next.unit ?? priceUnit,
-    );
+    const bucket = buildListingPriceBucket(next.minPrice, next.maxPrice, next.unit);
     if (bucket) params.set("gia", bucket);
     if (next.sort && next.sort !== "newest") params.set("sap_xep", next.sort);
     const qs = params.toString();
     router.replace(qs ? `/san-pham?${qs}` : "/san-pham", { scroll: false });
   };
 
-  const scheduleSyncUrl = (next: Parameters<typeof syncUrl>[0]) => {
+  const scheduleSyncUrl = (next: SyncFilterPayload) => {
     if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     syncTimerRef.current = setTimeout(() => {
       syncUrl(next);
     }, 300);
+  };
+
+  const handleCategoryGroupChange = (nextGroup: ListingCategoryGroup) => {
+    let nextType = propertyType;
+    if (nextGroup && nextType && !matchesListingCategoryGroup(nextType, nextGroup)) {
+      nextType = "";
+      setPropertyType("");
+    }
+    setCategoryGroup(nextGroup);
+    setVisibleCount(PAGE_SIZE);
+    syncUrl(buildPayload({ categoryGroup: nextGroup, propertyType: nextType }));
+  };
+
+  const handleTransactionChange = (nextTx: string) => {
+    setTransactionType(nextTx);
+    setVisibleCount(PAGE_SIZE);
+    let nextUnit = priceUnit;
+    let nextMin = minPriceInput;
+    let nextMax = maxPriceInput;
+
+    if (nextTx === "RENT" && priceUnit !== "TRIEU") {
+      nextUnit = "TRIEU";
+      nextMin = convertPriceInputUnit(minPriceInput, priceUnit, "TRIEU");
+      nextMax = convertPriceInputUnit(maxPriceInput, priceUnit, "TRIEU");
+      setPriceUnit("TRIEU");
+      setMinPriceInput(nextMin);
+      setMaxPriceInput(nextMax);
+    } else if (nextTx === "BUY" && priceUnit !== "TY") {
+      nextUnit = "TY";
+      nextMin = convertPriceInputUnit(minPriceInput, priceUnit, "TY");
+      nextMax = convertPriceInputUnit(maxPriceInput, priceUnit, "TY");
+      setPriceUnit("TY");
+      setMinPriceInput(nextMin);
+      setMaxPriceInput(nextMax);
+    }
+
+    syncUrl(
+      buildPayload({
+        transactionType: nextTx,
+        minPrice: nextMin,
+        maxPrice: nextMax,
+        unit: nextUnit,
+      }),
+    );
+  };
+
+  const handleHeroBucketChange = (bucket: string) => {
+    const parsed = parsePriceBucketToUnit(bucket, priceUnit);
+    setMinPriceInput(parsed.min);
+    setMaxPriceInput(parsed.max);
+    setVisibleCount(PAGE_SIZE);
+    syncUrl(buildPayload({ minPrice: parsed.min, maxPrice: parsed.max }));
   };
 
   const handleUnitSwitch = (targetUnit: "TY" | "TRIEU") => {
@@ -159,15 +243,17 @@ export function ListingsCatalogClient({
     setPriceUnit(targetUnit);
     setMinPriceInput(nextMin);
     setMaxPriceInput(nextMax);
+    syncUrl(buildPayload({ minPrice: nextMin, maxPrice: nextMax, unit: targetUnit }));
   };
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
     const mult = priceUnit === "TY" ? 1000 : 1;
-    const minM = minPriceInput !== "" ? Number(minPriceInput) * mult : null;
-    const maxM = maxPriceInput !== "" ? Number(maxPriceInput) * mult : null;
+    const minM = minPriceInput.trim() !== "" ? Number(minPriceInput) * mult : null;
+    const maxM = maxPriceInput.trim() !== "" ? Number(maxPriceInput) * mult : null;
 
     const list = listings.filter((item) => {
+      if (!matchesListingCategoryGroup(item.propertyType, categoryGroup)) return false;
       if (transactionType && item.transactionType !== transactionType) return false;
       if (region && item.region !== region) return false;
       if (district && item.district !== district) return false;
@@ -206,6 +292,7 @@ export function ListingsCatalogClient({
   }, [
     listings,
     q,
+    categoryGroup,
     transactionType,
     region,
     district,
@@ -218,442 +305,263 @@ export function ListingsCatalogClient({
     sort,
   ]);
 
+  const activeBucket = buildListingPriceBucket(minPriceInput, maxPriceInput, priceUnit);
+
+  const hasActiveFilters = Boolean(
+    q.trim() ||
+      categoryGroup ||
+      transactionType ||
+      region ||
+      district ||
+      propertyType ||
+      legalStatus ||
+      bedrooms ||
+      minPriceInput.trim() ||
+      maxPriceInput.trim(),
+  );
+
   const resetAll = () => {
     if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     setQ("");
+    setCategoryGroup("");
     setTransactionType("");
     setRegion("");
     setDistrict("");
     setPropertyType("");
+    setPriceUnit("TY");
     setMinPriceInput("");
     setMaxPriceInput("");
     setLegalStatus("");
     setBedrooms("");
     setSort("newest");
+    setVisibleCount(PAGE_SIZE);
     router.replace("/san-pham", { scroll: false });
   };
 
+  const visibleItems = filtered.slice(0, visibleCount);
+  const remainingCount = filtered.length - visibleItems.length;
+
   return (
-    <div className="space-y-6">
-      {/* Top Quick Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {[
-            { id: "", label: "Tất cả nhu cầu" },
-            { id: "BUY", label: "Mua bán" },
-            { id: "RENT", label: "Cho thuê" },
-          ].map((tab) => (
-            <button
-              key={tab.id || "all"}
-              type="button"
-              aria-pressed={transactionType === tab.id}
-              onClick={() => {
-                setTransactionType(tab.id);
-                let nextUnit = priceUnit;
-                let nextMin = minPriceInput;
-                let nextMax = maxPriceInput;
-                if (tab.id === "RENT" && priceUnit !== "TRIEU") {
-                  nextUnit = "TRIEU";
-                  nextMin = convertPriceInputUnit(minPriceInput, priceUnit, "TRIEU");
-                  nextMax = convertPriceInputUnit(maxPriceInput, priceUnit, "TRIEU");
-                  setPriceUnit("TRIEU");
-                  setMinPriceInput(nextMin);
-                  setMaxPriceInput(nextMax);
-                }
-                if (tab.id === "BUY" && priceUnit !== "TY") {
-                  nextUnit = "TY";
-                  nextMin = convertPriceInputUnit(minPriceInput, priceUnit, "TY");
-                  nextMax = convertPriceInputUnit(maxPriceInput, priceUnit, "TY");
-                  setPriceUnit("TY");
-                  setMinPriceInput(nextMin);
-                  setMaxPriceInput(nextMax);
-                }
-                syncUrl({
-                  q,
-                  transactionType: tab.id,
-                  region,
-                  district,
-                  propertyType,
-                  legalStatus,
-                  bedrooms,
-                  sort,
-                  minPrice: nextMin,
-                  maxPrice: nextMax,
-                  unit: nextUnit,
-                });
-              }}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                transactionType === tab.id
-                  ? "bg-[var(--navy-900)] text-white"
-                  : "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+    <div className="space-y-10">
+      <ListingHeroSearch
+        categoryGroup={categoryGroup}
+        transactionType={transactionType}
+        region={region}
+        priceBucket={activeBucket}
+        regionOptions={regionOptions}
+        onCategoryGroupChange={handleCategoryGroupChange}
+        onTransactionTypeChange={handleTransactionChange}
+        onRegionChange={(nextRegion) => {
+          setRegion(nextRegion);
+          setDistrict("");
+          setVisibleCount(PAGE_SIZE);
+          syncUrl(buildPayload({ region: nextRegion, district: "" }));
+        }}
+        onPriceBucketChange={handleHeroBucketChange}
+      />
+
+      <section id="danh-sach-san-pham" className="scroll-mt-24 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-[var(--navy-900)] sm:text-3xl">
+              Tất cả sản phẩm
+            </h2>
+            <p className="mt-1 text-sm text-[var(--ink-600)]">
+              <strong className="text-[var(--navy-900)]">{filtered.length}</strong> sản phẩm khớp
+            </p>
+          </div>
+          <p className="text-xs text-[var(--ink-600)]">Tin mới đăng đứng trước</p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <select
-            aria-label="Sắp xếp sản phẩm"
-            value={sort}
-            onChange={(e) => {
-              setSort(e.target.value);
-              syncUrl({
-                q,
-                transactionType,
-                region,
-                district,
-                propertyType,
-                legalStatus,
-                bedrooms,
-                sort: e.target.value,
-              });
-            }}
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm leading-5"
-          >
-            <option value="newest">Mới nhất</option>
-            <option value="price_asc">Giá từ thấp đến cao</option>
-            <option value="price_desc">Giá từ cao xuống thấp</option>
-            <option value="area_desc">Diện tích lớn nhất</option>
-          </select>
-
-          <div className="hidden overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] sm:flex">
+        {/* Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              aria-label="Xem dạng lưới"
-              onClick={() => setLayout("grid")}
-              className={`p-2.5 ${layout === "grid" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)]"}`}
+              onClick={() => setShowFilters((v) => !v)}
+              aria-expanded={showFilters}
+              className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--surface-card)] px-4 py-2 text-sm font-semibold text-[var(--navy-900)] shadow-sm hover:bg-[var(--gold-100)]"
             >
-              <LayoutGrid className="h-4 w-4" />
+              <SlidersHorizontal className="h-4 w-4 text-[var(--gold-600)]" aria-hidden="true" />
+              <span>{showFilters ? "Ẩn bộ lọc" : "Hiện bộ lọc"}</span>
             </button>
-            <button
-              type="button"
-              aria-label="Xem dạng danh sách"
-              onClick={() => setLayout("list")}
-              className={`p-2.5 ${layout === "list" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)]"}`}
-            >
-              <List className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <div className="grid gap-6 lg:grid-cols-[290px_1fr]">
-        <aside className="h-fit space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-base font-bold text-[var(--navy-900)]">Bộ lọc chi tiết</h2>
-            <button
-              type="button"
-              onClick={resetAll}
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Đặt lại</span>
-            </button>
-          </div>
-
-          <div>
-            <label htmlFor="list-q" className="block text-xs font-semibold text-[var(--ink-900)]">
-              Từ khóa / Mã tin
-            </label>
-            <div className="relative mt-1.5">
-              <Search
-                className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--ink-400)]"
-                aria-hidden="true"
-              />
-              <input
-                id="list-q"
-                type="text"
-                value={q}
-                onChange={(e) => {
-                  setQ(e.target.value);
-                  scheduleSyncUrl({
-                    q: e.target.value,
-                    transactionType,
-                    region,
-                    district,
-                    propertyType,
-                    legalStatus,
-                    bedrooms,
-                    sort,
-                  });
-                }}
-                placeholder="VD: Thảo Điền, LG-MB…"
-                className="h-10 w-full rounded-xl border border-[var(--border-subtle)] pl-9 pr-3 text-sm"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="list-region" className="block text-xs font-semibold text-[var(--ink-900)]">
-              Khu vực
-            </label>
-            <select
-              id="list-region"
-              value={region}
-              onChange={(e) => {
-                setRegion(e.target.value);
-                setDistrict("");
-                syncUrl({
-                  q,
-                  transactionType,
-                  region: e.target.value,
-                  district: "",
-                  propertyType,
-                  legalStatus,
-                  bedrooms,
-                  sort,
-                });
-              }}
-              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-            >
-              <option value="">Tất cả khu vực</option>
-              {regionOptions.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="list-district" className="block text-xs font-semibold text-[var(--ink-900)]">
-              Quận / Huyện
-            </label>
-            <select
-              id="list-district"
-              value={district}
-              onChange={(e) => {
-                setDistrict(e.target.value);
-                syncUrl({
-                  q,
-                  transactionType,
-                  region,
-                  district: e.target.value,
-                  propertyType,
-                  legalStatus,
-                  bedrooms,
-                  sort,
-                });
-              }}
-              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-            >
-              <option value="">Tất cả quận/huyện</option>
-              {districts.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="list-type" className="block text-xs font-semibold text-[var(--ink-900)]">
-              Loại bất động sản
-            </label>
-            <select
-              id="list-type"
-              value={propertyType}
-              onChange={(e) => {
-                setPropertyType(e.target.value);
-                syncUrl({
-                  q,
-                  transactionType,
-                  region,
-                  district,
-                  propertyType: e.target.value,
-                  legalStatus,
-                  bedrooms,
-                  sort,
-                });
-              }}
-              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-            >
-              <option value="">Tất cả loại hình</option>
-              {propertyTypes.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Price unit toggle */}
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--ink-900)]">Khoảng giá</span>
-              <div className="flex rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-0.5 text-[11px] font-semibold">
+            <div className="flex flex-wrap gap-1.5 rounded-full bg-[var(--surface-card)] p-1 shadow-sm">
+              {CATEGORY_BAR_TABS.map((tab) => (
                 <button
+                  key={`bar-${tab.id || "all"}`}
                   type="button"
-                  onClick={() => handleUnitSwitch("TRIEU")}
-                  className={`rounded-md px-2 py-0.5 ${
-                    priceUnit === "TRIEU" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)]"
+                  onClick={() => handleCategoryGroupChange(tab.id)}
+                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                    categoryGroup === tab.id
+                      ? "bg-[var(--navy-900)] text-white"
+                      : "text-[var(--ink-700)] hover:bg-[var(--surface-bg)]"
                   }`}
                 >
-                  Triệu
+                  {tab.label}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleUnitSwitch("TY")}
-                  className={`rounded-md px-2 py-0.5 ${
-                    priceUnit === "TY" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)]"
-                  }`}
-                >
-                  Tỷ
-                </button>
-              </div>
-            </div>
-            <div className="mt-1.5 grid grid-cols-2 gap-2">
-              <input
-                type="number"
-                min={0}
-                value={minPriceInput}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setMinPriceInput(val);
-                  scheduleSyncUrl({
-                    q,
-                    transactionType,
-                    region,
-                    district,
-                    propertyType,
-                    legalStatus,
-                    bedrooms,
-                    sort,
-                    minPrice: val,
-                    maxPrice: maxPriceInput,
-                    unit: priceUnit,
-                  });
-                }}
-                placeholder={`Từ (${priceUnit === "TY" ? "tỷ" : "tr"})`}
-                className="h-9 rounded-xl border border-[var(--border-subtle)] px-2.5 text-sm"
-              />
-              <input
-                type="number"
-                min={0}
-                value={maxPriceInput}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setMaxPriceInput(val);
-                  scheduleSyncUrl({
-                    q,
-                    transactionType,
-                    region,
-                    district,
-                    propertyType,
-                    legalStatus,
-                    bedrooms,
-                    sort,
-                    minPrice: minPriceInput,
-                    maxPrice: val,
-                    unit: priceUnit,
-                  });
-                }}
-                placeholder={`Đến (${priceUnit === "TY" ? "tỷ" : "tr"})`}
-                className="h-9 rounded-xl border border-[var(--border-subtle)] px-2.5 text-sm"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="list-legal" className="block text-xs font-semibold text-[var(--ink-900)]">
-              Pháp lý
-            </label>
-            <select
-              id="list-legal"
-              value={legalStatus}
-              onChange={(e) => {
-                setLegalStatus(e.target.value);
-                syncUrl({
-                  q,
-                  transactionType,
-                  region,
-                  district,
-                  propertyType,
-                  legalStatus: e.target.value,
-                  bedrooms,
-                  sort,
-                });
-              }}
-              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
-            >
-              <option value="">Tất cả tình trạng</option>
-              {legalStatuses.map((ls) => (
-                <option key={ls} value={ls}>
-                  {ls}
-                </option>
               ))}
-            </select>
+            </div>
           </div>
 
-          <div>
-            <label htmlFor="list-pn" className="block text-xs font-semibold text-[var(--ink-900)]">
-              Số phòng ngủ tối thiểu
-            </label>
+          <div className="flex items-center gap-2">
             <select
-              id="list-pn"
-              value={bedrooms}
+              aria-label="Sắp xếp sản phẩm"
+              value={sort}
               onChange={(e) => {
-                setBedrooms(e.target.value);
-                syncUrl({
-                  q,
-                  transactionType,
-                  region,
-                  district,
-                  propertyType,
-                  legalStatus,
-                  bedrooms: e.target.value,
-                  sort,
-                });
+                setSort(e.target.value);
+                syncUrl(buildPayload({ sort: e.target.value }));
               }}
-              className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-sm leading-5"
+              className="rounded-xl bg-[var(--surface-card)] px-3.5 py-2 text-sm text-[var(--navy-900)] shadow-sm"
             >
-              <option value="">Không giới hạn</option>
-              <option value="1">Từ 1 PN</option>
-              <option value="2">Từ 2 PN</option>
-              <option value="3">Từ 3 PN</option>
-              <option value="4">Từ 4 PN</option>
+              <option value="newest">Mới đăng</option>
+              <option value="price_asc">Giá: Thấp đến cao</option>
+              <option value="price_desc">Giá: Cao xuống thấp</option>
+              <option value="area_desc">Diện tích lớn nhất</option>
             </select>
-          </div>
-        </aside>
 
-        <div>
-          <p className="mb-4 text-sm text-[var(--ink-600)]">
-            Tìm thấy <strong className="text-[var(--navy-900)]">{filtered.length}</strong> sản phẩm khớp
-          </p>
-
-          {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-10 text-center">
-              <p className="font-display text-lg font-bold text-[var(--navy-900)]">
-                Chưa có sản phẩm phù hợp bộ lọc này
-              </p>
-              <p className="mt-1.5 text-sm text-[var(--ink-600)]">
-                Bạn có thể mở rộng khoảng giá hoặc đặt lại bộ lọc để xem toàn bộ giỏ hàng.
-              </p>
+            <div className="hidden rounded-xl bg-[var(--surface-card)] p-1 shadow-sm sm:flex">
               <button
                 type="button"
-                onClick={resetAll}
-                className="mt-4 rounded-full bg-[var(--navy-900)] px-5 py-2 text-sm font-semibold text-white"
+                aria-label="Xem dạng lưới"
+                onClick={() => setLayout("grid")}
+                className={`rounded-lg p-2 ${
+                  layout === "grid" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)]"
+                }`}
               >
-                Xem tất cả sản phẩm
+                <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Xem dạng danh sách"
+                onClick={() => setLayout("list")}
+                className={`rounded-lg p-2 ${
+                  layout === "list" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)]"
+                }`}
+              >
+                <List className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-          ) : (
-            <div
-              className={
-                layout === "list"
-                  ? "space-y-4"
-                  : "grid grid-cols-1 gap-6 md:grid-cols-2"
-              }
-            >
-              {filtered.map((item) => (
-                <ListingCard key={item.id} listing={item} layout={layout} />
-              ))}
-            </div>
-          )}
+          </div>
         </div>
-      </div>
+
+        {/* Sticky Sidebar + Grid */}
+        <div
+          className={`grid gap-6 ${
+            showFilters ? "lg:grid-cols-[280px_minmax(0,1fr)]" : "grid-cols-1"
+          }`}
+        >
+          {showFilters && (
+            <ListingFilterSidebar
+              q={q}
+              transactionType={transactionType}
+              region={region}
+              district={district}
+              propertyType={propertyType}
+              legalStatus={legalStatus}
+              bedrooms={bedrooms}
+              priceUnit={priceUnit}
+              minPriceInput={minPriceInput}
+              maxPriceInput={maxPriceInput}
+              regionOptions={regionOptions}
+              districts={districts}
+              propertyTypes={propertyTypes}
+              legalStatuses={legalStatuses}
+              hasActiveFilters={hasActiveFilters}
+              onQChange={(nextQ) => {
+                setQ(nextQ);
+                setVisibleCount(PAGE_SIZE);
+                scheduleSyncUrl(buildPayload({ q: nextQ }));
+              }}
+              onTransactionTypeChange={handleTransactionChange}
+              onRegionChange={(nextRegion) => {
+                setRegion(nextRegion);
+                setDistrict("");
+                setVisibleCount(PAGE_SIZE);
+                syncUrl(buildPayload({ region: nextRegion, district: "" }));
+              }}
+              onDistrictChange={(nextDistrict) => {
+                setDistrict(nextDistrict);
+                setVisibleCount(PAGE_SIZE);
+                syncUrl(buildPayload({ district: nextDistrict }));
+              }}
+              onPropertyTypeChange={(nextType) => {
+                setPropertyType(nextType);
+                setVisibleCount(PAGE_SIZE);
+                syncUrl(buildPayload({ propertyType: nextType }));
+              }}
+              onLegalStatusChange={(nextLegal) => {
+                setLegalStatus(nextLegal);
+                setVisibleCount(PAGE_SIZE);
+                syncUrl(buildPayload({ legalStatus: nextLegal }));
+              }}
+              onBedroomsChange={(nextPn) => {
+                setBedrooms(nextPn);
+                setVisibleCount(PAGE_SIZE);
+                syncUrl(buildPayload({ bedrooms: nextPn }));
+              }}
+              onPriceUnitSwitch={handleUnitSwitch}
+              onMinPriceChange={(val) => {
+                setMinPriceInput(val);
+                setVisibleCount(PAGE_SIZE);
+                scheduleSyncUrl(buildPayload({ minPrice: val }));
+              }}
+              onMaxPriceChange={(val) => {
+                setMaxPriceInput(val);
+                setVisibleCount(PAGE_SIZE);
+                scheduleSyncUrl(buildPayload({ maxPrice: val }));
+              }}
+              onResetAll={resetAll}
+            />
+          )}
+
+          <div className="space-y-8">
+            {visibleItems.length === 0 ? (
+              <div className="rounded-2xl bg-[var(--surface-card)] p-10 text-center shadow-sm">
+                <p className="font-display text-lg font-bold text-[var(--navy-900)]">
+                  Chưa có sản phẩm phù hợp bộ lọc này
+                </p>
+                <p className="mt-1.5 text-sm text-[var(--ink-600)]">
+                  Bạn có thể mở rộng khoảng giá hoặc bỏ lọc để xem toàn bộ giỏ hàng.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="mt-4 whitespace-nowrap rounded-full bg-[var(--navy-900)] px-5 py-2 text-sm font-semibold text-white"
+                >
+                  Xem tất cả sản phẩm
+                </button>
+              </div>
+            ) : (
+              <>
+                <div
+                  className={
+                    layout === "list"
+                      ? "space-y-4"
+                      : "grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
+                  }
+                >
+                  {visibleItems.map((item) => (
+                    <ListingCard key={item.id} listing={item} layout={layout} />
+                  ))}
+                </div>
+
+                {remainingCount > 0 && (
+                  <div className="flex justify-center pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                      className="whitespace-nowrap rounded-full bg-[var(--navy-900)] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)]"
+                    >
+                      Xem thêm tin ({remainingCount} sản phẩm)
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

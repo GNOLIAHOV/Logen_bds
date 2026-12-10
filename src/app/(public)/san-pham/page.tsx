@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { ListingsCatalogClient } from "@/components/public/ListingsCatalogClient";
+import { ListingOwnerCtaBand } from "@/components/public/listings/ListingOwnerCtaBand";
+import { ListingVettingSection } from "@/components/public/listings/ListingVettingSection";
 import { prisma } from "@/lib/db";
+import { normalizeCategoryGroupParam } from "@/lib/listing-filter";
 import { PUBLIC_LISTING_SELECT } from "@/lib/listing-select";
 import { getSiteSettings } from "@/lib/site-settings";
 
@@ -42,34 +45,14 @@ export default async function ListingsPage({
 
   return (
     <div className="py-8 sm:py-12">
-      <div className="container-logen space-y-8">
-        {/* Framed Editorial Hero Card */}
-        <section className="relative overflow-hidden rounded-3xl bg-[var(--navy-950)]">
-          <img
-            src="/images/seed/listing-apt-living.webp"
-            alt="Căn hộ và nhà đất đã kiểm duyệt pháp lý"
-            className="absolute inset-0 h-full w-full object-cover opacity-40"
-          />
-          <div
-            className="absolute inset-0 bg-gradient-to-r from-[var(--navy-950)] via-[var(--navy-950)]/85 to-[var(--navy-950)]/45"
-            aria-hidden="true"
-          />
-          <div className="relative z-10 max-w-2xl px-6 py-10 sm:px-10 sm:py-14">
-            <h1 className="font-display text-3xl font-extrabold text-white sm:text-4xl">
-              Căn hộ và nhà đất{" "}
-              <span className="text-[var(--gold-400)]">đã qua kiểm duyệt</span>
-            </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-white/80 sm:text-base">
-              Ghi rõ giá, diện tích thực, vị trí và tình trạng pháp lý từng căn.
-            </p>
-          </div>
-        </section>
-
+      <div className="container-logen space-y-12">
         <ListingsCatalogClient
           listings={serialized}
           regions={settings.regions}
+          brandName={settings.brandName}
           initialFilters={{
             q: pick("q"),
+            categoryGroup: normalizeCategoryGroupParam(pick("nhom")),
             transactionType: normalizeTransactionParam(pick("nhu_cau")),
             region: pick("khu_vuc") || pick("area"),
             district: pick("quan"),
@@ -80,6 +63,10 @@ export default async function ListingsPage({
             sort: pick("sap_xep") || "newest",
           }}
         />
+
+        <ListingVettingSection brandName={settings.brandName} />
+
+        <ListingOwnerCtaBand brandName={settings.brandName} />
       </div>
     </div>
   );

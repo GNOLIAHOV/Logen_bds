@@ -25,10 +25,11 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
           <img
             src={safeImages[0]}
             alt={`${title} - ảnh chính`}
+            fetchPriority="high"
             decoding="async"
             className="h-full w-full object-cover"
           />
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--navy-950)]/85 px-3.5 py-1.5 text-xs font-semibold text-white">
+          <span className="absolute bottom-3 right-3 inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-[var(--navy-950)]/85 px-3.5 py-1.5 text-xs font-semibold text-white">
             <Images className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
             <span>Xem tất cả ảnh ({safeImages.length})</span>
           </span>
