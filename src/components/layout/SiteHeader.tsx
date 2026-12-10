@@ -34,8 +34,6 @@ const TRAILING_LINKS = [
 
 export function SiteHeader({ brandName }: SiteHeaderProps) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoverOpen, setHoverOpen] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
@@ -45,19 +43,6 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
     setHoverOpen(false);
     setPinnedOpen(false);
   };
-
-  useEffect(() => {
-    if (!isHome) {
-      setScrolled(false);
-      return;
-    }
-    const updateScroll = () => {
-      setScrolled(window.scrollY > 36);
-    };
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateScroll);
-  }, [isHome]);
 
   useEffect(() => {
     if (!mobileOpen && !dropdownOpen) return;
@@ -79,46 +64,12 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
     return pathname.startsWith(href);
   };
 
-  const isLightGlass = isHome && scrolled;
-  const isTransparentHero = isHome && !scrolled;
-
-  const headerClass = isHome
-    ? isLightGlass
-      ? "fixed inset-x-0 top-0 z-40 transition-[background-color,color] duration-300"
-      : "fixed inset-x-0 top-0 z-40 text-white transition-[background-color,color] duration-300"
-    : "sticky top-0 z-40 border-b border-white/10 bg-[var(--navy-950)]/95 text-white backdrop-blur-md";
-
-  const innerBarClass = isLightGlass
-    ? "container-logen flex h-16 items-center justify-between gap-4 bg-[var(--glass-nav)] text-[var(--navy-900)] shadow-md backdrop-blur-md lg:max-w-[1340px] lg:rounded-b-3xl"
-    : "container-logen flex h-16 items-center justify-between gap-4";
-
-  const linkClass = (active: boolean) => {
-    if (isLightGlass) {
-      return active
-        ? "text-[var(--gold-600)] font-semibold"
-        : "text-[var(--navy-900)] hover:bg-[var(--navy-900)]/5 hover:text-[var(--gold-600)]";
-    }
-    if (isTransparentHero) {
-      return active
-        ? "border-b-2 border-[var(--gold-400)] text-white drop-shadow-sm"
-        : "text-white/90 drop-shadow-sm hover:bg-white/10 hover:text-[var(--gold-400)]";
-    }
-    return active
-      ? "text-[var(--gold-400)]"
-      : "text-white/85 hover:bg-white/10 hover:text-white";
-  };
-
   return (
-    <header
-      className={headerClass}
-      style={isTransparentHero ? { background: "var(--hero-top-scrim)" } : undefined}
-    >
-      <div className={innerBarClass}>
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[var(--navy-950)]/95 text-white backdrop-blur-md">
+      <div className="container-logen flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
-          className={`flex items-center gap-2.5 font-display text-lg font-bold tracking-tight whitespace-nowrap ${
-            isLightGlass ? "text-[var(--navy-900)]" : "text-white"
-          }`}
+          className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-white whitespace-nowrap"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--gold-500)] text-[var(--navy-950)]">
             <Building2 className="h-5 w-5" aria-hidden="true" />
@@ -131,9 +82,11 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
             <Link
               key={item.href}
               href={item.href}
-              className={`rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${linkClass(
-                isActive(item.href),
-              )}`}
+              className={`rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                isActive(item.href)
+                  ? "text-[var(--gold-400)]"
+                  : "text-white/85 hover:bg-white/10 hover:text-white"
+              }`}
             >
               {item.label}
             </Link>
@@ -148,9 +101,11 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
               <Link
                 href="/san-pham"
                 onClick={closeDropdown}
-                className={`rounded-l-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${linkClass(
-                  isActive("/san-pham"),
-                )}`}
+                className={`rounded-l-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                  isActive("/san-pham")
+                    ? "text-[var(--gold-400)]"
+                    : "text-white/85 hover:bg-white/10 hover:text-white"
+                }`}
               >
                 Sản phẩm
               </Link>
@@ -165,9 +120,11 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
                 }}
                 aria-expanded={dropdownOpen}
                 aria-label="Mở danh mục sản phẩm"
-                className={`rounded-r-lg py-2 pr-2 pl-0.5 transition-colors ${linkClass(
-                  isActive("/san-pham"),
-                )}`}
+                className={`rounded-r-lg py-2 pr-2 pl-0.5 transition-colors ${
+                  isActive("/san-pham")
+                    ? "text-[var(--gold-400)]"
+                    : "text-white/85 hover:bg-white/10 hover:text-white"
+                }`}
               >
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -192,9 +149,11 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
             <Link
               key={item.href}
               href={item.href}
-              className={`rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${linkClass(
-                isActive(item.href),
-              )}`}
+              className={`rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                isActive(item.href)
+                  ? "text-[var(--gold-400)]"
+                  : "text-white/85 hover:bg-white/10 hover:text-white"
+              }`}
             >
               {item.label}
             </Link>
@@ -205,16 +164,9 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
           <Link
             href="/so-sanh"
             aria-label={`Tin đã lưu và so sánh (${totalBadge})`}
-            className={`relative flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
-              isLightGlass
-                ? "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--navy-900)] hover:border-[var(--gold-500)]"
-                : "border-white/20 text-white/90 hover:border-[var(--gold-400)] hover:text-white"
-            }`}
+            className="relative flex items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-sm font-medium text-white/90 whitespace-nowrap transition-colors hover:border-[var(--gold-400)] hover:text-white"
           >
-            <Heart
-              className={`h-4 w-4 ${isLightGlass ? "text-[var(--gold-600)]" : "text-[var(--gold-400)]"}`}
-              aria-hidden="true"
-            />
+            <Heart className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
             <span>Đã lưu</span>
             {totalBadge > 0 && (
               <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--gold-500)] px-1.5 text-xs font-bold text-[var(--navy-950)]">
@@ -225,18 +177,14 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
 
           <Link
             href="/dang-tin"
-            className="lgn-btn-sheen rounded-full bg-[var(--gold-500)] px-4 py-2 text-sm font-semibold whitespace-nowrap text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
+            className="rounded-full bg-[var(--gold-500)] px-4 py-2 text-sm font-semibold whitespace-nowrap text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
           >
             Đăng tin
           </Link>
 
           <Link
             href="/lien-he"
-            className={`lgn-btn-sheen rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap ${
-              isLightGlass
-                ? "bg-[var(--navy-900)] text-white hover:bg-[var(--navy-800)]"
-                : "border border-white/25 bg-white/10 text-white hover:bg-white/20"
-            }`}
+            className="rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-white/20"
           >
             Nhận tư vấn
           </Link>
@@ -246,16 +194,9 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
           <Link
             href="/so-sanh"
             aria-label={`Tin đã lưu (${totalBadge})`}
-            className={`relative flex h-9 items-center gap-1 rounded-full border px-2.5 text-xs font-medium ${
-              isLightGlass
-                ? "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--navy-900)]"
-                : "border-white/20 text-white"
-            }`}
+            className="relative flex h-9 items-center gap-1 rounded-full border border-white/20 px-2.5 text-xs font-medium text-white"
           >
-            <Heart
-              className={`h-4 w-4 ${isLightGlass ? "text-[var(--gold-600)]" : "text-[var(--gold-400)]"}`}
-              aria-hidden="true"
-            />
+            <Heart className="h-4 w-4 text-[var(--gold-400)]" aria-hidden="true" />
             <span>{totalBadge}</span>
           </Link>
           <button
@@ -263,11 +204,7 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
             aria-label={mobileOpen ? "Đóng menu điều hướng" : "Mở menu điều hướng"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
-            className={`flex h-10 w-10 items-center justify-center rounded-lg border ${
-              isLightGlass
-                ? "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--navy-900)]"
-                : "border-white/20 text-white"
-            }`}
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

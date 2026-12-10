@@ -1,8 +1,5 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
-import { ImageCurtain, RevealWords } from "@/components/public/home/HomeMotionPrimitives";
 import { ARTICLE_CATEGORY_LABELS } from "@/lib/format";
 
 export interface HomeArticleItem {
@@ -19,22 +16,20 @@ interface HomeNewsEditorialProps {
 }
 
 /**
- * Editorial portrait news card grid matching the magazine-style home layout.
+ * Static editorial portrait news card grid matching the magazine-style home layout.
  */
 export function HomeNewsEditorial({ articles }: HomeNewsEditorialProps) {
   return (
     <section className="bg-[var(--surface-bg)] py-14 sm:py-20">
       <div className="container-logen">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <RevealWords
-            text="Tin tức & kinh nghiệm"
-            as="h2"
-            className="font-display text-2xl font-semibold tracking-[-0.025em] text-[var(--navy-900)] sm:text-3xl"
-          />
+          <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-[var(--navy-900)] sm:text-3xl">
+            Tin tức & kinh nghiệm
+          </h2>
 
           <Link
             href="/tin-tuc"
-            className="lgn-btn-sheen inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
+            className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
           >
             <span>Xem tất cả</span>
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -46,9 +41,9 @@ export function HomeNewsEditorial({ articles }: HomeNewsEditorialProps) {
             <Link
               key={art.id}
               href={`/tin-tuc/${art.slug}`}
-              className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-3xl bg-[var(--navy-950)] p-4 shadow-md transition-[transform,box-shadow] duration-300 hover:-translate-y-1.5 hover:shadow-lg sm:aspect-[4/5] sm:p-5"
+              className="relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-3xl bg-[var(--navy-950)] p-4 shadow-md sm:aspect-[4/5] sm:p-5"
             >
-              <ImageCurtain className="absolute inset-0">
+              <div className="absolute inset-0">
                 <img
                   src={art.coverImage}
                   alt={art.title}
@@ -60,7 +55,7 @@ export function HomeNewsEditorial({ articles }: HomeNewsEditorialProps) {
                   style={{ background: "var(--card-news-scrim)" }}
                   aria-hidden="true"
                 />
-              </ImageCurtain>
+              </div>
 
               <div className="relative z-10 -mx-4 -mt-4 sm:-mx-5 sm:-mt-5">
                 <span className="inline-block rounded-br-2xl bg-[var(--navy-950)]/90 px-4 py-2 text-xs font-semibold text-[var(--gold-400)]">

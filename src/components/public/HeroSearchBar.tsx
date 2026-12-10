@@ -229,7 +229,7 @@ export function HeroSearchBar({ regions }: HeroSearchBarProps) {
 
         <button
           type="submit"
-          className="lgn-btn-sheen inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-xl bg-[var(--gold-500)] px-4 py-2.5 text-sm font-bold leading-5 text-[var(--navy-950)] hover:bg-[var(--gold-400)] md:col-span-2 lg:col-span-1"
+          className="inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-xl bg-[var(--gold-500)] px-4 py-2.5 text-sm font-bold leading-5 text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)] md:col-span-2 lg:col-span-1"
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           <span>

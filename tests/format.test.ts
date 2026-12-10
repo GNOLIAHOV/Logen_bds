@@ -9,6 +9,7 @@ import {
   convertPriceInputUnit,
   applyBrandName,
   buildGmailComposeUrl,
+  getNextSlideIndex,
 } from "@/lib/format";
 
 describe("formatPriceMillion", () => {
@@ -93,5 +94,16 @@ describe("buildGmailComposeUrl", () => {
       "https://mail.google.com/mail/?view=cm&fs=1&to=logen.development%40gmail.com&su=T%C6%B0+v%E1%BA%A5n+d%E1%BB%B1+%C3%A1n",
     );
     expect(buildGmailComposeUrl("   ")).toBe("");
+  });
+});
+
+describe("getNextSlideIndex", () => {
+  it("wraps slide indices forward, backward, and on empty/single totals", () => {
+    expect(getNextSlideIndex(0, 1, 4)).toBe(1);
+    expect(getNextSlideIndex(3, 1, 4)).toBe(0);
+    expect(getNextSlideIndex(0, -1, 4)).toBe(3);
+    expect(getNextSlideIndex(1, -3, 4)).toBe(2);
+    expect(getNextSlideIndex(0, 1, 0)).toBe(0);
+    expect(getNextSlideIndex(2, 1, 1)).toBe(0);
   });
 });

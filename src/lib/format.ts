@@ -150,6 +150,17 @@ export function buildGmailComposeUrl(email: string, subject?: string): string {
   return `https://mail.google.com/mail/?${params.toString()}`;
 }
 
+export function getNextSlideIndex(
+  current: number,
+  delta: number,
+  total: number,
+): number {
+  if (!Number.isFinite(total) || total <= 0) return 0;
+  const safeTotal = Math.floor(total);
+  const safeCurrent = ((Math.trunc(current) % safeTotal) + safeTotal) % safeTotal;
+  return (((safeCurrent + Math.trunc(delta)) % safeTotal) + safeTotal) % safeTotal;
+}
+
 export const TRANSACTION_LABELS: Record<string, string> = {
   BUY: "Mua bán",
   RENT: "Cho thuê",
