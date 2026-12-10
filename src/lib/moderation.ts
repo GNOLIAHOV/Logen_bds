@@ -20,7 +20,7 @@ export const MODERATION_ISSUES: readonly ModerationIssueOption[] = [
   {
     id: "UNCLEAR_ADDRESS",
     shortLabel: "Địa chỉ, số nhà chưa rõ",
-    label: "Địa chỉ cụ thể, số nhà, block hoặc phân khu chưa rõ ràng",
+    label: "Địa chỉ cụ thể, số nhà, tòa nhà hoặc phân khu chưa rõ ràng",
   },
   {
     id: "PRICE_AREA_MISMATCH",

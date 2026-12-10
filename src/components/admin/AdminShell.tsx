@@ -102,10 +102,16 @@ export function AdminShell({
     )?.title || `Quản trị ${brandName}`;
 
   const handleLogout = async () => {
-    await fetch("/api/admin/auth/logout", { method: "POST" });
-    toast.info("Đã đăng xuất khỏi cổng quản trị.");
-    router.push("/admin/login");
-    router.refresh();
+    try {
+      await fetch("/api/admin/auth/logout", { method: "POST" });
+      toast.info("Đã đăng xuất khỏi cổng quản trị.");
+    } catch {
+      toast.error("Không thể kết nối khi đăng xuất.");
+    } finally {
+      setMobileNavOpen(false);
+      router.push("/admin/login");
+      router.refresh();
+    }
   };
 
   const renderLinks = () => (
@@ -193,7 +199,7 @@ export function AdminShell({
               className="flex flex-1 whitespace-nowrap items-center justify-center gap-1.5 rounded-full bg-white/10 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--danger-700)]"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Thoát</span>
+              <span>Đăng xuất</span>
             </button>
           </div>
         </div>
@@ -248,26 +254,36 @@ export function AdminShell({
           </header>
 
           {mobileNavOpen && (
-            <div id="admin-mobile-nav" className="bg-[var(--navy-950)] p-4 text-white shadow-lg">
-              {renderLinks()}
-              <div className="mt-4 flex gap-2 border-t border-white/10 pt-3">
-                <Link
-                  href="/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 whitespace-nowrap rounded-full bg-white/10 py-2 text-center text-xs font-semibold"
-                >
-                  Xem web
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="flex-1 whitespace-nowrap rounded-full bg-white/10 py-2 text-xs font-semibold"
-                >
-                  Đăng xuất
-                </button>
+            <>
+              <div
+                className="fixed inset-0 top-[57px] z-10 bg-black/40 lg:hidden"
+                aria-hidden="true"
+                onClick={() => setMobileNavOpen(false)}
+              />
+              <div
+                id="admin-mobile-nav"
+                className="relative z-20 max-h-[calc(100dvh-57px)] overflow-y-auto bg-[var(--navy-950)] p-4 text-white shadow-lg"
+              >
+                {renderLinks()}
+                <div className="mt-4 flex gap-2 border-t border-white/10 pt-3">
+                  <Link
+                    href="/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 whitespace-nowrap rounded-full bg-white/10 py-2 text-center text-xs font-semibold"
+                  >
+                    Xem web
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex-1 whitespace-nowrap rounded-full bg-white/10 py-2 text-xs font-semibold"
+                  >
+                    Đăng xuất
+                  </button>
+                </div>
               </div>
-            </div>
+            </>
           )}
         </div>
 

@@ -283,7 +283,8 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
                 autoComplete="new-password"
                 value={forgotNewPassword}
                 onChange={(e) => setForgotNewPassword(e.target.value)}
-                className="mt-1.5 h-11 px-3.5 text-sm"
+                wrapperClassName="mt-1.5"
+                className="h-11 px-3.5 text-sm"
               />
             </div>
 
@@ -298,7 +299,8 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
                 autoComplete="new-password"
                 value={forgotConfirmPassword}
                 onChange={(e) => setForgotConfirmPassword(e.target.value)}
-                className="mt-1.5 h-11 px-3.5 text-sm"
+                wrapperClassName="mt-1.5"
+                className="h-11 px-3.5 text-sm"
               />
               {forgotMismatch && (
                 <p className="mt-1 text-xs font-medium text-[var(--danger-700)]">
@@ -413,7 +415,8 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
-          className="mt-1.5 h-11 px-3.5 text-sm"
+          wrapperClassName="mt-1.5"
+          className="h-11 px-3.5 text-sm"
         />
       </div>
 

@@ -11,7 +11,13 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
-import { ADMIN_BTN_GOLD, ADMIN_BTN_PRIMARY, ADMIN_BTN_SECONDARY, ADMIN_CARD, ADMIN_INPUT } from "@/components/admin/AdminPageHeader";
+import {
+  ADMIN_BTN_GOLD,
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_CARD,
+  ADMIN_INPUT,
+} from "@/components/admin/AdminPageHeader";
 import { PasswordInput } from "@/components/admin/PasswordInput";
 import { formatCountdown } from "@/lib/format";
 import type { EmailTransportSummary } from "@/lib/mailer";
@@ -245,13 +251,13 @@ export function AdminSecuritySection({
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 sm:flex-row sm:items-start sm:justify-between">
+      <div className={`${ADMIN_CARD} flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between`}>
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--navy-900)] text-[var(--gold-400)]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--navy-900)] text-[var(--gold-400)]">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="font-display text-lg font-bold text-[var(--navy-900)]">
+            <h2 className="font-display text-lg font-semibold text-[var(--navy-900)]">
               Tài khoản quản trị
             </h2>
             <p className="mt-0.5 text-xs text-[var(--ink-600)]">
@@ -259,12 +265,12 @@ export function AdminSecuritySection({
             </p>
             {!emailTransport.configured && (
               <div className="mt-1.5 space-y-1 text-xs text-[var(--ink-600)]">
-                <p>Chưa bật gửi mail thật, mã hiện cục bộ.</p>
+                <p>Chưa bật gửi email thật, mã hiện cục bộ.</p>
                 <details className="group">
                   <summary className="cursor-pointer font-semibold text-[var(--navy-900)] hover:underline">
                     Cách bật gửi Gmail
                   </summary>
-                  <p className="mt-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-2 text-xs text-[var(--ink-700)]">
+                  <p className="mt-1.5 rounded-2xl bg-[var(--surface-bg)] px-3.5 py-2.5 text-xs text-[var(--ink-700)]">
                     Mở tệp <code className="font-mono">.env</code> và điền{" "}
                     <code className="font-mono">GMAIL_USER</code> +{" "}
                     <code className="font-mono">GMAIL_APP_PASSWORD</code> (mật khẩu ứng dụng 16 ký tự từ Google), hoặc dùng{" "}
@@ -343,7 +349,8 @@ export function AdminSecuritySection({
                   autoComplete="current-password"
                   value={pwCurrentPassword}
                   onChange={(e) => setPwCurrentPassword(e.target.value)}
-                  className="mt-1.5 h-10 px-3 text-sm"
+                  wrapperClassName="mt-1.5"
+                  className="h-10 px-3 text-sm"
                 />
               </div>
 
@@ -416,7 +423,8 @@ export function AdminSecuritySection({
                     autoComplete="new-password"
                     value={pwNewPassword}
                     onChange={(e) => setPwNewPassword(e.target.value)}
-                    className="mt-1.5 h-10 px-3 text-sm"
+                    wrapperClassName="mt-1.5"
+                    className="h-10 px-3 text-sm"
                   />
                 </div>
                 <div>
@@ -430,7 +438,8 @@ export function AdminSecuritySection({
                     autoComplete="new-password"
                     value={pwConfirmPassword}
                     onChange={(e) => setPwConfirmPassword(e.target.value)}
-                    className="mt-1.5 h-10 px-3 text-sm"
+                    wrapperClassName="mt-1.5"
+                    className="h-10 px-3 text-sm"
                   />
                   {pwMismatch && (
                     <p className="mt-1 text-xs font-medium text-[var(--danger-700)]">
@@ -537,7 +546,8 @@ export function AdminSecuritySection({
                   autoComplete="current-password"
                   value={emailCurrentPassword}
                   onChange={(e) => setEmailCurrentPassword(e.target.value)}
-                  className="mt-1.5 h-10 px-3 text-sm"
+                  wrapperClassName="mt-1.5"
+                  className="h-10 px-3 text-sm"
                 />
               </div>
 

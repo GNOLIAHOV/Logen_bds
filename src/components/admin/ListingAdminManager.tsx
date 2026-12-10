@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Search, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { AdminConfirmDialog } from "@/components/admin/AdminConfirmDialog";
 import {
   ADMIN_BTN_PRIMARY,
-  ADMIN_BTN_SECONDARY,
+  ADMIN_BTN_SECONDARY_SM,
   ADMIN_CARD,
   ADMIN_SELECT,
+  ADMIN_SELECT_SM,
+  ADMIN_SURFACE,
   AdminPageHeader,
 } from "@/components/admin/AdminPageHeader";
 import { ListingFormModal } from "@/components/admin/ListingFormModal";
@@ -48,6 +51,9 @@ export function ListingAdminManager({
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [patchingId, setPatchingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Form states
   const [title, setTitle] = useState("");
@@ -159,34 +165,54 @@ export function ListingAdminManager({
       }
       setModalOpen(false);
       router.refresh();
+    } catch {
+      toast.error("Không thể kết nối máy chủ. Vui lòng thử lại.");
     } finally {
       setSaving(false);
     }
   };
 
   const quickPatch = async (id: string, patch: Record<string, unknown>, okText: string) => {
-    const res = await fetch(`/api/admin/listings/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(patch),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      toast.error(data.error || "Lỗi cập nhật.");
-      return;
+    setPatchingId(id);
+    try {
+      const res = await fetch(`/api/admin/listings/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Lỗi cập nhật.");
+        return;
+      }
+      setItems((prev) => prev.map((x) => (x.id === id ? { ...x, ...data.item } : x)));
+      toast.success(okText);
+      router.refresh();
+    } catch {
+      toast.error("Không thể kết nối máy chủ.");
+    } finally {
+      setPatchingId(null);
     }
-    setItems((prev) => prev.map((x) => (x.id === id ? { ...x, ...data.item } : x)));
-    toast.success(okText);
-    router.refresh();
   };
 
-  const handleDelete = async (id: string, itemTitle: string) => {
-    if (!window.confirm(`Xóa vĩnh viễn tin "${itemTitle}"?`)) return;
-    const res = await fetch(`/api/admin/listings/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setItems((prev) => prev.filter((x) => x.id !== id));
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/listings/${deleteTarget.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "Không thể xóa sản phẩm.");
+        return;
+      }
+      setItems((prev) => prev.filter((x) => x.id !== deleteTarget.id));
       toast.success("Đã xóa sản phẩm.");
+      setDeleteTarget(null);
       router.refresh();
+    } catch {
+      toast.error("Không thể kết nối máy chủ.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -238,162 +264,38 @@ export function ListingAdminManager({
         </select>
       </div>
 
-      {/* Mobile Cards (<768px) */}
-      <div className="space-y-3 md:hidden">
-        {filtered.map((item) => (
-          <article key={item.id} className={`space-y-3 ${ADMIN_CARD} p-4`}>
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="font-semibold text-[var(--navy-900)]">{item.title}</p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-600)]">
-                  <span>{item.code}</span>
-                  {item.source === "OWNER_SUBMISSION" && (
-                    <span className="rounded bg-[var(--gold-100)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--navy-900)]">
-                      Khách gửi
-                    </span>
-                  )}
-                  <span>{TRANSACTION_LABELS[item.transactionType]}</span>
-                  <span>{item.areaSqm} m²</span>
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label={item.featured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"}
-                onClick={() =>
-                  quickPatch(
-                    item.id,
-                    { featured: !item.featured },
-                    item.featured ? "Đã bỏ nổi bật." : "Đã đánh dấu nổi bật.",
-                  )
-                }
-                className={`shrink-0 rounded-full p-1.5 ${
-                  item.featured
-                    ? "bg-[var(--gold-100)] text-[var(--gold-600)]"
-                    : "text-[var(--ink-400)] hover:bg-[var(--surface-muted)]"
-                }`}
-              >
-                <Star className={`h-4 w-4 ${item.featured ? "fill-current" : ""}`} />
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-[var(--ink-700)]">
-                {item.district}, {item.region}
-              </span>
-              <span className="font-bold text-[var(--navy-900)]">
-                {formatPriceMillion(item.priceMillion, item.transactionType)}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-              <select
-                aria-label={`Trạng thái của ${item.code}`}
-                value={item.status}
-                onChange={(e) =>
-                  quickPatch(item.id, { status: e.target.value }, "Đã cập nhật trạng thái.")
-                }
-                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-2.5 py-1.5 text-xs font-medium leading-4"
-              >
-                {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
-                  <option key={k} value={k}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-
-              <div className="flex items-center gap-2">
-                <Link
-                  href={`/san-pham/${item.slug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
-                >
-                  Xem
-                </Link>
-                {item.source === "OWNER_SUBMISSION" ? (
-                  <Link
-                    href={`/admin/duyet-tin?id=${item.id}`}
-                    className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
-                  >
-                    Xem & duyệt
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => openEdit(item)}
-                    className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
-                  >
-                    Sửa
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => handleDelete(item.id, item.title)}
-                  aria-label={`Xóa ${item.title}`}
-                  className="rounded-full p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      {/* Desktop Table (>=768px) */}
-      <div className="hidden overflow-x-auto rounded-3xl bg-[var(--surface-card)] shadow-sm md:block">
-        <table className="w-full min-w-[780px] border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-slate)]/60 text-xs text-[var(--ink-600)]">
-              <th className="p-3.5">Mã / Sản phẩm</th>
-              <th className="whitespace-nowrap p-3.5">Khu vực</th>
-              <th className="whitespace-nowrap p-3.5">Giá</th>
-              <th className="whitespace-nowrap p-3.5">Trạng thái</th>
-              <th className="whitespace-nowrap p-3.5">Nổi bật</th>
-              <th className="whitespace-nowrap p-3.5 text-right">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border-subtle)]">
+      {filtered.length === 0 ? (
+        <div className={`${ADMIN_CARD} py-12 text-center`}>
+          <p className="text-sm font-semibold text-[var(--navy-900)]">
+            Không tìm thấy sản phẩm phù hợp.
+          </p>
+          <p className="mt-1 text-xs text-[var(--ink-600)]">
+            Thử đổi từ khóa tìm kiếm hoặc chọn trạng thái khác.
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Mobile Cards (<768px) */}
+          <div className="space-y-3 md:hidden">
             {filtered.map((item) => (
-              <tr key={item.id} className="hover:bg-[var(--surface-bg)]/50">
-                <td className="p-3.5">
-                  <p className="font-semibold text-[var(--navy-900)]">{item.title}</p>
-                  <p className="flex flex-wrap items-center gap-x-2.5 text-xs text-[var(--ink-600)]">
-                    <span>{item.code}</span>
-                    {item.source === "OWNER_SUBMISSION" && (
-                      <span className="rounded bg-[var(--gold-100)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--navy-900)]">
-                        Khách gửi
-                      </span>
-                    )}
-                    <span>{TRANSACTION_LABELS[item.transactionType]}</span>
-                    <span>{item.areaSqm} m²</span>
-                  </p>
-                </td>
-                <td className="whitespace-nowrap p-3.5 text-xs text-[var(--ink-700)]">
-                  {item.district}, {item.region}
-                </td>
-                <td className="whitespace-nowrap p-3.5 font-semibold text-[var(--navy-900)]">
-                  {formatPriceMillion(item.priceMillion, item.transactionType)}
-                </td>
-                <td className="whitespace-nowrap p-3.5">
-                  <select
-                    aria-label={`Trạng thái của ${item.code}`}
-                    value={item.status}
-                    onChange={(e) =>
-                      quickPatch(item.id, { status: e.target.value }, "Đã cập nhật trạng thái.")
-                    }
-                    className="whitespace-nowrap rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 py-1.5 text-xs font-medium leading-4"
-                  >
-                    {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
-                      <option key={k} value={k}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td className="p-3.5">
+              <article key={item.id} className={`${ADMIN_SURFACE} space-y-3 p-4`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[var(--navy-900)]">{item.title}</p>
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-600)]">
+                      <span>{item.code}</span>
+                      {item.source === "OWNER_SUBMISSION" && (
+                        <span className="rounded-full bg-[var(--gold-100)] px-2 py-0.5 text-[11px] font-semibold text-[var(--navy-900)]">
+                          Khách gửi
+                        </span>
+                      )}
+                      <span>{TRANSACTION_LABELS[item.transactionType]}</span>
+                      <span>{item.areaSqm} m²</span>
+                    </p>
+                  </div>
                   <button
                     type="button"
+                    disabled={patchingId === item.id}
                     aria-label={item.featured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"}
                     onClick={() =>
                       quickPatch(
@@ -402,7 +304,7 @@ export function ListingAdminManager({
                         item.featured ? "Đã bỏ nổi bật." : "Đã đánh dấu nổi bật.",
                       )
                     }
-                    className={`rounded-full p-1.5 ${
+                    className={`shrink-0 rounded-full p-1.5 disabled:opacity-50 ${
                       item.featured
                         ? "bg-[var(--gold-100)] text-[var(--gold-600)]"
                         : "text-[var(--ink-400)] hover:bg-[var(--surface-muted)]"
@@ -410,21 +312,55 @@ export function ListingAdminManager({
                   >
                     <Star className={`h-4 w-4 ${item.featured ? "fill-current" : ""}`} />
                   </button>
-                </td>
-                <td className="whitespace-nowrap p-3.5 text-right">
-                  <div className="inline-flex items-center gap-2 whitespace-nowrap">
-                    <Link
-                      href={`/san-pham/${item.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[var(--ink-700)]">
+                    {item.district}, {item.region}
+                  </span>
+                  <span className="font-bold text-[var(--navy-900)]">
+                    {formatPriceMillion(item.priceMillion, item.transactionType)}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+                  {item.source === "OWNER_SUBMISSION" ? (
+                    <span className="rounded-full bg-[var(--surface-muted)] px-3 py-1 text-xs font-semibold text-[var(--navy-900)]">
+                      {LISTING_STATUS_LABELS[item.status] || item.status}
+                    </span>
+                  ) : (
+                    <select
+                      aria-label={`Trạng thái của ${item.code}`}
+                      disabled={patchingId === item.id}
+                      value={item.status}
+                      onChange={(e) =>
+                        quickPatch(item.id, { status: e.target.value }, "Đã cập nhật trạng thái.")
+                      }
+                      className={`${ADMIN_SELECT_SM} disabled:opacity-50`}
                     >
-                      Xem
-                    </Link>
+                      {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  <div className="flex items-center gap-2">
+                    {item.status === "PUBLISHED" && (
+                      <Link
+                        href={`/san-pham/${item.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                      >
+                        Xem
+                      </Link>
+                    )}
                     {item.source === "OWNER_SUBMISSION" ? (
                       <Link
                         href={`/admin/duyet-tin?id=${item.id}`}
-                        className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
+                        className={ADMIN_BTN_SECONDARY_SM}
                       >
                         Xem & duyệt
                       </Link>
@@ -432,26 +368,149 @@ export function ListingAdminManager({
                       <button
                         type="button"
                         onClick={() => openEdit(item)}
-                        className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
+                        className={ADMIN_BTN_SECONDARY_SM}
                       >
                         Sửa
                       </button>
                     )}
                     <button
                       type="button"
-                      onClick={() => handleDelete(item.id, item.title)}
+                      onClick={() => setDeleteTarget({ id: item.id, title: item.title })}
                       aria-label={`Xóa ${item.title}`}
                       className="rounded-full p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
-                </td>
-              </tr>
+                </div>
+              </article>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </div>
+
+          {/* Desktop Table (>=768px) */}
+          <div className={`hidden overflow-x-auto ${ADMIN_SURFACE} md:block`}>
+            <table className="w-full min-w-[780px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-slate)]/60 text-xs text-[var(--ink-600)]">
+                  <th className="p-3.5">Mã / Sản phẩm</th>
+                  <th className="whitespace-nowrap p-3.5">Khu vực</th>
+                  <th className="whitespace-nowrap p-3.5">Giá</th>
+                  <th className="whitespace-nowrap p-3.5">Trạng thái</th>
+                  <th className="whitespace-nowrap p-3.5">Nổi bật</th>
+                  <th className="whitespace-nowrap p-3.5 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {filtered.map((item) => (
+                  <tr key={item.id} className="hover:bg-[var(--surface-bg)]/50">
+                    <td className="p-3.5">
+                      <p className="font-semibold text-[var(--navy-900)]">{item.title}</p>
+                      <p className="flex flex-wrap items-center gap-x-2.5 text-xs text-[var(--ink-600)]">
+                        <span>{item.code}</span>
+                        {item.source === "OWNER_SUBMISSION" && (
+                          <span className="rounded-full bg-[var(--gold-100)] px-2 py-0.5 text-[11px] font-semibold text-[var(--navy-900)]">
+                            Khách gửi
+                          </span>
+                        )}
+                        <span>{TRANSACTION_LABELS[item.transactionType]}</span>
+                        <span>{item.areaSqm} m²</span>
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap p-3.5 text-xs text-[var(--ink-700)]">
+                      {item.district}, {item.region}
+                    </td>
+                    <td className="whitespace-nowrap p-3.5 font-semibold text-[var(--navy-900)]">
+                      {formatPriceMillion(item.priceMillion, item.transactionType)}
+                    </td>
+                    <td className="whitespace-nowrap p-3.5">
+                      {item.source === "OWNER_SUBMISSION" ? (
+                        <span className="rounded-full bg-[var(--surface-muted)] px-3 py-1 text-xs font-semibold text-[var(--navy-900)]">
+                          {LISTING_STATUS_LABELS[item.status] || item.status}
+                        </span>
+                      ) : (
+                        <select
+                          aria-label={`Trạng thái của ${item.code}`}
+                          disabled={patchingId === item.id}
+                          value={item.status}
+                          onChange={(e) =>
+                            quickPatch(item.id, { status: e.target.value }, "Đã cập nhật trạng thái.")
+                          }
+                          className={`${ADMIN_SELECT_SM} whitespace-nowrap disabled:opacity-50`}
+                        >
+                          {Object.entries(LISTING_STATUS_LABELS).map(([k, label]) => (
+                            <option key={k} value={k}>
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                    </td>
+                    <td className="p-3.5">
+                      <button
+                        type="button"
+                        disabled={patchingId === item.id}
+                        aria-label={item.featured ? "Bỏ nổi bật" : "Đánh dấu nổi bật"}
+                        onClick={() =>
+                          quickPatch(
+                            item.id,
+                            { featured: !item.featured },
+                            item.featured ? "Đã bỏ nổi bật." : "Đã đánh dấu nổi bật.",
+                          )
+                        }
+                        className={`rounded-full p-1.5 disabled:opacity-50 ${
+                          item.featured
+                            ? "bg-[var(--gold-100)] text-[var(--gold-600)]"
+                            : "text-[var(--ink-400)] hover:bg-[var(--surface-muted)]"
+                        }`}
+                      >
+                        <Star className={`h-4 w-4 ${item.featured ? "fill-current" : ""}`} />
+                      </button>
+                    </td>
+                    <td className="whitespace-nowrap p-3.5 text-right">
+                      <div className="inline-flex items-center gap-2 whitespace-nowrap">
+                        {item.status === "PUBLISHED" && (
+                          <Link
+                            href={`/san-pham/${item.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                          >
+                            Xem
+                          </Link>
+                        )}
+                        {item.source === "OWNER_SUBMISSION" ? (
+                          <Link
+                            href={`/admin/duyet-tin?id=${item.id}`}
+                            className={ADMIN_BTN_SECONDARY_SM}
+                          >
+                            Xem & duyệt
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openEdit(item)}
+                            className={ADMIN_BTN_SECONDARY_SM}
+                          >
+                            Sửa
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ id: item.id, title: item.title })}
+                          aria-label={`Xóa ${item.title}`}
+                          className="rounded-full p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       <ListingFormModal
         open={modalOpen}
@@ -495,6 +554,16 @@ export function ListingAdminManager({
         setFeatured={setFeatured}
         onClose={() => setModalOpen(false)}
         onSubmit={handleSave}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Xóa sản phẩm"
+        description={`Xóa vĩnh viễn tin "${deleteTarget?.title || ""}"? Thao tác này không thể hoàn tác.`}
+        confirmLabel="Xóa sản phẩm"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
       />
     </div>
   );

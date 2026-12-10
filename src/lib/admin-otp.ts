@@ -290,7 +290,7 @@ export async function issueAdminOtpChallenge(params: {
       deliveryChannel: "LOCAL_PREVIEW",
       devOtpPreview: code,
       message:
-        "Chưa kết nối hộp thư gửi mail thật, mã 6 số hiển thị bên dưới để kiểm thử.",
+        "Chưa kết nối hộp thư gửi email thật, mã 6 số hiển thị bên dưới để kiểm thử.",
     };
   }
 

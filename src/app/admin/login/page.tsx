@@ -30,11 +30,10 @@ export default async function AdminLoginPage({
     getSiteSettings(),
     searchParams,
   ]);
-  if (admin) {
-    redirect("/admin");
-  }
-
   const nextPath = sanitizeAdminNextPath(typeof sp.next === "string" ? sp.next : null);
+  if (admin) {
+    redirect(nextPath);
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--surface-bg)] px-4 py-10">

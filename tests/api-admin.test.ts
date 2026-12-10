@@ -6,6 +6,8 @@ import { POST as requestPasswordOtp } from "@/app/api/admin/auth/password/reques
 import { POST as changePassword } from "@/app/api/admin/auth/password/route";
 import { GET as getAdminSettings } from "@/app/api/admin/settings/route";
 import { PATCH as patchAdminListing } from "@/app/api/admin/listings/[id]/route";
+import { DELETE as deleteAdminArticle } from "@/app/api/admin/articles/[id]/route";
+import { DELETE as deleteAdminLead } from "@/app/api/admin/leads/[id]/route";
 import { SESSION_COOKIE_NAME } from "@/lib/session-token";
 import { hashPassword } from "@/lib/password";
 
@@ -102,6 +104,36 @@ describe("Admin API routes", () => {
     const updated = await patchRes.json();
     expect(updated.item.status).toBe("PUBLISHED");
     expect(updated.item.publishedAt).toBeTruthy();
+  });
+
+  it("returns 404 when deleting non-existent article or lead IDs", async () => {
+    const loginRes = await adminLogin(
+      new Request("http://localhost/api/admin/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.8.1" },
+        body: JSON.stringify({ email: adminEmail, password: adminPassword }),
+      }),
+    );
+    expect(loginRes.status).toBe(200);
+    const cookie = extractCookie(loginRes.headers.get("set-cookie"));
+
+    const articleRes = await deleteAdminArticle(
+      new Request("http://localhost/api/admin/articles/non-existent-id", {
+        method: "DELETE",
+        headers: { cookie },
+      }),
+      { params: Promise.resolve({ id: "non-existent-id" }) },
+    );
+    expect(articleRes.status).toBe(404);
+
+    const leadRes = await deleteAdminLead(
+      new Request("http://localhost/api/admin/leads/non-existent-id", {
+        method: "DELETE",
+        headers: { cookie },
+      }),
+      { params: Promise.resolve({ id: "non-existent-id" }) },
+    );
+    expect(leadRes.status).toBe(404);
   });
 
   it("revokes old session cookies immediately when Admin changes password via 2-step OTP", async () => {

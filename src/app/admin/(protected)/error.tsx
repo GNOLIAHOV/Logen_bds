@@ -1,6 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_CARD,
+} from "@/components/admin/AdminPageHeader";
 
 export default function AdminError({
   reset,
@@ -9,25 +14,22 @@ export default function AdminError({
   reset: () => void;
 }) {
   return (
-    <div className="mx-auto max-w-lg rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-8 text-center">
-      <h1 className="font-display text-xl font-bold text-[var(--navy-900)]">
+    <div className={`${ADMIN_CARD} mx-auto max-w-lg p-8 text-center sm:p-8`}>
+      <h1 className="font-display text-xl font-semibold text-[var(--navy-900)]">
         Không thể tải dữ liệu quản trị
       </h1>
       <p className="mt-2 text-sm text-[var(--ink-600)]">
         Vui lòng thử tải lại mục này hoặc quay về trang tổng quan.
       </p>
-      <div className="mt-5 flex justify-center gap-3">
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
         <button
           type="button"
           onClick={reset}
-          className="rounded-xl bg-[var(--navy-900)] px-4 py-2 text-sm font-semibold text-white"
+          className={ADMIN_BTN_PRIMARY}
         >
           Thử lại
         </button>
-        <Link
-          href="/admin"
-          className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-sm font-semibold text-[var(--ink-700)]"
-        >
+        <Link href="/admin" className={ADMIN_BTN_SECONDARY}>
           Về tổng quan
         </Link>
       </div>

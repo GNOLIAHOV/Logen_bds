@@ -173,8 +173,8 @@ export const adminListingSchema = z.object({
   orientation: z.string().trim().optional().default(""),
   legalStatus: z.string().trim().min(2),
   description: z.string().trim().optional().default(""),
-  images: z.array(z.string()).max(12).default([]),
-  privateDocImages: z.array(z.string()).max(8).default([]),
+  images: z.array(safePublicImageSchema).max(12).default([]),
+  privateDocImages: z.array(safePrivateDocKeySchema).max(8).default([]),
   status: z.enum([
     "DRAFT",
     "PENDING",
@@ -275,7 +275,7 @@ export const adminProjectSchema = z.object({
         bedrooms: z.number().int().min(0),
         areaSqm: z.number().positive(),
         priceHint: z.string(),
-        image: z.string(),
+        image: safePublicImageSchema.or(z.literal("")),
         notes: z.string().optional().default(""),
       }),
     )
@@ -290,7 +290,7 @@ export const adminProjectSchema = z.object({
       }),
     )
     .default([]),
-  images: z.array(z.string()).default([]),
+  images: z.array(safePublicImageSchema).default([]),
   featured: z.boolean().default(false),
   sortOrder: z.coerce.number().int().default(0),
 });
@@ -301,7 +301,7 @@ export const adminArticleSchema = z.object({
   category: z.enum(["THI_TRUONG", "PHAP_LY", "KINH_NGHIEM"]),
   excerpt: z.string().trim().min(10, "Tóm tắt tối thiểu 10 ký tự."),
   content: z.string().trim().min(20, "Nội dung tối thiểu 20 ký tự."),
-  coverImage: z.string().trim().min(1),
+  coverImage: safePublicImageSchema,
   readingMinutes: z.coerce.number().int().min(1).max(60).default(4),
   featured: z.boolean().default(false),
   status: z.enum(["DRAFT", "PUBLISHED"]).default("PUBLISHED"),

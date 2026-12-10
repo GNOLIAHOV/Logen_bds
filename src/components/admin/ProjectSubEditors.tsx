@@ -3,11 +3,12 @@
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { ADMIN_BTN_SECONDARY_SM } from "@/components/admin/AdminPageHeader";
 
 const FIELD_INPUT_CLASS =
-  "h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 text-sm text-[var(--ink-900)] outline-none transition-colors focus:border-[var(--navy-900)]";
+  "h-10 w-full rounded-xl bg-[var(--surface-bg)] px-3.5 text-sm text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]";
 const FIELD_TEXTAREA_CLASS =
-  "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm text-[var(--ink-900)] outline-none transition-colors focus:border-[var(--navy-900)]";
+  "w-full rounded-xl bg-[var(--surface-bg)] p-3.5 text-sm text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]";
 
 export interface CommuteItem {
   destination: string;
@@ -76,7 +77,7 @@ export function CommuteTimesEditor({
   setCommuteTimes,
 }: CommuteTimesEditorProps) {
   return (
-    <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
+    <div className="space-y-3 rounded-2xl bg-[var(--surface-bg)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h4 className="text-sm font-semibold text-[var(--navy-900)]">
@@ -91,7 +92,7 @@ export function CommuteTimesEditor({
           onClick={() =>
             setCommuteTimes((prev) => [...prev, { destination: "", duration: "" }])
           }
-          className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--surface-muted)]"
+          className={`${ADMIN_BTN_SECONDARY_SM} bg-[var(--surface-card)] shadow-sm`}
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Thêm điểm đến</span>
@@ -99,15 +100,15 @@ export function CommuteTimesEditor({
       </div>
 
       {commuteTimes.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-5 text-center text-xs text-[var(--ink-600)]">
+        <div className="rounded-2xl bg-[var(--surface-card)] px-4 py-5 text-center text-xs text-[var(--ink-600)]">
           Chưa có điểm đến nào. Bấm nút Thêm điểm đến để bổ sung thông tin kết nối.
         </div>
       ) : (
         <div className="space-y-3">
           {commuteTimes.map((item, idx) => (
             <div
-              key={idx}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3.5"
+              key={`commute-${idx}`}
+              className="rounded-2xl bg-[var(--surface-card)] p-4 shadow-sm"
             >
               <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
                 <span className="text-xs font-semibold text-[var(--navy-900)]">
@@ -119,7 +120,7 @@ export function CommuteTimesEditor({
                     setCommuteTimes((prev) => prev.filter((_, i) => i !== idx))
                   }
                   aria-label={`Xóa điểm đến ${idx + 1}`}
-                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Xóa</span>
@@ -216,7 +217,7 @@ export function FloorplansTimelineEditor({
 
   return (
     <div className="space-y-5">
-      <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
+      <div className="space-y-3 rounded-2xl bg-[var(--surface-bg)] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="text-sm font-semibold text-[var(--navy-900)]">
@@ -244,7 +245,7 @@ export function FloorplansTimelineEditor({
                 },
               ])
             }
-            className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--surface-muted)]"
+            className={`${ADMIN_BTN_SECONDARY_SM} bg-[var(--surface-card)] shadow-sm`}
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Thêm mặt bằng</span>
@@ -252,7 +253,7 @@ export function FloorplansTimelineEditor({
         </div>
 
         {floorplans.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-5 text-center text-xs text-[var(--ink-600)]">
+          <div className="rounded-2xl bg-[var(--surface-card)] px-4 py-5 text-center text-xs text-[var(--ink-600)]">
             Chưa có mặt bằng nào. Bấm nút Thêm mặt bằng để tạo mới.
           </div>
         ) : (
@@ -260,7 +261,7 @@ export function FloorplansTimelineEditor({
             {floorplans.map((fp, idx) => (
               <div
                 key={fp.id || idx}
-                className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
+                className="space-y-3 rounded-2xl bg-[var(--surface-card)] p-4 shadow-sm"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
                   <span className="text-xs font-semibold text-[var(--navy-900)]">
@@ -272,7 +273,7 @@ export function FloorplansTimelineEditor({
                       setFloorplans((prev) => prev.filter((_, i) => i !== idx))
                     }
                     aria-label={`Xóa mặt bằng ${idx + 1}`}
-                    className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                    className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Xóa</span>
@@ -389,13 +390,13 @@ export function FloorplansTimelineEditor({
                   />
                 </div>
 
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-3">
+                <div className="rounded-2xl bg-[var(--surface-bg)] p-3.5">
                   <label className="mb-2 block text-xs font-medium text-[var(--ink-700)]">
                     Ảnh sơ đồ mặt bằng
                   </label>
                   <div className="flex flex-wrap items-center gap-3">
                     {fp.image ? (
-                      <div className="h-[60px] w-20 shrink-0 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-muted)]">
+                      <div className="h-[60px] w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-muted)]">
                         <img
                           src={fp.image}
                           alt={fp.label || `Mặt bằng ${idx + 1}`}
@@ -403,7 +404,7 @@ export function FloorplansTimelineEditor({
                         />
                       </div>
                     ) : (
-                      <div className="flex h-[60px] w-20 shrink-0 items-center justify-center rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)] text-[11px] text-[var(--ink-600)]">
+                      <div className="flex h-[60px] w-20 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-card)] text-[11px] text-[var(--ink-600)]">
                         Chưa có ảnh
                       </div>
                     )}
@@ -425,7 +426,7 @@ export function FloorplansTimelineEditor({
                           type="button"
                           disabled={uploadingIdx === idx}
                           onClick={() => fileInputsRef.current[idx]?.click()}
-                          className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--surface-muted)] disabled:opacity-60"
+                          className={`${ADMIN_BTN_SECONDARY_SM} bg-[var(--surface-card)] shadow-sm`}
                         >
                           {uploadingIdx === idx ? (
                             <Loader2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -444,7 +445,7 @@ export function FloorplansTimelineEditor({
                                 ),
                               )
                             }
-                            className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                            className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-medium text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Xóa ảnh</span>
@@ -462,8 +463,8 @@ export function FloorplansTimelineEditor({
                             ),
                           );
                         }}
-                        placeholder="Hoặc dán đường dẫn ảnh (/uploads/…)"
-                        className="h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 text-xs text-[var(--ink-900)] outline-none transition-colors focus:border-[var(--navy-900)]"
+                        placeholder="Hoặc dán đường dẫn ảnh (/api/uploads/…)"
+                        className="h-9 w-full rounded-xl bg-[var(--surface-card)] px-3 text-xs text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
                       />
                     </div>
                   </div>
@@ -474,7 +475,7 @@ export function FloorplansTimelineEditor({
         )}
       </div>
 
-      <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
+      <div className="space-y-3 rounded-2xl bg-[var(--surface-bg)] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h4 className="text-sm font-semibold text-[var(--navy-900)]">
@@ -492,7 +493,7 @@ export function FloorplansTimelineEditor({
                 { phase: "", title: "", status: "UPCOMING", detail: "" },
               ])
             }
-            className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-1.5 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--surface-muted)]"
+            className={`${ADMIN_BTN_SECONDARY_SM} bg-[var(--surface-card)] shadow-sm`}
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Thêm mốc tiến độ</span>
@@ -500,15 +501,15 @@ export function FloorplansTimelineEditor({
         </div>
 
         {timeline.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 py-5 text-center text-xs text-[var(--ink-600)]">
+          <div className="rounded-2xl bg-[var(--surface-card)] px-4 py-5 text-center text-xs text-[var(--ink-600)]">
             Chưa có mốc tiến độ nào. Bấm nút Thêm mốc tiến độ để bổ sung lộ trình.
           </div>
         ) : (
           <div className="space-y-3">
             {timeline.map((step, idx) => (
               <div
-                key={idx}
-                className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4"
+                key={`timeline-${idx}`}
+                className="space-y-3 rounded-2xl bg-[var(--surface-card)] p-4 shadow-sm"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
                   <span className="text-xs font-semibold text-[var(--navy-900)]">
@@ -520,7 +521,7 @@ export function FloorplansTimelineEditor({
                       setTimeline((prev) => prev.filter((_, i) => i !== idx))
                     }
                     aria-label={`Xóa mốc tiến độ ${idx + 1}`}
-                    className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                    className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Xóa</span>

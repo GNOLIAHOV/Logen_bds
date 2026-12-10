@@ -5,13 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Phone, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { AdminConfirmDialog } from "@/components/admin/AdminConfirmDialog";
 import {
-  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_PRIMARY_SM,
   ADMIN_CARD,
   ADMIN_SELECT,
+  ADMIN_SELECT_SM,
   AdminPageHeader,
 } from "@/components/admin/AdminPageHeader";
-import { LEAD_STATUS_LABELS, LEAD_TYPE_LABELS } from "@/lib/format";
+import { formatDateVi, LEAD_STATUS_LABELS, LEAD_TYPE_LABELS } from "@/lib/format";
 
 export interface AdminLeadRecord {
   id: string;
@@ -43,6 +45,9 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
   const [notes, setNotes] = useState<Record<string, string>>(() =>
     Object.fromEntries(initialItems.map((i) => [i.id, i.adminNote || ""])),
   );
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; code: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     setItems(initialItems);
@@ -54,30 +59,48 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
     patch: { status?: string; adminNote?: string },
     msg: string,
   ) => {
-    const res = await fetch(`/api/admin/leads/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(patch),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      toast.error(data.error || "Lỗi cập nhật yêu cầu.");
-      return;
+    setSavingId(id);
+    try {
+      const res = await fetch(`/api/admin/leads/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Lỗi cập nhật yêu cầu.");
+        return;
+      }
+      setItems((prev) =>
+        prev.map((x) => (x.id === id ? { ...x, ...data.item, createdAt: x.createdAt } : x)),
+      );
+      toast.success(msg);
+      router.refresh();
+    } catch {
+      toast.error("Không thể kết nối máy chủ.");
+    } finally {
+      setSavingId(null);
     }
-    setItems((prev) =>
-      prev.map((x) => (x.id === id ? { ...x, ...data.item, createdAt: x.createdAt } : x)),
-    );
-    toast.success(msg);
-    router.refresh();
   };
 
-  const handleDelete = async (id: string) => {
-    if (!window.confirm("Xóa yêu cầu khách hàng này?")) return;
-    const res = await fetch(`/api/admin/leads/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setItems((prev) => prev.filter((x) => x.id !== id));
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/leads/${deleteTarget.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "Không thể xóa yêu cầu.");
+        return;
+      }
+      setItems((prev) => prev.filter((x) => x.id !== deleteTarget.id));
       toast.success("Đã xóa yêu cầu.");
+      setDeleteTarget(null);
       router.refresh();
+    } catch {
+      toast.error("Không thể kết nối máy chủ.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -126,7 +149,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
       />
 
       {filtered.length === 0 ? (
-        <div className={`${ADMIN_CARD} p-10 text-center text-sm text-[var(--ink-600)]`}>
+        <div className={`${ADMIN_CARD} py-10 text-center text-sm text-[var(--ink-600)] sm:py-12`}>
           Chưa có yêu cầu nào khớp bộ lọc.
         </div>
       ) : (
@@ -143,6 +166,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                       {lead.topic}
                     </span>
                     <span className="text-[var(--ink-600)]">{lead.code}</span>
+                    <span className="text-[var(--ink-400)]">{formatDateVi(lead.createdAt)}</span>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
@@ -201,11 +225,12 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                   <div className="flex items-center gap-2">
                     <select
                       aria-label={`Trạng thái xử lý ${lead.code}`}
+                      disabled={savingId === lead.id}
                       value={lead.status}
                       onChange={(e) =>
                         updateLead(lead.id, { status: e.target.value }, "Đã đổi trạng thái.")
                       }
-                      className="h-9 flex-1 rounded-xl bg-[var(--surface-bg)] px-3 text-xs font-semibold leading-4 text-[var(--navy-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
+                      className={`${ADMIN_SELECT_SM} flex-1 text-[var(--navy-900)] disabled:opacity-50`}
                     >
                       {Object.entries(LEAD_STATUS_LABELS).map(([k, l]) => (
                         <option key={k} value={k}>
@@ -215,9 +240,10 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                     </select>
                     <button
                       type="button"
-                      onClick={() => handleDelete(lead.id)}
+                      disabled={savingId === lead.id}
+                      onClick={() => setDeleteTarget({ id: lead.id, code: lead.code })}
                       aria-label={`Xóa yêu cầu ${lead.code}`}
-                      className="rounded-full p-2 text-[var(--danger-700)] transition-colors hover:bg-[var(--danger-100)]"
+                      className="rounded-full p-2 text-[var(--danger-700)] transition-colors hover:bg-[var(--danger-100)] disabled:opacity-50"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -235,6 +261,7 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                     />
                     <button
                       type="button"
+                      disabled={savingId === lead.id}
                       onClick={() =>
                         updateLead(
                           lead.id,
@@ -242,10 +269,10 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
                           "Đã lưu ghi chú.",
                         )
                       }
-                      className={`${ADMIN_BTN_PRIMARY} h-9 px-4 py-0 text-xs`}
+                      className={ADMIN_BTN_PRIMARY_SM}
                     >
                       <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Lưu</span>
+                      <span>{savingId === lead.id ? "Đang lưu…" : "Lưu"}</span>
                     </button>
                   </div>
                 </div>
@@ -254,6 +281,16 @@ export function LeadAdminManager({ initialItems }: LeadAdminManagerProps) {
           ))}
         </div>
       )}
+
+      <AdminConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Xóa yêu cầu khách hàng"
+        description={`Xóa yêu cầu ${deleteTarget?.code || ""}? Thao tác này không thể hoàn tác.`}
+        confirmLabel="Xóa yêu cầu"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
     </div>
   );
 }

@@ -35,6 +35,7 @@ export default async function AdminDashboardPage() {
       take: 5,
     }),
     prisma.lead.findMany({
+      where: { status: "NEW" },
       orderBy: { createdAt: "desc" },
       include: {
         project: { select: { name: true } },
@@ -89,7 +90,7 @@ export default async function AdminDashboardPage() {
         subtitle="Theo dõi tin chờ duyệt, khách liên hệ và danh mục đang mở."
         actions={
           <Link href="/admin/duyet-tin" className={ADMIN_BTN_GOLD}>
-            <span>Mở bàn duyệt tin</span>
+            <span>Xem tin chờ duyệt</span>
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         }
@@ -128,7 +129,7 @@ export default async function AdminDashboardPage() {
               href="/admin/duyet-tin"
               className="inline-flex whitespace-nowrap items-center gap-1 text-xs font-semibold text-[var(--gold-600)] hover:text-[var(--navy-900)]"
             >
-              <span>Mở bàn duyệt</span>
+              <span>Mở mục duyệt tin</span>
               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>

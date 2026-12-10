@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatPriceMillion } from "@/lib/format";
 
 interface PriceMillionInputProps {
@@ -46,47 +46,74 @@ export function PriceMillionInput({
     formatInputFromMillion(valueMillion, initialUnit(valueMillion, transactionType)),
   );
 
+  const lastEmittedRef = useRef<number | null>(valueMillion);
+  const prevTxTypeRef = useRef<string>(transactionType);
+
   useEffect(() => {
-    const nextUnit = initialUnit(valueMillion, transactionType);
-    setUnit(nextUnit);
-    setNegotiable(valueMillion === null || valueMillion <= 0);
-    setRawInput(formatInputFromMillion(valueMillion, nextUnit));
-  }, [valueMillion, transactionType]);
+    if (prevTxTypeRef.current !== transactionType) {
+      prevTxTypeRef.current = transactionType;
+      const nextUnit = initialUnit(valueMillion, transactionType);
+      setUnit(nextUnit);
+      if (!negotiable) {
+        setRawInput(formatInputFromMillion(valueMillion, nextUnit));
+      }
+      lastEmittedRef.current = valueMillion;
+      return;
+    }
+
+    if (valueMillion !== lastEmittedRef.current) {
+      lastEmittedRef.current = valueMillion;
+      const nextUnit = initialUnit(valueMillion, transactionType);
+      setUnit(nextUnit);
+      setNegotiable(valueMillion === null || valueMillion <= 0);
+      setRawInput(formatInputFromMillion(valueMillion, nextUnit));
+    }
+  }, [valueMillion, transactionType, negotiable]);
 
   const handleUnitSwitch = (target: "TY" | "TRIEU") => {
     if (target === unit) return;
     setUnit(target);
     if (negotiable || !rawInput.trim()) return;
-    const currentMillion = unit === "TY" ? Number(rawInput) * 1000 : Number(rawInput);
-    if (Number.isFinite(currentMillion) && currentMillion > 0) {
-      setRawInput(formatInputFromMillion(currentMillion, target));
-    }
+    const num = Number(rawInput);
+    if (!Number.isFinite(num) || num <= 0) return;
+    const currentMillion = unit === "TY" ? num * 1000 : num;
+    setRawInput(formatInputFromMillion(currentMillion, target));
   };
 
   const handleInputChange = (val: string) => {
     setRawInput(val);
     if (!val.trim()) {
+      lastEmittedRef.current = null;
       onChange(null);
       return;
     }
     const num = Number(val);
     if (!Number.isFinite(num) || num <= 0) {
+      lastEmittedRef.current = null;
       onChange(null);
       return;
     }
     setNegotiable(false);
     const million = unit === "TY" ? num * 1000 : num;
-    onChange(Math.round(million * 100) / 100);
+    const rounded = Math.round(million * 100) / 100;
+    lastEmittedRef.current = rounded;
+    onChange(rounded);
   };
 
   const toggleNegotiable = (checked: boolean) => {
     setNegotiable(checked);
     if (checked) {
+      lastEmittedRef.current = null;
       onChange(null);
     } else if (rawInput.trim()) {
       const num = Number(rawInput);
       if (Number.isFinite(num) && num > 0) {
-        onChange(unit === "TY" ? num * 1000 : num);
+        const rounded = Math.round((unit === "TY" ? num * 1000 : num) * 100) / 100;
+        lastEmittedRef.current = rounded;
+        onChange(rounded);
+      } else {
+        lastEmittedRef.current = null;
+        onChange(null);
       }
     }
   };
@@ -97,12 +124,12 @@ export function PriceMillionInput({
         <label className="text-xs font-semibold text-[var(--ink-900)]">
           {label} ({unit === "TY" ? "Tỷ VNĐ" : "Triệu VNĐ"})
         </label>
-        <div className="flex rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-0.5 text-[11px] font-semibold">
+        <div className="flex rounded-full bg-[var(--surface-bg)] p-0.5 text-[11px] font-semibold">
           <button
             type="button"
             onClick={() => handleUnitSwitch("TRIEU")}
-            className={`rounded px-2 py-0.5 ${
-              unit === "TRIEU" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)]"
+            className={`whitespace-nowrap rounded-full px-2.5 py-0.5 transition-colors ${
+              unit === "TRIEU" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)] hover:text-[var(--navy-900)]"
             }`}
           >
             Triệu
@@ -110,8 +137,8 @@ export function PriceMillionInput({
           <button
             type="button"
             onClick={() => handleUnitSwitch("TY")}
-            className={`rounded px-2 py-0.5 ${
-              unit === "TY" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)]"
+            className={`whitespace-nowrap rounded-full px-2.5 py-0.5 transition-colors ${
+              unit === "TY" ? "bg-[var(--navy-900)] text-white" : "text-[var(--ink-600)] hover:text-[var(--navy-900)]"
             }`}
           >
             Tỷ
@@ -127,7 +154,7 @@ export function PriceMillionInput({
         value={negotiable ? "" : rawInput}
         onChange={(e) => handleInputChange(e.target.value)}
         placeholder={unit === "TY" ? "Ví dụ: 5.85" : "Ví dụ: 18"}
-        className="h-10 w-full rounded-xl border border-[var(--border-subtle)] px-3 text-sm disabled:bg-[var(--surface-muted)]"
+        className="h-10 w-full rounded-xl bg-[var(--surface-bg)] px-3.5 text-sm text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)] disabled:bg-[var(--surface-muted)] disabled:text-[var(--ink-400)]"
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">

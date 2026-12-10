@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminApi } from "@/lib/auth";
@@ -42,6 +43,13 @@ export async function PATCH(
     },
   });
 
+  try {
+    revalidatePath("/admin");
+    revalidatePath("/admin/khach-hang");
+  } catch {
+    // No-op outside Next request context
+  }
+
   return NextResponse.json({ item: updated }, { status: 200 });
 }
 
@@ -53,6 +61,17 @@ export async function DELETE(
   if ("errorResponse" in auth) return auth.errorResponse;
 
   const { id } = await context.params;
-  await prisma.lead.delete({ where: { id } }).catch(() => null);
+  const existing = await prisma.lead.findUnique({ where: { id }, select: { id: true } });
+  if (!existing) {
+    return NextResponse.json({ error: "Không tìm thấy yêu cầu khách hàng." }, { status: 404 });
+  }
+
+  await prisma.lead.delete({ where: { id } });
+  try {
+    revalidatePath("/admin");
+    revalidatePath("/admin/khach-hang");
+  } catch {
+    // No-op outside Next request context
+  }
   return NextResponse.json({ ok: true }, { status: 200 });
 }

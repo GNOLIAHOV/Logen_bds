@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { AdminConfirmDialog } from "@/components/admin/AdminConfirmDialog";
 import {
   ADMIN_BTN_PRIMARY,
-  ADMIN_BTN_SECONDARY,
+  ADMIN_BTN_SECONDARY_SM,
   ADMIN_CARD,
+  ADMIN_SURFACE,
   AdminPageHeader,
 } from "@/components/admin/AdminPageHeader";
 import {
@@ -79,6 +81,9 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
   }, [regions, items]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [patchingId, setPatchingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [name, setName] = useState("");
   const [status, setStatus] = useState("OPENING");
@@ -261,9 +266,18 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
 
     setFormError(null);
     setSaving(true);
-    const normalizedFloorplans = floorplans
-      .map((fp, idx) => fromFloorplanDraft(fp, idx))
-      .filter((fp) => fp.label && fp.areaSqm > 0);
+    const parsedFloorplans = floorplans.map((fp, idx) => fromFloorplanDraft(fp, idx));
+    const normalizedFloorplans = parsedFloorplans.filter((fp) => fp.label && fp.areaSqm > 0);
+    const normalizedCommutes = commuteTimes.filter(
+      (c) => c.destination.trim() && c.duration.trim(),
+    );
+    const normalizedTimeline = timeline.filter((t) => t.phase.trim() && t.title.trim());
+
+    const skippedCount =
+      parsedFloorplans.length -
+      normalizedFloorplans.length +
+      (commuteTimes.length - normalizedCommutes.length) +
+      (timeline.length - normalizedTimeline.length);
 
     const payload = {
       name,
@@ -287,11 +301,9 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
         .split(/\r?\n/)
         .map((s) => s.trim())
         .filter(Boolean),
-      commuteTimes: commuteTimes.filter(
-        (c) => c.destination.trim() && c.duration.trim(),
-      ),
+      commuteTimes: normalizedCommutes,
       floorplans: normalizedFloorplans,
-      timeline: timeline.filter((t) => t.phase.trim() && t.title.trim()),
+      timeline: normalizedTimeline,
       mapQuery,
       latitude: latitude.trim() ? Number(latitude) : null,
       longitude: longitude.trim() ? Number(longitude) : null,
@@ -333,6 +345,9 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
         setItems((prev) => [data.item, ...prev]);
         toast.success("Đã tạo dự án mới.");
       }
+      if (skippedCount > 0) {
+        toast.info(`Đã bỏ qua ${skippedCount} dòng chưa điền đủ thông tin.`);
+      }
       setModalOpen(false);
       router.refresh();
     } catch {
@@ -342,13 +357,47 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
     }
   };
 
-  const handleDelete = async (id: string, projectName: string) => {
-    if (!window.confirm(`Xóa dự án "${projectName}"?`)) return;
-    const res = await fetch(`/api/admin/projects/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setItems((prev) => prev.filter((x) => x.id !== id));
-      toast.success("Đã xóa dự án.");
+  const toggleFeatured = async (project: AdminProjectRecord) => {
+    setPatchingId(project.id);
+    try {
+      const res = await fetch(`/api/admin/projects/${project.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ featured: !project.featured }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Không thể cập nhật trạng thái nổi bật.");
+        return;
+      }
+      setItems((prev) => prev.map((x) => (x.id === project.id ? { ...x, ...data.item } : x)));
+      toast.success(project.featured ? "Đã bỏ nổi bật dự án." : "Đã đánh dấu dự án nổi bật.");
       router.refresh();
+    } catch {
+      toast.error("Không thể kết nối máy chủ.");
+    } finally {
+      setPatchingId(null);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/projects/${deleteTarget.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "Không thể xóa dự án.");
+        return;
+      }
+      setItems((prev) => prev.filter((x) => x.id !== deleteTarget.id));
+      toast.success("Đã xóa dự án.");
+      setDeleteTarget(null);
+      router.refresh();
+    } catch {
+      toast.error("Không thể kết nối máy chủ.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -365,108 +414,57 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
         }
       />
 
-      {/* Mobile Cards (<768px) */}
-      <div className="space-y-3 md:hidden">
-        {items.map((p) => (
-          <article key={p.id} className={`space-y-2.5 ${ADMIN_CARD} p-4`}>
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="font-semibold text-[var(--navy-900)]">{p.name}</p>
-                <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-[var(--ink-600)]">
-                  <span>{p.code}</span>
-                  <span>{p.legalStatus}</span>
-                </p>
-              </div>
-              <Star
-                className={`h-4 w-4 shrink-0 ${
-                  p.featured ? "fill-current text-[var(--gold-600)]" : "text-[var(--ink-400)]"
-                }`}
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-[var(--ink-700)]">
-                {p.district}, {p.region}
-              </span>
-              <span className="font-bold text-[var(--navy-900)]">{p.priceLabel}</span>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-              <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]">
-                {PROJECT_STATUS_LABELS[p.status] || p.status}
-              </span>
-
-              <div className="flex items-center gap-2">
-                <Link
-                  href={`/du-an/${p.slug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
-                >
-                  Xem
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => openEdit(p)}
-                  className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
-                >
-                  Sửa
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(p.id, p.name)}
-                  aria-label={`Xóa ${p.name}`}
-                  className="rounded-full p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      {/* Desktop Table (>=768px) */}
-      <div className="hidden overflow-x-auto rounded-3xl bg-[var(--surface-card)] shadow-sm md:block">
-        <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-slate)]/60 text-xs text-[var(--ink-600)]">
-              <th className="p-3.5">Dự án</th>
-              <th className="whitespace-nowrap p-3.5">Khu vực</th>
-              <th className="whitespace-nowrap p-3.5">Trạng thái</th>
-              <th className="whitespace-nowrap p-3.5">Giá khởi điểm</th>
-              <th className="whitespace-nowrap p-3.5">Nổi bật</th>
-              <th className="whitespace-nowrap p-3.5 text-right">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border-subtle)]">
+      {items.length === 0 ? (
+        <div className={`${ADMIN_CARD} py-12 text-center`}>
+          <p className="text-sm font-semibold text-[var(--navy-900)]">
+            Chưa có dự án nào.
+          </p>
+          <p className="mt-1 text-xs text-[var(--ink-600)]">
+            Nhấn &ldquo;Thêm dự án&rdquo; để khởi tạo dự án đầu tiên.
+          </p>
+        </div>
+      ) : (
+        <>
+          {/* Mobile Cards (<768px) */}
+          <div className="space-y-3 md:hidden">
             {items.map((p) => (
-              <tr key={p.id}>
-                <td className="p-3.5">
-                  <p className="font-semibold text-[var(--navy-900)]">{p.name}</p>
-                  <p className="flex flex-wrap gap-x-2 text-xs text-[var(--ink-600)]">
-                    <span>{p.code}</span>
-                    <span>{p.legalStatus}</span>
-                  </p>
-                </td>
-                <td className="whitespace-nowrap p-3.5 text-xs text-[var(--ink-700)]">
-                  {p.district}, {p.region}
-                </td>
-                <td className="whitespace-nowrap p-3.5 text-xs font-semibold">
-                  {PROJECT_STATUS_LABELS[p.status] || p.status}
-                </td>
-                <td className="whitespace-nowrap p-3.5 font-semibold text-[var(--navy-900)]">
-                  {p.priceLabel}
-                </td>
-                <td className="p-3.5">
-                  <Star
-                    className={`h-4 w-4 ${
-                      p.featured ? "fill-current text-[var(--gold-600)]" : "text-[var(--ink-400)]"
+              <article key={p.id} className={`${ADMIN_SURFACE} space-y-2.5 p-4`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[var(--navy-900)]">{p.name}</p>
+                    <p className="mt-1 flex flex-wrap gap-x-2 text-xs text-[var(--ink-600)]">
+                      <span>{p.code}</span>
+                      <span>{p.legalStatus}</span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={patchingId === p.id}
+                    aria-label={p.featured ? "Bỏ nổi bật dự án" : "Đánh dấu dự án nổi bật"}
+                    onClick={() => toggleFeatured(p)}
+                    className={`shrink-0 rounded-full p-1.5 disabled:opacity-50 ${
+                      p.featured
+                        ? "bg-[var(--gold-100)] text-[var(--gold-600)]"
+                        : "text-[var(--ink-400)] hover:bg-[var(--surface-muted)]"
                     }`}
-                  />
-                </td>
-                <td className="whitespace-nowrap p-3.5 text-right">
-                  <div className="inline-flex items-center gap-2 whitespace-nowrap">
+                  >
+                    <Star className={`h-4 w-4 ${p.featured ? "fill-current" : ""}`} />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[var(--ink-700)]">
+                    {p.district}, {p.region}
+                  </span>
+                  <span className="font-bold text-[var(--navy-900)]">{p.priceLabel}</span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+                  <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]">
+                    {PROJECT_STATUS_LABELS[p.status] || p.status}
+                  </span>
+
+                  <div className="flex items-center gap-2">
                     <Link
                       href={`/du-an/${p.slug}`}
                       target="_blank"
@@ -478,25 +476,107 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
                     <button
                       type="button"
                       onClick={() => openEdit(p)}
-                      className={`${ADMIN_BTN_SECONDARY} px-3 py-1`}
+                      className={ADMIN_BTN_SECONDARY_SM}
                     >
                       Sửa
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(p.id, p.name)}
+                      onClick={() => setDeleteTarget({ id: p.id, name: p.name })}
                       aria-label={`Xóa ${p.name}`}
                       className="rounded-full p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
-                </td>
-              </tr>
+                </div>
+              </article>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </div>
+
+          {/* Desktop Table (>=768px) */}
+          <div className={`hidden overflow-x-auto ${ADMIN_SURFACE} md:block`}>
+            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-slate)]/60 text-xs text-[var(--ink-600)]">
+                  <th className="p-3.5">Dự án</th>
+                  <th className="whitespace-nowrap p-3.5">Khu vực</th>
+                  <th className="whitespace-nowrap p-3.5">Trạng thái</th>
+                  <th className="whitespace-nowrap p-3.5">Giá khởi điểm</th>
+                  <th className="whitespace-nowrap p-3.5">Nổi bật</th>
+                  <th className="whitespace-nowrap p-3.5 text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {items.map((p) => (
+                  <tr key={p.id} className="hover:bg-[var(--surface-bg)]/50">
+                    <td className="p-3.5">
+                      <p className="font-semibold text-[var(--navy-900)]">{p.name}</p>
+                      <p className="flex flex-wrap gap-x-2 text-xs text-[var(--ink-600)]">
+                        <span>{p.code}</span>
+                        <span>{p.legalStatus}</span>
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap p-3.5 text-xs text-[var(--ink-700)]">
+                      {p.district}, {p.region}
+                    </td>
+                    <td className="whitespace-nowrap p-3.5">
+                      <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-semibold text-[var(--navy-900)]">
+                        {PROJECT_STATUS_LABELS[p.status] || p.status}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap p-3.5 font-semibold text-[var(--navy-900)]">
+                      {p.priceLabel}
+                    </td>
+                    <td className="p-3.5">
+                      <button
+                        type="button"
+                        disabled={patchingId === p.id}
+                        aria-label={p.featured ? "Bỏ nổi bật dự án" : "Đánh dấu dự án nổi bật"}
+                        onClick={() => toggleFeatured(p)}
+                        className={`rounded-full p-1.5 disabled:opacity-50 ${
+                          p.featured
+                            ? "bg-[var(--gold-100)] text-[var(--gold-600)]"
+                            : "text-[var(--ink-400)] hover:bg-[var(--surface-muted)]"
+                        }`}
+                      >
+                        <Star className={`h-4 w-4 ${p.featured ? "fill-current" : ""}`} />
+                      </button>
+                    </td>
+                    <td className="whitespace-nowrap p-3.5 text-right">
+                      <div className="inline-flex items-center gap-2 whitespace-nowrap">
+                        <Link
+                          href={`/du-an/${p.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="whitespace-nowrap text-xs font-medium text-[var(--ink-600)] hover:text-[var(--navy-900)]"
+                        >
+                          Xem
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => openEdit(p)}
+                          className={ADMIN_BTN_SECONDARY_SM}
+                        >
+                          Sửa
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ id: p.id, name: p.name })}
+                          aria-label={`Xóa ${p.name}`}
+                          className="rounded-full p-1.5 text-[var(--danger-700)] hover:bg-[var(--danger-100)]"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       <ProjectFormModal
         open={modalOpen}
@@ -561,6 +641,16 @@ export function ProjectAdminManager({ initialItems, regions }: ProjectAdminManag
           setFormError(null);
         }}
         onSubmit={handleSave}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Xóa dự án"
+        description={`Xóa dự án "${deleteTarget?.name || ""}"? Thao tác này không thể hoàn tác.`}
+        confirmLabel="Xóa dự án"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
       />
     </div>
   );

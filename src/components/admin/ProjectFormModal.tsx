@@ -11,6 +11,11 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_BTN_SECONDARY_SM,
+} from "@/components/admin/AdminPageHeader";
 import { PriceMillionInput } from "@/components/admin/PriceMillionInput";
 import {
   CommuteTimesEditor,
@@ -23,9 +28,11 @@ import { ImageUploader } from "@/components/ui/ImageUploader";
 import { parseLatLngInput } from "@/lib/constants";
 
 const FIELD_INPUT_CLASS =
-  "h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 text-sm text-[var(--ink-900)] outline-none transition-colors focus:border-[var(--navy-900)]";
+  "h-10 w-full rounded-xl bg-[var(--surface-bg)] px-3.5 text-sm text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]";
+const NESTED_INPUT_CLASS =
+  "h-10 w-full rounded-xl bg-[var(--surface-card)] px-3.5 text-sm text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]";
 const FIELD_TEXTAREA_CLASS =
-  "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-sm text-[var(--ink-900)] outline-none transition-colors focus:border-[var(--navy-900)]";
+  "w-full rounded-xl bg-[var(--surface-bg)] p-3.5 text-sm text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]";
 
 export type ProjectModalTab = "general" | "details" | "floorplans" | "media";
 
@@ -193,6 +200,10 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
     }
   }, [open, activeTab]);
 
+  useEffect(() => {
+    setCoordPaste("");
+  }, [open, editingId]);
+
   if (!open || typeof document === "undefined") return null;
 
   const activeIdx = MODAL_TABS.findIndex((t) => t.id === activeTab);
@@ -244,7 +255,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
               onClick={onClose}
               disabled={saving}
               aria-label="Đóng hộp thoại"
-              className="shrink-0 rounded-lg p-1.5 text-[var(--ink-600)] hover:bg-[var(--surface-muted)] hover:text-[var(--navy-900)]"
+              className="shrink-0 rounded-full p-2 text-[var(--ink-600)] transition-colors hover:bg-[var(--surface-bg)] hover:text-[var(--navy-900)]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -265,10 +276,10 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:justify-start ${
+                  className={`inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:justify-start ${
                     isActive
                       ? "bg-[var(--navy-900)] text-white"
-                      : "border border-[var(--border-subtle)] bg-[var(--surface-bg)] text-[var(--ink-700)] hover:bg-[var(--surface-muted)]"
+                      : "bg-[var(--surface-bg)] text-[var(--ink-700)] hover:bg-[var(--gold-100)]"
                   }`}
                 >
                   <span>
@@ -299,7 +310,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
             {formError && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-[var(--danger-700)]/25 bg-[var(--danger-100)] px-3.5 py-2.5 text-xs font-medium text-[var(--danger-700)]"
+                className="flex items-start gap-2 rounded-2xl bg-[var(--danger-100)] px-4 py-3 text-xs font-medium text-[var(--danger-700)]"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{formError.message}</span>
@@ -492,7 +503,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                   </div>
                 </div>
 
-                <div className="grid items-start gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4 sm:grid-cols-2">
+                <div className="grid items-start gap-4 rounded-2xl bg-[var(--surface-muted)]/60 p-4 sm:grid-cols-2">
                   <PriceMillionInput
                     label="Giá khởi điểm"
                     transactionType="BUY"
@@ -510,7 +521,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                       <button
                         type="button"
                         onClick={onSyncPriceLabel}
-                        className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium text-[var(--navy-900)] hover:bg-[var(--surface-muted)]"
+                        className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-full bg-[var(--surface-card)] px-2.5 py-1 text-xs font-medium text-[var(--navy-900)] hover:bg-[var(--gold-100)]"
                       >
                         <RefreshCw className="h-3 w-3" aria-hidden="true" />
                         <span>Đồng bộ theo giá</span>
@@ -525,7 +536,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                         clearFormError();
                       }}
                       placeholder="VD: Từ 4,2 tỷ"
-                      className={FIELD_INPUT_CLASS}
+                      className={NESTED_INPUT_CLASS}
                     />
                     <p className="mt-1 text-xs text-[var(--ink-600)]">
                       Tự đồng bộ khi đổi giá khởi điểm, hoặc nhập khoảng giá tùy chỉnh.
@@ -630,7 +641,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
 
             {activeTab === "media" && (
               <div className="space-y-5">
-                <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-4">
+                <div className="space-y-4 rounded-2xl bg-[var(--surface-bg)] p-4">
                   <div className="flex items-start gap-2">
                     <MapPin
                       className="mt-0.5 h-4 w-4 shrink-0 text-[var(--navy-900)]"
@@ -658,8 +669,8 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                       type="text"
                       value={coordPaste}
                       onChange={(e) => handleCoordPasteChange(e.target.value)}
-                      placeholder="VD: 10.776889, 106.700806 hoặc dán URL Google Maps"
-                      className={FIELD_INPUT_CLASS}
+                      placeholder="VD: 10.776889, 106.700806 hoặc dán liên kết Google Maps"
+                      className={NESTED_INPUT_CLASS}
                     />
                   </div>
 
@@ -677,7 +688,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                         value={mapQuery}
                         onChange={(e) => setMapQuery(e.target.value)}
                         placeholder="VD: River City An Phú Thủ Đức"
-                        className={FIELD_INPUT_CLASS}
+                        className={NESTED_INPUT_CLASS}
                       />
                     </div>
                     <div>
@@ -685,7 +696,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                         htmlFor="proj-lat"
                         className="mb-1 block text-xs font-medium text-[var(--ink-700)]"
                       >
-                        Vĩ độ (Latitude)
+                        Vĩ độ
                       </label>
                       <input
                         id="proj-lat"
@@ -697,7 +708,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                           clearFormError();
                         }}
                         placeholder="10.7769"
-                        className={FIELD_INPUT_CLASS}
+                        className={NESTED_INPUT_CLASS}
                       />
                     </div>
                     <div>
@@ -705,7 +716,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                         htmlFor="proj-lng"
                         className="mb-1 block text-xs font-medium text-[var(--ink-700)]"
                       >
-                        Kinh độ (Longitude)
+                        Kinh độ
                       </label>
                       <input
                         id="proj-lng"
@@ -717,7 +728,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                           clearFormError();
                         }}
                         placeholder="106.7008"
-                        className={FIELD_INPUT_CLASS}
+                        className={NESTED_INPUT_CLASS}
                       />
                     </div>
                   </div>
@@ -731,13 +742,13 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                   onChange={setImages}
                 />
 
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[var(--surface-bg)] px-4 py-3">
                   <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--navy-900)]">
                     <input
                       type="checkbox"
                       checked={featured}
                       onChange={(e) => setFeatured(e.target.checked)}
-                      className="h-4 w-4 rounded border-[var(--border-subtle)]"
+                      className="h-4 w-4 rounded"
                     />
                     <span>Hiển thị ở mục Dự án nổi bật</span>
                   </label>
@@ -753,7 +764,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                       type="number"
                       value={sortOrder}
                       onChange={(e) => setSortOrder(e.target.value)}
-                      className="h-9 w-20 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 text-center text-sm text-[var(--ink-900)] outline-none transition-colors focus:border-[var(--navy-900)]"
+                      className="h-9 w-20 rounded-xl bg-[var(--surface-card)] px-2 text-center text-sm text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
                     />
                   </div>
                 </div>
@@ -768,7 +779,7 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                 type="button"
                 disabled={!canPrev}
                 onClick={() => canPrev && setActiveTab(MODAL_TABS[activeIdx - 1].id)}
-                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-2 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--surface-muted)] disabled:opacity-40"
+                className={`${ADMIN_BTN_SECONDARY_SM} disabled:opacity-40`}
               >
                 <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Bước trước</span>
@@ -777,26 +788,26 @@ export function ProjectFormModal(props: ProjectFormModalProps) {
                 type="button"
                 disabled={!canNext}
                 onClick={() => canNext && setActiveTab(MODAL_TABS[activeIdx + 1].id)}
-                className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] px-3 py-2 text-xs font-semibold text-[var(--navy-900)] hover:bg-[var(--surface-muted)] disabled:opacity-40"
+                className={`${ADMIN_BTN_SECONDARY_SM} disabled:opacity-40`}
               >
                 <span>Tiếp theo</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={saving}
-                className="shrink-0 whitespace-nowrap rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-sm font-semibold text-[var(--ink-700)] hover:bg-[var(--surface-muted)]"
+                className={ADMIN_BTN_SECONDARY}
               >
                 Hủy
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="shrink-0 whitespace-nowrap rounded-xl bg-[var(--navy-900)] px-5 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-60"
+                className={ADMIN_BTN_PRIMARY}
               >
                 {saving ? "Đang lưu…" : "Lưu dự án"}
               </button>

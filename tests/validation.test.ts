@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { ownerSubmissionSchema, leadCreateSchema } from "@/lib/validation";
+import {
+  adminArticleSchema,
+  adminListingSchema,
+  adminProjectSchema,
+  leadCreateSchema,
+  ownerSubmissionSchema,
+} from "@/lib/validation";
 
 describe("ownerSubmissionSchema", () => {
   const validPayload = {
@@ -73,5 +79,98 @@ describe("leadCreateSchema", () => {
       consent: false,
     });
     expect(bad.success).toBe(false);
+  });
+});
+
+describe("admin media validation schemas", () => {
+  it("rejects unsafe image strings and private doc keys across admin schemas", () => {
+    const badListing = adminListingSchema.safeParse({
+      title: "Căn hộ test hợp lệ",
+      transactionType: "BUY",
+      propertyType: "Căn hộ",
+      region: "TP.HCM",
+      district: "Quận 1",
+      address: "10 Nguyễn Huệ",
+      areaSqm: 70,
+      legalStatus: "Sổ hồng riêng",
+      status: "PUBLISHED",
+      images: ["javascript:alert(1)"],
+      privateDocImages: ["../secret.png"],
+    });
+    expect(badListing.success).toBe(false);
+
+    const badProject = adminProjectSchema.safeParse({
+      name: "Dự án mẫu",
+      status: "OPENING",
+      region: "TP.HCM",
+      district: "TP. Thủ Đức",
+      address: "Đường Số 1",
+      propertyType: "Căn hộ",
+      priceLabel: "Từ 4 tỷ",
+      areaScale: "2 ha",
+      legalStatus: "Sổ hồng",
+      handoverTime: "2027",
+      summary: "Tóm tắt đủ dài cho dự án mẫu.",
+      description: "Mô tả đủ dài cho dự án mẫu hợp lệ.",
+      floorplans: [
+        {
+          id: "fp-1",
+          label: "2PN",
+          bedrooms: 2,
+          areaSqm: 70,
+          priceHint: "4 tỷ",
+          image: "https://evil.test/fp.png",
+        },
+      ],
+      images: ["/api/uploads/2026/12/ok.webp"],
+    });
+    expect(badProject.success).toBe(false);
+
+    const badArticle = adminArticleSchema.safeParse({
+      title: "Bài viết mẫu hợp lệ",
+      category: "THI_TRUONG",
+      excerpt: "Tóm tắt đủ 10 ký tự.",
+      content: "Nội dung đủ hai mươi ký tự để kiểm tra.",
+      coverImage: "https://evil.test/cover.png",
+    });
+    expect(badArticle.success).toBe(false);
+  });
+
+  it("accepts uploaded/seed image paths and empty optional floorplan image", () => {
+    const okProject = adminProjectSchema.safeParse({
+      name: "Dự án mẫu",
+      status: "OPENING",
+      region: "TP.HCM",
+      district: "TP. Thủ Đức",
+      address: "Đường Số 1",
+      propertyType: "Căn hộ",
+      priceLabel: "Từ 4 tỷ",
+      areaScale: "2 ha",
+      legalStatus: "Sổ hồng",
+      handoverTime: "2027",
+      summary: "Tóm tắt đủ dài cho dự án mẫu.",
+      description: "Mô tả đủ dài cho dự án mẫu hợp lệ.",
+      floorplans: [
+        {
+          id: "fp-1",
+          label: "2PN",
+          bedrooms: 2,
+          areaSqm: 70,
+          priceHint: "4 tỷ",
+          image: "",
+        },
+      ],
+      images: ["/api/uploads/2026/12/ok.webp", "/images/seed/hero-tower.webp"],
+    });
+    expect(okProject.success).toBe(true);
+
+    const okArticle = adminArticleSchema.safeParse({
+      title: "Bài viết mẫu hợp lệ",
+      category: "THI_TRUONG",
+      excerpt: "Tóm tắt đủ 10 ký tự.",
+      content: "Nội dung đủ hai mươi ký tự để kiểm tra.",
+      coverImage: "/images/seed/news-architecture.webp",
+    });
+    expect(okArticle.success).toBe(true);
   });
 });

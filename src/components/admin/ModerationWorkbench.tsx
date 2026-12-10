@@ -131,12 +131,9 @@ export function ModerationWorkbench({
   }, [items, statusTab, txFilter]);
 
   const selected = useMemo(() => {
-    const byId = items.find((i) => i.id === selectedId);
-    if (byId && visibleList.some((x) => x.id === byId.id)) {
-      return byId;
-    }
-    return visibleList[0] || byId || null;
-  }, [items, selectedId, visibleList]);
+    const byId = visibleList.find((i) => i.id === selectedId);
+    return byId || visibleList[0] || null;
+  }, [selectedId, visibleList]);
 
   const [selectedIssues, setSelectedIssues] = useState<string[]>(
     selected ? safeParseJsonArray<string>(selected.moderationIssuesJson) : [],
@@ -144,6 +141,17 @@ export function ModerationWorkbench({
   const [moderationNote, setModerationNote] = useState<string>(
     selected?.moderationNote || "",
   );
+
+  const selectedIdResolved = selected?.id ?? null;
+  const selectedIssuesJsonResolved = selected?.moderationIssuesJson ?? null;
+  const selectedNoteResolved = selected?.moderationNote ?? "";
+
+  useEffect(() => {
+    setSelectedIssues(
+      selectedIdResolved ? safeParseJsonArray<string>(selectedIssuesJsonResolved) : [],
+    );
+    setModerationNote(selectedIdResolved ? selectedNoteResolved : "");
+  }, [selectedIdResolved, selectedIssuesJsonResolved, selectedNoteResolved]);
   const [saving, setSaving] = useState(false);
   const [lastNotification, setLastNotification] = useState<{
     listingId: string;
@@ -330,7 +338,13 @@ export function ModerationWorkbench({
                           i.status === t.id &&
                           (txFilter === "ALL" || i.transactionType === txFilter),
                       );
-                      if (first) selectRow(first);
+                      if (first) {
+                        selectRow(first);
+                      } else {
+                        setSelectedId(null);
+                        setSelectedIssues([]);
+                        setModerationNote("");
+                      }
                     }}
                     className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                       statusTab === t.id
@@ -356,7 +370,13 @@ export function ModerationWorkbench({
                         i.status === statusTab &&
                         (tf.id === "ALL" || i.transactionType === tf.id),
                     );
-                    if (first) selectRow(first);
+                    if (first) {
+                      selectRow(first);
+                    } else {
+                      setSelectedId(null);
+                      setSelectedIssues([]);
+                      setModerationNote("");
+                    }
                   }}
                   className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                     txFilter === tf.id
@@ -427,7 +447,7 @@ export function ModerationWorkbench({
         )}
       </div>
 
-      {selected && (
+      {selected ? (
         <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
           {/* Left Column: 100% Read-Only Customer Dossier */}
           <div className="space-y-5 min-w-0">
@@ -528,11 +548,11 @@ export function ModerationWorkbench({
                   Mô tả của chủ nhà
                 </h3>
                 {selected.description.trim() ? (
-                  <p className="mt-2 whitespace-pre-line rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-3.5 text-sm leading-relaxed text-[var(--ink-700)]">
+                  <p className="mt-2 whitespace-pre-line rounded-2xl bg-[var(--surface-bg)] p-3.5 text-sm leading-relaxed text-[var(--ink-700)]">
                     {selected.description}
                   </p>
                 ) : (
-                  <p className="mt-2 rounded-xl border border-dashed border-[var(--warning-700)]/40 bg-[var(--warning-100)]/50 p-3 text-xs text-[var(--warning-700)]">
+                  <p className="mt-2 rounded-2xl bg-[var(--warning-100)]/60 p-3 text-xs text-[var(--warning-700)]">
                     Chủ nhà chưa nhập mô tả chi tiết.
                   </p>
                 )}
@@ -553,7 +573,7 @@ export function ModerationWorkbench({
                           setLightboxAltPrefix("Ảnh bất động sản");
                           setLightboxIndex(idx);
                         }}
-                        className="group overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] transition-colors hover:border-[var(--gold-500)]"
+                        className="group overflow-hidden rounded-2xl bg-[var(--surface-bg)] transition-colors hover:ring-2 hover:ring-[var(--gold-500)]"
                       >
                         <div className="aspect-[4/3] w-full overflow-hidden">
                           <img
@@ -563,14 +583,14 @@ export function ModerationWorkbench({
                             className="h-full w-full object-cover"
                           />
                         </div>
-                        <span className="block border-t border-[var(--border-subtle)] bg-[var(--surface-card)] py-1 text-[11px] font-medium text-[var(--ink-600)]">
+                        <span className="block bg-[var(--surface-bg)] py-1.5 text-[11px] font-medium text-[var(--ink-600)]">
                           {idx === 0 ? "Ảnh bìa" : `Ảnh ${idx + 1}`}
                         </span>
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-2 flex items-center gap-2 rounded-xl border border-dashed border-[var(--warning-700)]/40 bg-[var(--warning-100)]/50 p-3 text-xs text-[var(--warning-700)]">
+                  <div className="mt-2 flex items-center gap-2 rounded-2xl bg-[var(--warning-100)]/60 p-3 text-xs text-[var(--warning-700)]">
                     <ImageOff className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Chưa có ảnh thực tế nào được đính kèm.</span>
                   </div>
@@ -587,7 +607,7 @@ export function ModerationWorkbench({
                 </h3>
               </div>
               <p className="mt-1 text-xs text-[var(--ink-600)]">
-                Chỉ hiển thị trong cổng quản trị để đối chiếu trước khi duyệt. Nếu còn thiếu, yêu cầu chủ nhà bổ sung qua link tra cứu.
+                Chỉ hiển thị trong cổng quản trị để đối chiếu trước khi duyệt. Nếu còn thiếu, yêu cầu chủ nhà bổ sung qua liên kết tra cứu.
               </p>
 
               {privateDocs.length > 0 ? (
@@ -603,7 +623,7 @@ export function ModerationWorkbench({
                           setLightboxAltPrefix("Giấy tờ nội bộ");
                           setLightboxIndex(idx);
                         }}
-                        className="group overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-left transition-colors hover:border-[var(--gold-500)]"
+                        className="group overflow-hidden rounded-2xl bg-[var(--surface-bg)] text-left transition-colors hover:ring-2 hover:ring-[var(--gold-500)]"
                       >
                         <div className="aspect-[4/3] w-full overflow-hidden bg-[var(--surface-muted)]">
                           <img
@@ -613,7 +633,7 @@ export function ModerationWorkbench({
                             className="h-full w-full object-cover"
                           />
                         </div>
-                        <span className="block whitespace-nowrap border-t border-[var(--border-subtle)] px-2 py-1 text-[11px] font-medium text-[var(--ink-600)]">
+                        <span className="block whitespace-nowrap bg-[var(--surface-bg)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-600)]">
                           Nội bộ
                         </span>
                       </button>
@@ -621,7 +641,7 @@ export function ModerationWorkbench({
                   })}
                 </div>
               ) : (
-                <div className="mt-3 rounded-xl border border-dashed border-[var(--warning-700)]/40 bg-[var(--warning-100)]/50 p-3 text-xs text-[var(--warning-700)]">
+                <div className="mt-3 rounded-2xl bg-[var(--warning-100)]/60 p-3 text-xs text-[var(--warning-700)]">
                   Chủ nhà chưa đính kèm ảnh giấy tờ pháp lý.
                 </div>
               )}
@@ -837,6 +857,15 @@ export function ModerationWorkbench({
               </section>
             )}
           </div>
+        </div>
+      ) : (
+        <div className={`${ADMIN_CARD} py-12 text-center`}>
+          <p className="text-sm font-semibold text-[var(--navy-900)]">
+            Không có hồ sơ nào ở bộ lọc này.
+          </p>
+          <p className="mt-1 text-xs text-[var(--ink-600)]">
+            Chọn trạng thái khác phía trên để tiếp tục kiểm duyệt.
+          </p>
         </div>
       )}
 

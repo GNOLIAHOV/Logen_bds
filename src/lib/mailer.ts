@@ -89,7 +89,7 @@ export function getEmailTransportSummary(): EmailTransportSummary {
       return {
         configured: true,
         provider: "RESEND",
-        label: "Đã bật gửi mail (Resend)",
+        label: "Đã bật gửi email (Resend)",
       };
     case "GMAIL_SMTP":
       return {
@@ -101,13 +101,13 @@ export function getEmailTransportSummary(): EmailTransportSummary {
       return {
         configured: true,
         provider: "SMTP",
-        label: "Đã bật gửi mail (SMTP)",
+        label: "Đã bật gửi email (SMTP)",
       };
     case "WEBHOOK":
       return {
         configured: true,
         provider: "WEBHOOK",
-        label: "Đã bật gửi mail",
+        label: "Đã bật gửi email",
       };
     default:
       return {

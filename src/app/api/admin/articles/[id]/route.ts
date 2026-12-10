@@ -69,10 +69,19 @@ export async function DELETE(
   if ("errorResponse" in auth) return auth.errorResponse;
 
   const { id } = await context.params;
-  await prisma.article.delete({ where: { id } }).catch(() => null);
+  const existing = await prisma.article.findUnique({
+    where: { id },
+    select: { id: true, slug: true },
+  });
+  if (!existing) {
+    return NextResponse.json({ error: "Không tìm thấy bài viết." }, { status: 404 });
+  }
+
+  await prisma.article.delete({ where: { id } });
   try {
     revalidatePath("/");
     revalidatePath("/tin-tuc");
+    revalidatePath(`/tin-tuc/${existing.slug}`);
     revalidatePath("/sitemap.xml");
     revalidatePath("/admin/tin-tuc");
   } catch {

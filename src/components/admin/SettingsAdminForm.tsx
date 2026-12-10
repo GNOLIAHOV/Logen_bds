@@ -115,6 +115,8 @@ export function SettingsAdminForm({
       }
       toast.success("Đã cập nhật cài đặt website.");
       router.refresh();
+    } catch {
+      toast.error("Không thể kết nối máy chủ. Vui lòng thử lại.");
     } finally {
       setSavingSettings(false);
     }
@@ -272,6 +274,12 @@ export function SettingsAdminForm({
                 type="text"
                 value={newRegion}
                 onChange={(e) => setNewRegion(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addRegion();
+                  }
+                }}
                 placeholder="Thêm tỉnh/thành (VD: Bình Dương)"
                 className="h-9 flex-1 rounded-xl bg-[var(--surface-bg)] px-3 text-xs text-[var(--ink-900)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold-500)]"
               />
