@@ -28,4 +28,12 @@ describe("buildLegalConsultationNote", () => {
     expect(note).toContain(`Đã chuẩn bị đủ ${allIds.length}/${allIds.length} giấy tờ cơ bản`);
     expect(note).not.toContain("Giấy tờ còn thiếu");
   });
+
+  it("provides dedicated static image and alt text for every scenario", () => {
+    expect(LEGAL_SCENARIOS.length).toBeGreaterThanOrEqual(4);
+    for (const scenario of LEGAL_SCENARIOS) {
+      expect(scenario.image.startsWith("/images/")).toBe(true);
+      expect(scenario.imageAlt.trim().length).toBeGreaterThan(5);
+    }
+  });
 });

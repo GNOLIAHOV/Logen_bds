@@ -19,6 +19,8 @@ export interface LegalScenario {
   label: string;
   summary: string;
   estimatedDuration: string;
+  image: string;
+  imageAlt: string;
   steps: LegalStep[];
   documents: LegalChecklistDoc[];
 }
@@ -49,6 +51,8 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
     summary:
       "Tài sản đã có Giấy chứng nhận: kiểm sổ, đặt cọc đúng cách, công chứng rồi sang tên.",
     estimatedDuration: "15 đến 25 ngày làm việc (tính cả thời gian đăng bộ)",
+    image: "/images/services/workbench-consult.webp",
+    imageAlt: "Rà soát hồ sơ mua bán nhà đất đã có sổ",
     steps: [
       {
         stepNumber: 1,
@@ -165,6 +169,8 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
     summary:
       "Áp dụng cho căn hộ đang ở giai đoạn Hợp đồng mua bán (HĐMB) với chủ đầu tư, chưa ra sổ hồng riêng.",
     estimatedDuration: "10 đến 18 ngày làm việc",
+    image: "/images/services/legal-review.webp",
+    imageAlt: "Đối chiếu hợp đồng mua bán căn hộ và phụ lục",
     steps: [
       {
         stepNumber: 1,
@@ -275,6 +281,8 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
     summary:
       "Quy trình giúp chủ nhà chuẩn bị sẵn hồ sơ sạch để giao dịch nhanh, tránh mất cọc hoặc trễ hẹn công chứng.",
     estimatedDuration: "3 đến 5 ngày chuẩn bị hồ sơ trước khi mở bán",
+    image: "/images/services/notary-desk.webp",
+    imageAlt: "Chuẩn bị hồ sơ ký công chứng bán bất động sản",
     steps: [
       {
         stepNumber: 1,
@@ -385,6 +393,8 @@ export const LEGAL_SCENARIOS: LegalScenario[] = [
     summary:
       "Bảo vệ quyền lợi tiền cọc, điều khoản nội thất và thủ tục đăng ký tạm trú cho người thuê dài hạn.",
     estimatedDuration: "1 đến 3 ngày từ lúc xem nhà đến khi nhận bàn giao",
+    image: "/images/services/keys-banner.webp",
+    imageAlt: "Kiểm tra hiện trạng và bàn giao chìa khóa căn hộ cho thuê",
     steps: [
       {
         stepNumber: 1,
