@@ -1,8 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, ChevronRight, FileCheck2, Handshake, ShieldCheck } from "lucide-react";
-import { ProjectCard } from "@/components/public/ProjectCard";
+import {
+  Building2,
+  ChevronRight,
+  Eye,
+  Home,
+  KeyRound,
+  MapPin,
+  ShieldCheck,
+} from "lucide-react";
+import { AboutProcessSection } from "@/components/public/about/AboutProcessSection";
 import { prisma } from "@/lib/db";
+import { PROJECT_STATUS_LABELS, safeParseJsonArray } from "@/lib/format";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export const dynamic = "force-dynamic";
@@ -15,26 +24,34 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const PROCESS_STEPS = [
+const CORE_PRINCIPLES = [
   {
-    step: "01",
-    title: "Nắm rõ nhu cầu và ngân sách",
-    desc: "Xác định mục đích mua ở, đầu tư hay thuê và khu vực di chuyển thuận tiện.",
+    title: "Pháp lý minh bạch",
+    desc: "Tình trạng giấy tờ ghi rõ ngay trên tin và dự án. Bạn không phải gọi hỏi mới biết có sổ hay chưa.",
+    proof: "Dòng pháp lý đứng cạnh giá và diện tích trên trang chi tiết.",
+    image: "/images/services/hero-signing.webp",
+    imageAlt: "Kiểm tra giấy tờ pháp lý trước khi giao dịch",
   },
   {
-    step: "02",
-    title: "Kiểm tra pháp lý trước khi xem nhà",
-    desc: "Đối chiếu sổ hồng, hợp đồng mua bán và thế chấp để loại sản phẩm mập mờ.",
+    title: "Thông tin đúng hiện trạng",
+    desc: "Ảnh và thông số đi theo tình trạng thực tế của bất động sản. Mục chưa rõ được ghi nhận đang cập nhật.",
+    proof: "Khi đi xem thực tế, căn nhà khớp với thông số đã công bố.",
+    image: "/images/seed/listing-townhouse.webp",
+    imageAlt: "Nhà phố thực tế khớp với thông số tin đăng",
   },
   {
-    step: "03",
-    title: "Xem thực tế và so sánh minh bạch",
-    desc: "Khảo sát trực tiếp, đối chiếu đơn giá trên m², phí vận hành và tiện ích.",
+    title: "Chi phí báo trước",
+    desc: "Phần việc thực hiện và các khoản thuế, lệ phí được liệt kê rõ ràng trước khi bạn đặt cọc.",
+    proof: "Tổng chi phí giao dịch được chốt minh bạch từ đầu.",
+    image: "/images/services/notary-desk.webp",
+    imageAlt: "Đối chiếu chi phí và hồ sơ tại bàn làm việc",
   },
   {
-    step: "04",
-    title: "Đặt cọc, công chứng và sang tên",
-    desc: "Hỗ trợ từ hợp đồng cọc, dự thảo công chứng đến khi nhận sổ mới.",
+    title: "Theo hồ sơ đến khi sang tên",
+    desc: "Công việc không dừng ở lúc ký cọc mà theo suốt quy trình công chứng, nộp thuế đến khi nhận sổ mới.",
+    proof: "Cập nhật từng mốc biên nhận đến khi bàn giao chìa khoá.",
+    image: "/images/services/couple-process.webp",
+    imageAlt: "Trao đổi và theo sát tiến độ sang tên hồ sơ",
   },
 ];
 
@@ -42,213 +59,289 @@ export default async function AboutPage() {
   const [settings, featuredProjects] = await Promise.all([
     getSiteSettings(),
     prisma.project.findMany({
-      where: { featured: true },
-      orderBy: { sortOrder: "asc" },
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
       take: 3,
     }),
   ]);
 
+  const regionLine = settings.regions.join(" và ");
+  const regionDot = settings.regions.join(" · ");
+
   return (
     <div>
-      {/* Light Editorial Bento Hero */}
+      {/* 1. Opening Hero & 2:1 Asymmetric Bento */}
       <section className="py-10 sm:py-14">
-        <div className="container-logen space-y-8">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-2xl">
-              <h1 className="font-display text-3xl font-extrabold leading-tight text-[var(--navy-900)] sm:text-4xl lg:text-[2.6rem]">
-                Môi giới bất động sản{" "}
-                <span className="text-[var(--gold-600)]">
-                  tại {settings.regions.join(" và ")}
-                </span>
-              </h1>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--ink-600)] sm:text-base">
-                {settings.brandName} đặt kiểm tra pháp lý lên trước mọi giao dịch đặt cọc.
-              </p>
+        <div className="container-logen">
+          <h1 className="max-w-3xl font-display text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--navy-900)] sm:text-5xl">
+            Môi giới nhà đất{" "}
+            <span className="block text-[var(--gold-600)]">tại {regionLine}</span>
+          </h1>
+
+          <div className="mt-8 grid gap-4 lg:h-[540px] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,3fr)_minmax(0,2fr)]">
+            {/* Left Large Lifestyle Photo + Top Location Badge + Bottom Folder-Tab Action Box */}
+            <div className="relative overflow-hidden rounded-3xl bg-[var(--navy-900)] shadow-md lg:row-span-2">
+              <img
+                src="/images/seed/listing-apt-living.webp"
+                alt={`Không gian bất động sản do ${settings.brandName} tư vấn`}
+                fetchPriority="high"
+                decoding="async"
+                className="aspect-[4/3] h-full w-full object-cover lg:aspect-auto"
+              />
+
+              <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--navy-900)] shadow-sm">
+                <MapPin className="h-3.5 w-3.5 text-[var(--gold-600)]" aria-hidden="true" />
+                <span>{regionDot}</span>
+              </span>
+
+              <div className="p-4 sm:absolute sm:bottom-4 sm:left-4 sm:w-[360px] sm:p-0">
+                <div className="inline-block rounded-t-2xl bg-[var(--navy-950)]/95 px-4 py-2 text-xs font-semibold text-[var(--gold-400)]">
+                  {settings.brandName} làm gì
+                </div>
+                <div className="space-y-1 rounded-b-2xl rounded-tr-2xl bg-[var(--navy-950)]/95 p-3 text-white">
+                  <Link
+                    href="/du-an"
+                    className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-white/10"
+                  >
+                    <span className="flex items-start gap-2.5">
+                      <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
+                      <span>
+                        <span className="block text-sm font-semibold text-white">Giới thiệu dự án</span>
+                        <span className="block text-xs text-white/75">Vị trí, tiến độ và pháp lý từng dự án</span>
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
+                  </Link>
+
+                  <Link
+                    href="/san-pham"
+                    className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-white/10"
+                  >
+                    <span className="flex items-start gap-2.5">
+                      <Home className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
+                      <span>
+                        <span className="block text-sm font-semibold text-white">Mua bán và cho thuê</span>
+                        <span className="block text-xs text-white/75">Tin được kiểm duyệt trước khi hiển thị</span>
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
+                  </Link>
+
+                  <Link
+                    href="/dich-vu"
+                    className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-white/10"
+                  >
+                    <span className="flex items-start gap-2.5">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
+                      <span>
+                        <span className="block text-sm font-semibold text-white">Pháp lý giao dịch</span>
+                        <span className="block text-xs text-white/75">Công chứng, sang tên và thủ tục giấy tờ</span>
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
             </div>
 
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/san-pham"
-                className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)] hover:bg-[var(--gold-400)]"
-              >
-                <span>Xem sản phẩm đang mở</span>
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/lien-he"
-                className="inline-flex whitespace-nowrap items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-5 py-2.5 text-sm font-semibold text-[var(--navy-900)] hover:bg-[var(--gold-100)]"
-              >
-                <span>Trao đổi với tư vấn viên</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr]">
-            <div className="relative overflow-hidden rounded-3xl bg-[var(--navy-900)]">
+            {/* Right Top Photo */}
+            <div className="overflow-hidden rounded-3xl bg-[var(--surface-muted)] shadow-sm">
               <img
                 src="/images/seed/project-river-city.webp"
-                alt={`Không gian dự án bất động sản do ${settings.brandName} tư vấn`}
-                className="aspect-[16/10] h-full w-full object-cover"
+                alt="Toàn cảnh dự án căn hộ ven sông"
+                decoding="async"
+                className="aspect-[16/10] h-full w-full object-cover lg:aspect-auto"
               />
-              <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--navy-950)]/85 via-transparent to-transparent"
-                aria-hidden="true"
-              />
-              <div className="absolute inset-x-3 bottom-3 grid gap-2 sm:inset-x-4 sm:bottom-4 sm:grid-cols-3">
-                <Link
-                  href="/du-an"
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[var(--navy-950)]/80 px-3.5 py-2.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-[var(--navy-950)]"
-                >
-                  <span>Giới thiệu dự án</span>
-                  <ChevronRight className="h-3.5 w-3.5 text-[var(--gold-400)]" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/san-pham"
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[var(--navy-950)]/80 px-3.5 py-2.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-[var(--navy-950)]"
-                >
-                  <span>Mua bán & cho thuê</span>
-                  <ChevronRight className="h-3.5 w-3.5 text-[var(--gold-400)]" aria-hidden="true" />
-                </Link>
-                <Link
-                  href="/dich-vu"
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[var(--navy-950)]/80 px-3.5 py-2.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-[var(--navy-950)]"
-                >
-                  <span>Hồ sơ & công chứng</span>
-                  <ChevronRight className="h-3.5 w-3.5 text-[var(--gold-400)]" aria-hidden="true" />
-                </Link>
-              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
-              <div className="overflow-hidden rounded-2xl bg-[var(--surface-muted)]">
-                <img
-                  src="/images/services/workbench-consult.webp"
-                  alt="Tư vấn và kiểm tra giấy tờ giao dịch"
-                  className="aspect-[16/9] h-full w-full object-cover"
-                />
-              </div>
-              <div className="overflow-hidden rounded-2xl bg-[var(--surface-muted)]">
-                <img
-                  src="/images/seed/listing-townhouse.webp"
-                  alt="Sản phẩm nhà phố và căn hộ thực tế"
-                  className="aspect-[16/9] h-full w-full object-cover"
-                />
-              </div>
+            {/* Right Bottom Photo */}
+            <div className="overflow-hidden rounded-3xl bg-[var(--surface-muted)] shadow-sm">
+              <img
+                src="/images/services/workbench-consult.webp"
+                alt="Tư vấn và kiểm tra giấy tờ giao dịch"
+                decoding="async"
+                className="aspect-[16/10] h-full w-full object-cover lg:aspect-auto"
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3 Core Services */}
-      <section className="py-10 sm:py-14">
-        <div className="container-logen">
-          <h2 className="font-display text-2xl font-bold text-[var(--navy-900)] sm:text-3xl">
-            Ba mảng hoạt động chính
-          </h2>
+      {/* 2. 4-Step Interactive Transaction Workflow */}
+      <AboutProcessSection brandName={settings.brandName} />
 
-          <div className="grid-cards-3 mt-6">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
-              <Building2 className="h-7 w-7 text-[var(--gold-600)]" aria-hidden="true" />
-              <h3 className="mt-4 font-display text-lg font-bold text-[var(--navy-900)]">
-                Dự án chọn lọc
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-600)]">
-                Đầy đủ pháp lý, mặt bằng căn, tiến độ xây dựng và dự toán vay.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
-              <Handshake className="h-7 w-7 text-[var(--gold-600)]" aria-hidden="true" />
-              <h3 className="mt-4 font-display text-lg font-bold text-[var(--navy-900)]">
-                Mua bán & cho thuê
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-600)]">
-                Chủ nhà gửi tin, đội ngũ đối chiếu sổ gốc trước khi đăng và giữ kín số chính chủ.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
-              <FileCheck2 className="h-7 w-7 text-[var(--gold-600)]" aria-hidden="true" />
-              <h3 className="mt-4 font-display text-lg font-bold text-[var(--navy-900)]">
-                Pháp lý & công chứng
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-600)]">
-                Rà soát hợp đồng cọc, hẹn công chứng, khai thuế và đăng bộ sang tên.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Clean 4-step workflow */}
-      <section className="border-y border-[var(--border-subtle)] bg-[var(--surface-card)] py-12 sm:py-16">
+      {/* 3. Dark Skyline Vision & Mission Band */}
+      <section className="py-14 sm:py-20">
         <div className="container-logen">
-          <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.4fr]">
-            <div className="space-y-4">
-              <h2 className="font-display text-2xl font-bold leading-snug text-[var(--navy-900)] sm:text-3xl">
-                Quy trình một giao dịch tại {settings.brandName}
+          <div className="relative overflow-hidden rounded-3xl bg-[var(--navy-950)] px-6 py-12 text-white shadow-lg sm:px-12 sm:py-16">
+            <img
+              src="/images/seed/news-architecture.webp"
+              alt="Đường chân trời đô thị TP.HCM"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover opacity-30"
+            />
+            <div
+              className="absolute inset-0"
+              style={{ background: "var(--hero-full-scrim)" }}
+              aria-hidden="true"
+            />
+
+            <div className="relative z-10">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
+                Tầm nhìn và sứ mệnh
               </h2>
-              <p className="text-sm leading-relaxed text-[var(--ink-600)]">
-                Từng bước giải thích rõ ràng để bạn chủ động kiểm soát thời gian và rủi ro.
-              </p>
-              <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-[var(--surface-muted)]">
-                <img
-                  src="/images/seed/listing-apt-living.webp"
-                  alt="Không gian căn hộ thực tế"
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            </div>
 
-            <div className="space-y-4">
-              {PROCESS_STEPS.map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-bg)] p-5"
-                >
-                  <div className="flex items-start gap-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--navy-900)] font-display text-sm font-bold text-[var(--gold-400)]">
-                      {item.step}
-                    </span>
-                    <div>
-                      <h3 className="font-display text-base font-bold text-[var(--navy-900)]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[var(--ink-600)]">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </div>
+              <div className="mt-8 grid gap-6 lg:grid-cols-2 lg:items-start">
+                <div className="rounded-2xl bg-[var(--navy-900)]/90 p-6 sm:p-8 lg:mt-10">
+                  <p className="flex items-center gap-2 text-xs font-semibold text-[var(--gold-400)]">
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                    <span>Tầm nhìn</span>
+                  </p>
+                  <p className="mt-3 font-display text-lg font-semibold leading-snug text-white sm:text-xl">
+                    Người mua và người thuê tại {regionLine} đọc được tình trạng pháp lý trước khi quyết định.
+                  </p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-white/75">
+                    Mỗi tin và dự án đều ghi rõ giấy tờ hiện có; phần nào còn chờ sẽ nêu rõ đang chờ.
+                  </p>
                 </div>
-              ))}
+
+                <div className="rounded-2xl bg-[var(--navy-900)]/90 p-6 sm:p-8">
+                  <p className="flex items-center gap-2 text-xs font-semibold text-[var(--gold-400)]">
+                    <KeyRound className="h-4 w-4" aria-hidden="true" />
+                    <span>Sứ mệnh</span>
+                  </p>
+                  <p className="mt-3 font-display text-lg font-semibold leading-snug text-white sm:text-xl">
+                    Đặt vị trí, giá, diện tích và hồ sơ vào cùng một chỗ trước mỗi chữ ký.
+                  </p>
+                  <p className="mt-2.5 text-sm leading-relaxed text-white/75">
+                    {settings.brandName} theo giao dịch từ lúc xem nhà đến khi công chứng, sang tên và bàn giao.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Featured projects */}
+      {/* 4. 4 Staggered Portrait Core Principles */}
       <section className="py-12 sm:py-16">
         <div className="container-logen">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-6 w-6 text-[var(--gold-600)]" aria-hidden="true" />
-              <h2 className="font-display text-2xl font-bold text-[var(--navy-900)]">
-                Dự án đang giới thiệu
-              </h2>
-            </div>
-            <Link
-              href="/du-an"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
-            >
-              <span>Xem tất cả</span>
-            </Link>
-          </div>
-          <div className="grid-cards-3 mt-8">
-            {featuredProjects.map((p) => (
-              <ProjectCard key={p.id} project={p} />
+          <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-[var(--navy-900)] sm:text-3xl">
+            Bốn nguyên tắc làm việc của {settings.brandName}
+          </h2>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {CORE_PRINCIPLES.map((item, index) => (
+              <div
+                key={item.title}
+                className={index % 2 === 1 ? "lg:mt-12" : undefined}
+              >
+                <div className="overflow-hidden rounded-2xl bg-[var(--surface-muted)] shadow-md">
+                  <img
+                    src={item.image}
+                    alt={item.imageAlt}
+                    decoding="async"
+                    className="aspect-[4/3] w-full object-cover lg:aspect-[4/5]"
+                  />
+                </div>
+
+                <h3 className="mt-4 font-display text-lg font-bold text-[var(--navy-900)]">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-600)]">
+                  {item.desc}
+                </p>
+
+                <div className="mt-4 rounded-2xl bg-[var(--surface-card)] p-4">
+                  <p className="text-xs font-bold text-[var(--gold-600)]">Bạn sẽ thấy</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--ink-700)]">
+                    {item.proof}
+                  </p>
+                </div>
+              </div>
             ))}
           </div>
         </div>
       </section>
+
+      {/* 5. 12-Col Asymmetric Featured Projects Mosaic */}
+      {featuredProjects.length > 0 && (
+        <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-card)] py-14 sm:py-20">
+          <div className="container-logen grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+            <div className="space-y-4 lg:col-span-4">
+              <h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.025em] text-[var(--navy-900)] sm:text-3xl">
+                Dự án {settings.brandName} đang giới thiệu
+              </h2>
+              <p className="text-sm leading-relaxed text-[var(--ink-600)]">
+                Mỗi dự án có vị trí, tình trạng pháp lý và tiến độ rõ ràng để bạn đối chiếu trước khi hẹn xem.
+              </p>
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <Link
+                  href="/du-an"
+                  className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
+                >
+                  <span>Xem dự án</span>
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/lien-he"
+                  className="inline-flex whitespace-nowrap items-center border-b border-[var(--navy-900)] pb-0.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
+                >
+                  Nhận tư vấn
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8 lg:h-[500px] lg:grid-rows-2">
+              {featuredProjects.map((project, index) => {
+                const imgs = safeParseJsonArray<string>(project.imagesJson);
+                const cover = imgs[0] || "/images/seed/project-river-city.webp";
+                const isLead = index === 0;
+                return (
+                  <Link
+                    key={project.id}
+                    href={`/du-an/${project.slug}`}
+                    className={`relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[var(--navy-950)] p-5 text-white shadow-md ${
+                      isLead
+                        ? "aspect-[4/3] sm:row-span-2 sm:aspect-auto"
+                        : "aspect-[16/10] lg:aspect-auto"
+                    }`}
+                  >
+                    <img
+                      src={cover}
+                      alt={project.name}
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div
+                      className="absolute inset-0"
+                      style={{ background: "var(--card-news-scrim)" }}
+                      aria-hidden="true"
+                    />
+
+                    <div className="relative z-10">
+                      <span className="inline-block rounded-full bg-[var(--surface-card)] px-3 py-1 text-xs font-semibold text-[var(--navy-900)]">
+                        {PROJECT_STATUS_LABELS[project.status] || project.status}
+                      </span>
+                    </div>
+
+                    <div className="relative z-10">
+                      <h3 className="font-display text-lg font-bold text-white sm:text-xl">
+                        {project.name}
+                      </h3>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-white/80">
+                        <MapPin className="h-3.5 w-3.5 text-[var(--gold-400)]" aria-hidden="true" />
+                        <span>
+                          {project.district}, {project.region}
+                        </span>
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
