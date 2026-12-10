@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   ChevronRight,
   FileText,
-  Info,
   Layers,
   MessageCircle,
   Phone,
@@ -118,11 +117,6 @@ export function ServicesExperience({
               <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
-
-          <p className="flex items-start gap-2 text-xs text-[var(--ink-600)]">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--gold-600)]" aria-hidden="true" />
-            <span>Nội dung mang tính tham khảo và được rà lại theo hồ sơ thực tế.</span>
-          </p>
         </div>
 
         {/* Right Hero Photo + 3 Quick Anchor Bars */}
