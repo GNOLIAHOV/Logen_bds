@@ -10,6 +10,8 @@ import { mergeRegionOptions } from "@/lib/constants";
 import { convertPriceInputUnit, parsePriceBucketToUnit } from "@/lib/format";
 import {
   buildListingPriceBucket,
+  getListingsCatalogHeading,
+  inferCategoryGroupFromPropertyType,
   matchesListingCategoryGroup,
   type ListingCategoryGroup,
 } from "@/lib/listing-filter";
@@ -114,6 +116,7 @@ export function ListingsCatalogClient({
     setLegalStatus(initialFilters.legalStatus);
     setBedrooms(initialFilters.bedrooms);
     setSort(initialFilters.sort || "newest");
+    setVisibleCount(PAGE_SIZE);
   }, [
     initialFilters.q,
     initialFilters.categoryGroup,
@@ -340,6 +343,11 @@ export function ListingsCatalogClient({
 
   const visibleItems = filtered.slice(0, visibleCount);
   const remainingCount = filtered.length - visibleItems.length;
+  const catalogHeading = getListingsCatalogHeading(
+    categoryGroup,
+    propertyType,
+    transactionType,
+  );
 
   return (
     <div className="space-y-10">
@@ -364,7 +372,7 @@ export function ListingsCatalogClient({
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-[var(--navy-900)] sm:text-3xl">
-              Tất cả sản phẩm
+              {catalogHeading}
             </h2>
             <p className="mt-1 text-sm text-[var(--ink-600)]">
               <strong className="text-[var(--navy-900)]">{filtered.length}</strong> sản phẩm khớp
@@ -486,9 +494,18 @@ export function ListingsCatalogClient({
                 syncUrl(buildPayload({ district: nextDistrict }));
               }}
               onPropertyTypeChange={(nextType) => {
+                const nextGroup = nextType
+                  ? inferCategoryGroupFromPropertyType(nextType)
+                  : categoryGroup;
                 setPropertyType(nextType);
+                setCategoryGroup(nextGroup);
                 setVisibleCount(PAGE_SIZE);
-                syncUrl(buildPayload({ propertyType: nextType }));
+                syncUrl(
+                  buildPayload({
+                    propertyType: nextType,
+                    categoryGroup: nextGroup,
+                  }),
+                );
               }}
               onLegalStatusChange={(nextLegal) => {
                 setLegalStatus(nextLegal);

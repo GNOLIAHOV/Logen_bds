@@ -3,7 +3,10 @@ import { ListingsCatalogClient } from "@/components/public/ListingsCatalogClient
 import { ListingOwnerCtaBand } from "@/components/public/listings/ListingOwnerCtaBand";
 import { ListingVettingSection } from "@/components/public/listings/ListingVettingSection";
 import { prisma } from "@/lib/db";
-import { normalizeCategoryGroupParam } from "@/lib/listing-filter";
+import {
+  inferCategoryGroupFromPropertyType,
+  normalizeCategoryGroupParam,
+} from "@/lib/listing-filter";
 import { PUBLIC_LISTING_SELECT } from "@/lib/listing-select";
 import { getSiteSettings } from "@/lib/site-settings";
 
@@ -43,6 +46,11 @@ export default async function ListingsPage({
     publishedAt: r.publishedAt ? r.publishedAt.toISOString() : null,
   }));
 
+  const propertyType = pick("loai");
+  const categoryGroup =
+    normalizeCategoryGroupParam(pick("nhom") || pick("category")) ||
+    inferCategoryGroupFromPropertyType(propertyType);
+
   return (
     <div className="py-8 sm:py-12">
       <div className="container-logen space-y-12">
@@ -52,11 +60,11 @@ export default async function ListingsPage({
           brandName={settings.brandName}
           initialFilters={{
             q: pick("q"),
-            categoryGroup: normalizeCategoryGroupParam(pick("nhom")),
+            categoryGroup,
             transactionType: normalizeTransactionParam(pick("nhu_cau")),
             region: pick("khu_vuc") || pick("area"),
             district: pick("quan"),
-            propertyType: pick("loai"),
+            propertyType,
             priceBucket: pick("gia"),
             legalStatus: pick("phap_ly"),
             bedrooms: pick("pn"),

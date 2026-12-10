@@ -33,6 +33,46 @@ export function matchesListingCategoryGroup(
 }
 
 /**
+ * Infers the high-level category group ("CAN_HO" or "NHA_DAT") from a concrete propertyType.
+ */
+export function inferCategoryGroupFromPropertyType(
+  propertyType: string,
+): ListingCategoryGroup {
+  const clean = propertyType.trim();
+  if (!clean) return "";
+  return clean === "Căn hộ" ? "CAN_HO" : "NHA_DAT";
+}
+
+/**
+ * Formats the /san-pham catalog heading based on active category group, concrete propertyType,
+ * and transaction type.
+ */
+export function getListingsCatalogHeading(
+  categoryGroup: ListingCategoryGroup,
+  propertyType: string,
+  transactionType: string,
+): string {
+  const cleanType = propertyType.trim();
+  const baseLabel = cleanType
+    ? cleanType
+    : categoryGroup === "CAN_HO"
+      ? "Căn hộ"
+      : categoryGroup === "NHA_DAT"
+        ? "Nhà đất"
+        : "";
+
+  if (baseLabel) {
+    if (transactionType === "BUY") return `${baseLabel} mua bán`;
+    if (transactionType === "RENT") return `${baseLabel} cho thuê`;
+    return baseLabel;
+  }
+
+  if (transactionType === "BUY") return "Sản phẩm mua bán";
+  if (transactionType === "RENT") return "Sản phẩm cho thuê";
+  return "Tất cả sản phẩm";
+}
+
+/**
  * Formats min/max numeric inputs (in billion or million VND) into a normalized "minM-maxM" bucket.
  */
 export function buildListingPriceBucket(

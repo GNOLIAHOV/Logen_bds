@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildListingPriceBucket,
   getListingLegalChecks,
+  getListingsCatalogHeading,
+  inferCategoryGroupFromPropertyType,
   matchesListingCategoryGroup,
   normalizeCategoryGroupParam,
 } from "../src/lib/listing-filter";
@@ -45,5 +47,24 @@ describe("listing-filter helpers", () => {
     expect(buyChecks).toHaveLength(4);
     expect(buyChecks[0]).toContain("Sổ hồng riêng");
     expect(buyChecks[3]).toContain("sang tên");
+  });
+
+  it("infers category group from concrete propertyType", () => {
+    expect(inferCategoryGroupFromPropertyType("")).toBe("");
+    expect(inferCategoryGroupFromPropertyType("Căn hộ")).toBe("CAN_HO");
+    expect(inferCategoryGroupFromPropertyType("Nhà phố")).toBe("NHA_DAT");
+    expect(inferCategoryGroupFromPropertyType("Biệt thự")).toBe("NHA_DAT");
+    expect(inferCategoryGroupFromPropertyType("Đất nền")).toBe("NHA_DAT");
+  });
+
+  it("formats catalog heading from active group, propertyType, and transactionType", () => {
+    expect(getListingsCatalogHeading("", "", "")).toBe("Tất cả sản phẩm");
+    expect(getListingsCatalogHeading("CAN_HO", "", "")).toBe("Căn hộ");
+    expect(getListingsCatalogHeading("NHA_DAT", "", "")).toBe("Nhà đất");
+    expect(getListingsCatalogHeading("NHA_DAT", "Nhà phố", "")).toBe("Nhà phố");
+    expect(getListingsCatalogHeading("CAN_HO", "", "BUY")).toBe("Căn hộ mua bán");
+    expect(getListingsCatalogHeading("CAN_HO", "", "RENT")).toBe("Căn hộ cho thuê");
+    expect(getListingsCatalogHeading("", "", "BUY")).toBe("Sản phẩm mua bán");
+    expect(getListingsCatalogHeading("", "", "RENT")).toBe("Sản phẩm cho thuê");
   });
 });

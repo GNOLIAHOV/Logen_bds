@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Building2, ChevronDown, Heart, Menu, X } from "lucide-react";
 import { useSavedCompare } from "@/components/providers/SavedCompareProvider";
 
@@ -17,13 +17,8 @@ const NAV_LINKS = [
 ];
 
 const PRODUCT_SUBMENU = [
-  { href: "/san-pham", label: "Tất cả sản phẩm" },
-  { href: "/san-pham?nhu_cau=BUY", label: "Mua bán" },
-  { href: "/san-pham?nhu_cau=RENT", label: "Cho thuê" },
-  { href: "/san-pham?loai=Căn hộ", label: "Căn hộ" },
-  { href: "/san-pham?loai=Nhà phố", label: "Nhà phố" },
-  { href: "/san-pham?loai=Biệt thự", label: "Biệt thự" },
-  { href: "/san-pham?loai=Đất nền", label: "Đất nền" },
+  { href: "/san-pham?nhom=CAN_HO#danh-sach-san-pham", label: "Căn hộ" },
+  { href: "/san-pham?nhom=NHA_DAT#danh-sach-san-pham", label: "Nhà đất" },
 ];
 
 const TRAILING_LINKS = [
@@ -37,6 +32,7 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hoverOpen, setHoverOpen] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
   const dropdownOpen = hoverOpen || pinnedOpen;
 
   const closeDropdown = () => {
@@ -56,6 +52,21 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen, dropdownOpen]);
 
+  useEffect(() => {
+    if (!pinnedOpen) return;
+    const onMouseDown = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        event.target instanceof Node &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setPinnedOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    return () => document.removeEventListener("mousedown", onMouseDown);
+  }, [pinnedOpen]);
+
   const { savedSlugs, compareSlugs, hydrated } = useSavedCompare();
   const totalBadge = hydrated ? new Set([...savedSlugs, ...compareSlugs]).size : 0;
 
@@ -65,7 +76,7 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[var(--navy-950)]/95 text-white backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[var(--navy-950)]/95 text-white backdrop-blur-md">
       <div className="container-logen flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
@@ -93,9 +104,10 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
           ))}
 
           <div
+            ref={dropdownRef}
             className="relative"
             onMouseEnter={() => setHoverOpen(true)}
-            onMouseLeave={closeDropdown}
+            onMouseLeave={() => setHoverOpen(false)}
           >
             <div className="flex items-center">
               <Link
@@ -111,13 +123,7 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
               </Link>
               <button
                 type="button"
-                onClick={() => {
-                  if (pinnedOpen) {
-                    closeDropdown();
-                  } else {
-                    setPinnedOpen(true);
-                  }
-                }}
+                onClick={() => setPinnedOpen((v) => !v)}
                 aria-expanded={dropdownOpen}
                 aria-label="Mở danh mục sản phẩm"
                 className={`rounded-r-lg py-2 pr-2 pl-0.5 transition-colors ${
@@ -126,21 +132,34 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
                     : "text-white/85 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                <ChevronDown
+                  className={`h-4 w-4 ${dropdownOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
               </button>
             </div>
+
             {dropdownOpen && (
-              <div className="absolute left-0 top-full w-56 rounded-xl border border-white/15 bg-[var(--navy-900)] p-1.5 shadow-lg">
-                {PRODUCT_SUBMENU.map((sub) => (
-                  <Link
-                    key={sub.href}
-                    href={sub.href}
-                    onClick={closeDropdown}
-                    className="block rounded-lg px-3 py-2 text-sm text-white/90 transition-colors hover:bg-white/10 hover:text-[var(--gold-400)]"
-                  >
-                    {sub.label}
-                  </Link>
-                ))}
+              <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2.5">
+                <div className="min-w-[184px] rounded-2xl bg-[var(--surface-card)] p-2 text-[var(--navy-900)] shadow-lg">
+                  {PRODUCT_SUBMENU.map((sub) => (
+                    <Link
+                      key={sub.href}
+                      href={sub.href}
+                      onClick={() => {
+                        closeDropdown();
+                        if (pathname === "/san-pham") {
+                          requestAnimationFrame(() => {
+                            document.getElementById("danh-sach-san-pham")?.scrollIntoView();
+                          });
+                        }
+                      }}
+                      className="flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold whitespace-nowrap text-[var(--navy-900)] transition-colors hover:bg-[var(--gold-100)] hover:text-[var(--gold-600)]"
+                    >
+                      {sub.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -206,7 +225,7 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
             onClick={() => setMobileOpen((v) => !v)}
             className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-white"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -218,9 +237,11 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
               { href: "/", label: "Trang chủ" },
               { href: "/gioi-thieu", label: "Giới thiệu" },
               { href: "/du-an", label: "Dự án" },
-              { href: "/san-pham", label: "Sản phẩm (Tất cả)" },
-              { href: "/san-pham?nhu_cau=BUY", label: "Mua bán bất động sản" },
-              { href: "/san-pham?nhu_cau=RENT", label: "Cho thuê bất động sản" },
+              { href: "/san-pham", label: "Tất cả sản phẩm" },
+              { href: "/san-pham?nhom=CAN_HO#danh-sach-san-pham", label: "Căn hộ" },
+              { href: "/san-pham?nhom=NHA_DAT#danh-sach-san-pham", label: "Nhà đất" },
+              { href: "/san-pham?nhu_cau=BUY#danh-sach-san-pham", label: "Mua bán bất động sản" },
+              { href: "/san-pham?nhu_cau=RENT#danh-sach-san-pham", label: "Cho thuê bất động sản" },
               { href: "/dich-vu", label: "Dịch vụ pháp lý" },
               { href: "/tin-tuc", label: "Tin tức" },
               { href: "/so-sanh", label: `Tin đã lưu & So sánh (${totalBadge})` },
@@ -230,7 +251,7 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10"
+                className="rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap text-white/90 hover:bg-white/10"
               >
                 {item.label}
               </Link>
@@ -239,14 +260,14 @@ export function SiteHeader({ brandName }: SiteHeaderProps) {
               <Link
                 href="/dang-tin"
                 onClick={() => setMobileOpen(false)}
-                className="rounded-full bg-[var(--gold-500)] py-2.5 text-center text-sm font-semibold text-[var(--navy-950)]"
+                className="rounded-full bg-[var(--gold-500)] py-2.5 text-center text-sm font-semibold whitespace-nowrap text-[var(--navy-950)]"
               >
                 Đăng tin
               </Link>
               <Link
                 href="/lien-he"
                 onClick={() => setMobileOpen(false)}
-                className="rounded-full border border-white/25 py-2.5 text-center text-sm font-semibold text-white"
+                className="rounded-full border border-white/25 py-2.5 text-center text-sm font-semibold whitespace-nowrap text-white"
               >
                 Nhận tư vấn
               </Link>
