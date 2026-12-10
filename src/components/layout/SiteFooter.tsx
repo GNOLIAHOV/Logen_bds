@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUp, Building2, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { EmailActionLink } from "@/components/ui/EmailActionLink";
 import type { SiteSettingDTO } from "@/lib/site-settings";
 
 interface SiteFooterProps {
@@ -101,9 +102,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
               </li>
               <li className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
-                <a href={`mailto:${settings.contactEmail}`} className="hover:text-white">
-                  {settings.contactEmail}
-                </a>
+                <EmailActionLink email={settings.contactEmail} className="hover:text-white" />
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />

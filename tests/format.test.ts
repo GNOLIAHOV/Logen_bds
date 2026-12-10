@@ -8,6 +8,7 @@ import {
   parsePriceBucketToUnit,
   convertPriceInputUnit,
   applyBrandName,
+  buildGmailComposeUrl,
 } from "@/lib/format";
 
 describe("formatPriceMillion", () => {
@@ -80,5 +81,17 @@ describe("applyBrandName", () => {
     expect(applyBrandName("Để Logen kiểm tra", "An Gia")).toBe("Để An Gia kiểm tra");
     expect(applyBrandName("Để LOGEN kiểm tra", "Logen")).toBe("Để Logen kiểm tra");
     expect(applyBrandName("{brandName} gọi lại", "An Gia")).toBe("An Gia gọi lại");
+  });
+});
+
+describe("buildGmailComposeUrl", () => {
+  it("builds a desktop Gmail web compose URL and returns empty string for blank input", () => {
+    expect(buildGmailComposeUrl(" logen.development@gmail.com ")).toBe(
+      "https://mail.google.com/mail/?view=cm&fs=1&to=logen.development%40gmail.com",
+    );
+    expect(buildGmailComposeUrl("logen.development@gmail.com", "Tư vấn dự án")).toBe(
+      "https://mail.google.com/mail/?view=cm&fs=1&to=logen.development%40gmail.com&su=T%C6%B0+v%E1%BA%A5n+d%E1%BB%B1+%C3%A1n",
+    );
+    expect(buildGmailComposeUrl("   ")).toBe("");
   });
 });

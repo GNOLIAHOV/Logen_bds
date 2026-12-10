@@ -136,6 +136,20 @@ export function applyBrandName(text: string, brandName: string): string {
     .replace(/Logen/g, brandName);
 }
 
+export function buildGmailComposeUrl(email: string, subject?: string): string {
+  const cleanEmail = email.trim();
+  if (!cleanEmail) return "";
+  const params = new URLSearchParams({
+    view: "cm",
+    fs: "1",
+    to: cleanEmail,
+  });
+  if (subject?.trim()) {
+    params.set("su", subject.trim());
+  }
+  return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
 export const TRANSACTION_LABELS: Record<string, string> = {
   BUY: "Mua bán",
   RENT: "Cho thuê",
