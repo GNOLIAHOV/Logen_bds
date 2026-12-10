@@ -66,6 +66,11 @@ export function SiteFooter({ settings }: SiteFooterProps) {
                 </Link>
               </li>
               <li>
+                <Link href="/tin-tuc" className="hover:text-white">
+                  Tin tức
+                </Link>
+              </li>
+              <li>
                 <Link href="/so-sanh" className="hover:text-white">
                   Tin đã lưu & so sánh
                 </Link>
@@ -79,6 +84,21 @@ export function SiteFooter({ settings }: SiteFooterProps) {
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm text-white/80">
               <li>
+                <Link href="/dich-vu#nhom-tu-van-phap-ly" className="hover:text-white">
+                  Tư vấn pháp lý
+                </Link>
+              </li>
+              <li>
+                <Link href="/dich-vu#nhom-cong-chung" className="hover:text-white">
+                  Hỗ trợ công chứng
+                </Link>
+              </li>
+              <li>
+                <Link href="/dich-vu#nhom-thu-tuc-giay-to" className="hover:text-white">
+                  Thủ tục giấy tờ
+                </Link>
+              </li>
+              <li>
                 <Link href="/dang-tin" className="hover:text-white">
                   Đăng tin bất động sản
                 </Link>
@@ -86,16 +106,6 @@ export function SiteFooter({ settings }: SiteFooterProps) {
               <li>
                 <Link href="/tra-cuu-tin" className="hover:text-white">
                   Tra cứu hồ sơ
-                </Link>
-              </li>
-              <li>
-                <Link href="/dich-vu" className="hover:text-white">
-                  Dịch vụ pháp lý
-                </Link>
-              </li>
-              <li>
-                <Link href="/tin-tuc" className="hover:text-white">
-                  Tin tức
                 </Link>
               </li>
             </ul>
@@ -125,15 +135,6 @@ export function SiteFooter({ settings }: SiteFooterProps) {
                 <span>{settings.workingHours}</span>
               </li>
             </ul>
-            <div className="mt-4">
-              <Link
-                href="/lien-he"
-                className="inline-flex whitespace-nowrap items-center gap-1.5 text-sm font-semibold text-[var(--gold-400)] transition-colors hover:text-white"
-              >
-                <span>Liên hệ tư vấn</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
           </div>
         </div>
 
