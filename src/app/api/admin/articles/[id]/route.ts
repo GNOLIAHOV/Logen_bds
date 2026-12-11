@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { readJsonBodyWithLimit } from "@/lib/request-guard";
+import { CACHE_TAGS, safeRevalidateTag } from "@/lib/public-cache";
 import { adminArticleSchema } from "@/lib/validation";
 
 export async function PATCH(
@@ -49,6 +50,7 @@ export async function PATCH(
   });
 
   try {
+    safeRevalidateTag(CACHE_TAGS.ARTICLES);
     revalidatePath("/");
     revalidatePath("/tin-tuc");
     revalidatePath(`/tin-tuc/${updated.slug}`);
@@ -79,6 +81,7 @@ export async function DELETE(
 
   await prisma.article.delete({ where: { id } });
   try {
+    safeRevalidateTag(CACHE_TAGS.ARTICLES);
     revalidatePath("/");
     revalidatePath("/tin-tuc");
     revalidatePath(`/tin-tuc/${existing.slug}`);

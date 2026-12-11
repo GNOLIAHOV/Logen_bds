@@ -3,8 +3,6 @@ import Link from "next/link";
 import { CheckCircle2, MessageCircle, Phone } from "lucide-react";
 import { getSiteSettings } from "@/lib/site-settings";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Đã tiếp nhận yêu cầu",
 };

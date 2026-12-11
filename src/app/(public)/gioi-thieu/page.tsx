@@ -10,11 +10,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { AboutProcessSection } from "@/components/public/about/AboutProcessSection";
-import { prisma } from "@/lib/db";
 import { PROJECT_STATUS_LABELS, safeParseJsonArray } from "@/lib/format";
+import { getCachedFeaturedProjects } from "@/lib/public-cache";
 import { getSiteSettings } from "@/lib/site-settings";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -58,10 +58,7 @@ const CORE_PRINCIPLES = [
 export default async function AboutPage() {
   const [settings, featuredProjects] = await Promise.all([
     getSiteSettings(),
-    prisma.project.findMany({
-      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
-      take: 3,
-    }),
+    getCachedFeaturedProjects(3),
   ]);
 
   const regionLine = settings.regions.join(" và ");

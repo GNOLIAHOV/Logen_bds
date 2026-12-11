@@ -22,7 +22,7 @@ import { prisma } from "@/lib/db";
 import { PROJECT_STATUS_LABELS, safeParseJsonArray } from "@/lib/format";
 import { PUBLIC_LISTING_SELECT } from "@/lib/listing-select";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 interface CommuteItem {
   destination: string;

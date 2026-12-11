@@ -4,6 +4,7 @@ import { requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { slugifyVi } from "@/lib/format";
 import { readJsonBodyWithLimit } from "@/lib/request-guard";
+import { CACHE_TAGS, safeRevalidateTag } from "@/lib/public-cache";
 import { adminArticleSchema } from "@/lib/validation";
 
 export async function GET(req: Request) {
@@ -53,6 +54,7 @@ export async function POST(req: Request) {
   });
 
   try {
+    safeRevalidateTag(CACHE_TAGS.ARTICLES);
     revalidatePath("/");
     revalidatePath("/tin-tuc");
     revalidatePath("/sitemap.xml");

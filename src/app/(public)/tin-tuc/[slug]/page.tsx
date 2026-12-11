@@ -15,7 +15,7 @@ import {
 } from "@/lib/news-helpers";
 import { getSiteSettings } from "@/lib/site-settings";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const getArticleBySlug = cache(async (slug: string) => {
   return prisma.article.findUnique({ where: { slug } });

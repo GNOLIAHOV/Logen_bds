@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { readJsonBodyWithLimit } from "@/lib/request-guard";
+import { CACHE_TAGS, safeRevalidateTag } from "@/lib/public-cache";
 import { getSiteSettings } from "@/lib/site-settings";
 import { siteSettingsSchema } from "@/lib/validation";
 
@@ -62,6 +63,7 @@ export async function PATCH(req: Request) {
   });
 
   try {
+    safeRevalidateTag(CACHE_TAGS.SETTINGS);
     revalidatePath("/", "layout");
   } catch {
     // Ignore revalidatePath when running outside Next request store in unit tests

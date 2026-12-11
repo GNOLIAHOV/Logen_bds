@@ -4,6 +4,7 @@ import { requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { generateCode, slugifyVi } from "@/lib/format";
 import { readJsonBodyWithLimit } from "@/lib/request-guard";
+import { CACHE_TAGS, safeRevalidateTag } from "@/lib/public-cache";
 import { adminListingSchema } from "@/lib/validation";
 
 export async function GET(req: Request) {
@@ -95,6 +96,7 @@ export async function POST(req: Request) {
   });
 
   try {
+    safeRevalidateTag(CACHE_TAGS.LISTINGS);
     revalidatePath("/");
     revalidatePath("/san-pham");
     revalidatePath("/du-an");

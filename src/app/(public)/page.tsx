@@ -6,40 +6,30 @@ import { HomeFeaturedProjectsSlider } from "@/components/public/home/HomeFeature
 import { HomeLegalBand } from "@/components/public/home/HomeLegalBand";
 import { HomeListingsCarousel } from "@/components/public/home/HomeListingsCarousel";
 import { HomeNewsEditorial } from "@/components/public/home/HomeNewsEditorial";
-import { prisma } from "@/lib/db";
-import { PUBLIC_LISTING_SELECT } from "@/lib/listing-select";
+import {
+  getCachedPublicArticles,
+  getCachedPublicListings,
+  getCachedPublicProjects,
+} from "@/lib/public-cache";
 import { getSiteSettings } from "@/lib/site-settings";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
-  const [
-    settings,
-    featuredListings,
-    featuredProjects,
-    latestArticles,
-    activeListingCount,
-    projectCount,
-  ] = await Promise.all([
+  const [settings, allListings, allProjects, allArticles] = await Promise.all([
     getSiteSettings(),
-    prisma.listing.findMany({
-      where: { status: "PUBLISHED" },
-      select: PUBLIC_LISTING_SELECT,
-      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }, { createdAt: "desc" }],
-      take: 8,
-    }),
-    prisma.project.findMany({
-      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
-      take: 4,
-    }),
-    prisma.article.findMany({
-      where: { status: "PUBLISHED" },
-      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
-      take: 3,
-    }),
-    prisma.listing.count({ where: { status: "PUBLISHED" } }),
-    prisma.project.count(),
+    getCachedPublicListings(),
+    getCachedPublicProjects(),
+    getCachedPublicArticles(),
   ]);
+
+  const featuredListings = allListings.slice(0, 8);
+  const activeListingCount = allListings.length;
+  const featuredProjects = [...allProjects]
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || a.sortOrder - b.sortOrder)
+    .slice(0, 4);
+  const projectCount = allProjects.length;
+  const latestArticles = allArticles.slice(0, 3);
 
   return (
     <div>

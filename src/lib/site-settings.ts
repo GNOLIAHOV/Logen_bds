@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { safeParseJsonArray } from "@/lib/format";
+import { CACHE_TAGS, runCached } from "@/lib/public-cache";
 
 export interface SiteSettingDTO {
   brandName: string;
@@ -32,24 +33,31 @@ const DEFAULT_SITE_SETTINGS: SiteSettingDTO = {
 };
 
 export const getSiteSettings = cache(async (): Promise<SiteSettingDTO> => {
-  try {
-    const row = await prisma.siteSetting.findUnique({ where: { id: "default" } });
-    if (!row) return DEFAULT_SITE_SETTINGS;
-    const regions = safeParseJsonArray<string>(row.regionsJson, ["TP.HCM", "Đồng Nai"]);
-    return {
-      brandName: row.brandName,
-      tagline: row.tagline,
-      hotline: row.hotline,
-      zaloPhone: row.zaloPhone,
-      zaloUrl: row.zaloUrl,
-      contactEmail: row.contactEmail,
-      officeAddress: row.officeAddress,
-      workingHours: row.workingHours,
-      regions: regions.length > 0 ? regions : ["TP.HCM", "Đồng Nai"],
-      heroHeadline: row.heroHeadline,
-      heroSubtitle: row.heroSubtitle,
-    };
-  } catch {
-    return DEFAULT_SITE_SETTINGS;
-  }
+  return runCached(
+    ["site-settings-default"],
+    [CACHE_TAGS.SETTINGS],
+    async () => {
+      try {
+        const row = await prisma.siteSetting.findUnique({ where: { id: "default" } });
+        if (!row) return DEFAULT_SITE_SETTINGS;
+        const regions = safeParseJsonArray<string>(row.regionsJson, ["TP.HCM", "Đồng Nai"]);
+        return {
+          brandName: row.brandName,
+          tagline: row.tagline,
+          hotline: row.hotline,
+          zaloPhone: row.zaloPhone,
+          zaloUrl: row.zaloUrl,
+          contactEmail: row.contactEmail,
+          officeAddress: row.officeAddress,
+          workingHours: row.workingHours,
+          regions: regions.length > 0 ? regions : ["TP.HCM", "Đồng Nai"],
+          heroHeadline: row.heroHeadline,
+          heroSubtitle: row.heroSubtitle,
+        };
+      } catch {
+        return DEFAULT_SITE_SETTINGS;
+      }
+    },
+    60,
+  );
 });

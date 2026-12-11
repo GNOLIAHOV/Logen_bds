@@ -4,7 +4,7 @@ import { SubmissionHeroSection } from "@/components/public/submission/Submission
 import { SubmissionPrepSection } from "@/components/public/submission/SubmissionPrepSection";
 import { getSiteSettings } from "@/lib/site-settings";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Đăng tin bất động sản",

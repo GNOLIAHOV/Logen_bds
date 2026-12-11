@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -39,6 +40,8 @@ export function ServicesExperience({
   zaloUrl,
   workingHours,
 }: ServicesExperienceProps) {
+  const searchParams = useSearchParams();
+  const effectiveScenarioId = searchParams.get("tinh_huong") || initialScenarioId;
   const [prefillState, setPrefillState] = useState<{
     message: string;
     topic: string;
@@ -172,7 +175,7 @@ export function ServicesExperience({
 
       {/* Section 2: Interactive 3-Column Dark-Framed Workbench */}
       <LegalDossierWorkbench
-        initialScenarioId={initialScenarioId}
+        initialScenarioId={effectiveScenarioId}
         brandName={brandName}
         onRequestConsultation={handleRequestConsultation}
       />

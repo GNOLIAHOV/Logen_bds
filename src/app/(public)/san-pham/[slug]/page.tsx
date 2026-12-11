@@ -25,7 +25,7 @@ import {
 } from "@/lib/format";
 import { isPublicDetailVisible, PUBLIC_LISTING_SELECT } from "@/lib/listing-select";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const DATE_VI = new Intl.DateTimeFormat("vi-VN", {
   day: "2-digit",

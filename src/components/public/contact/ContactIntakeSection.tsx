@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Building2,
   Check,
@@ -20,6 +20,7 @@ import {
   composeContactLeadMessage,
   CONTACT_NEEDS,
   DEFAULT_CONTACT_PREP,
+  resolveContactNeed,
 } from "@/lib/contact-data";
 import { VN_PHONE_REGEX } from "@/lib/validation";
 
@@ -53,6 +54,12 @@ export function ContactIntakeSection({
   initialInterest,
 }: ContactIntakeSectionProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const resolvedNeedId =
+    resolveContactNeed(searchParams.get("need") || searchParams.get("nhu_cau") || "")?.id ||
+    initialNeedId;
+  const resolvedInterest =
+    searchParams.get("interest") || searchParams.get("quan_tam") || initialInterest;
   const baseId = useId();
   const nameId = `${baseId}-name`;
   const phoneId = `${baseId}-phone`;
@@ -60,11 +67,11 @@ export function ContactIntakeSection({
   const interestId = `${baseId}-interest`;
   const messageId = `${baseId}-message`;
 
-  const [selectedNeedId, setSelectedNeedId] = useState(initialNeedId);
+  const [selectedNeedId, setSelectedNeedId] = useState(resolvedNeedId);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [interest, setInterest] = useState(initialInterest);
+  const [interest, setInterest] = useState(resolvedInterest);
   const [message, setMessage] = useState("");
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
@@ -72,12 +79,12 @@ export function ContactIntakeSection({
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    setSelectedNeedId(initialNeedId);
-  }, [initialNeedId]);
+    setSelectedNeedId(resolvedNeedId);
+  }, [resolvedNeedId]);
 
   useEffect(() => {
-    setInterest(initialInterest);
-  }, [initialInterest]);
+    setInterest(resolvedInterest);
+  }, [resolvedInterest]);
 
   const activeNeed = CONTACT_NEEDS.find((n) => n.id === selectedNeedId) || null;
   const prepHeading = activeNeed ? activeNeed.prepHeading : DEFAULT_CONTACT_PREP.heading;

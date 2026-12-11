@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
 import { ListingCard, type PublicListingCardItem } from "@/components/public/ListingCard";
 import { ListingFilterSidebar } from "@/components/public/listings/ListingFilterSidebar";
@@ -13,8 +13,16 @@ import {
   getListingsCatalogHeading,
   inferCategoryGroupFromPropertyType,
   matchesListingCategoryGroup,
+  normalizeCategoryGroupParam,
   type ListingCategoryGroup,
 } from "@/lib/listing-filter";
+
+function normalizeTransactionParam(raw: string): string {
+  const lower = raw.toLowerCase();
+  if (lower === "buy" || lower === "mua bán" || lower === "mua ban") return "BUY";
+  if (lower === "rent" || lower === "cho thuê" || lower === "cho thue") return "RENT";
+  return "";
+}
 
 export interface ListingCatalogRecord extends PublicListingCardItem {
   publishedAt: string | null;
@@ -24,7 +32,7 @@ interface ListingsCatalogClientProps {
   listings: ListingCatalogRecord[];
   regions: string[];
   brandName: string;
-  initialFilters: {
+  initialFilters?: {
     q: string;
     categoryGroup: ListingCategoryGroup;
     transactionType: string;
@@ -35,6 +43,31 @@ interface ListingsCatalogClientProps {
     legalStatus: string;
     bedrooms: string;
     sort: string;
+  };
+}
+
+function readListingFiltersFromParams(
+  searchParams: ReturnType<typeof useSearchParams>,
+  fallback?: ListingsCatalogClientProps["initialFilters"],
+) {
+  const hasParams = searchParams.toString().length > 0;
+  if (!hasParams && fallback) return fallback;
+  const pick = (k: string) => searchParams.get(k) || "";
+  const propertyType = pick("loai");
+  const categoryGroup =
+    normalizeCategoryGroupParam(pick("nhom") || pick("category")) ||
+    inferCategoryGroupFromPropertyType(propertyType);
+  return {
+    q: pick("q"),
+    categoryGroup,
+    transactionType: normalizeTransactionParam(pick("nhu_cau")),
+    region: pick("khu_vuc") || pick("area"),
+    district: pick("quan"),
+    propertyType,
+    priceBucket: pick("gia"),
+    legalStatus: pick("phap_ly"),
+    bedrooms: pick("pn"),
+    sort: pick("sap_xep") || "newest",
   };
 }
 
@@ -70,29 +103,31 @@ export function ListingsCatalogClient({
   regions,
   initialFilters,
 }: ListingsCatalogClientProps) {
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  const resolvedInitial = readListingFiltersFromParams(searchParams, initialFilters);
   const initialUnit: "TY" | "TRIEU" =
-    initialFilters.transactionType === "RENT" ? "TRIEU" : "TY";
-  const initialRange = parsePriceBucketToUnit(initialFilters.priceBucket, initialUnit);
+    resolvedInitial.transactionType === "RENT" ? "TRIEU" : "TY";
+  const initialRange = parsePriceBucketToUnit(resolvedInitial.priceBucket, initialUnit);
 
-  const [q, setQ] = useState(initialFilters.q);
+  const [q, setQ] = useState(resolvedInitial.q);
   const [categoryGroup, setCategoryGroup] = useState<ListingCategoryGroup>(
-    initialFilters.categoryGroup,
+    resolvedInitial.categoryGroup,
   );
-  const [transactionType, setTransactionType] = useState(initialFilters.transactionType);
-  const [region, setRegion] = useState(initialFilters.region);
-  const [district, setDistrict] = useState(initialFilters.district);
-  const [propertyType, setPropertyType] = useState(initialFilters.propertyType);
+  const [transactionType, setTransactionType] = useState(resolvedInitial.transactionType);
+  const [region, setRegion] = useState(resolvedInitial.region);
+  const [district, setDistrict] = useState(resolvedInitial.district);
+  const [propertyType, setPropertyType] = useState(resolvedInitial.propertyType);
   const [priceUnit, setPriceUnit] = useState<"TY" | "TRIEU">(initialUnit);
   const [minPriceInput, setMinPriceInput] = useState(initialRange.min);
   const [maxPriceInput, setMaxPriceInput] = useState(initialRange.max);
-  const [legalStatus, setLegalStatus] = useState(initialFilters.legalStatus);
-  const [bedrooms, setBedrooms] = useState(initialFilters.bedrooms);
-  const [sort, setSort] = useState(initialFilters.sort || "newest");
+  const [legalStatus, setLegalStatus] = useState(resolvedInitial.legalStatus);
+  const [bedrooms, setBedrooms] = useState(resolvedInitial.bedrooms);
+  const [sort, setSort] = useState(resolvedInitial.sort || "newest");
   const [layout, setLayout] = useState<"grid" | "list">("grid");
   const [showFilters, setShowFilters] = useState(true);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSyncedQsRef = useRef<string>(searchParams.toString());
 
   useEffect(() => {
     return () => {
@@ -101,34 +136,26 @@ export function ListingsCatalogClient({
   }, []);
 
   useEffect(() => {
-    const unit: "TY" | "TRIEU" =
-      initialFilters.transactionType === "RENT" ? "TRIEU" : "TY";
-    const range = parsePriceBucketToUnit(initialFilters.priceBucket, unit);
-    setQ(initialFilters.q);
-    setCategoryGroup(initialFilters.categoryGroup);
-    setTransactionType(initialFilters.transactionType);
-    setRegion(initialFilters.region);
-    setDistrict(initialFilters.district);
-    setPropertyType(initialFilters.propertyType);
+    const currentQs = searchParams.toString();
+    if (currentQs === lastSyncedQsRef.current) return;
+    lastSyncedQsRef.current = currentQs;
+    const next = readListingFiltersFromParams(searchParams, initialFilters);
+    const unit: "TY" | "TRIEU" = next.transactionType === "RENT" ? "TRIEU" : "TY";
+    const range = parsePriceBucketToUnit(next.priceBucket, unit);
+    setQ(next.q);
+    setCategoryGroup(next.categoryGroup);
+    setTransactionType(next.transactionType);
+    setRegion(next.region);
+    setDistrict(next.district);
+    setPropertyType(next.propertyType);
     setPriceUnit(unit);
     setMinPriceInput(range.min);
     setMaxPriceInput(range.max);
-    setLegalStatus(initialFilters.legalStatus);
-    setBedrooms(initialFilters.bedrooms);
-    setSort(initialFilters.sort || "newest");
+    setLegalStatus(next.legalStatus);
+    setBedrooms(next.bedrooms);
+    setSort(next.sort || "newest");
     setVisibleCount(PAGE_SIZE);
-  }, [
-    initialFilters.q,
-    initialFilters.categoryGroup,
-    initialFilters.transactionType,
-    initialFilters.region,
-    initialFilters.district,
-    initialFilters.propertyType,
-    initialFilters.priceBucket,
-    initialFilters.legalStatus,
-    initialFilters.bedrooms,
-    initialFilters.sort,
-  ]);
+  }, [searchParams, initialFilters]);
 
   const regionOptions = useMemo(() => {
     return mergeRegionOptions(regions, listings.map((l) => l.region));
@@ -177,7 +204,10 @@ export function ListingsCatalogClient({
     if (bucket) params.set("gia", bucket);
     if (next.sort && next.sort !== "newest") params.set("sap_xep", next.sort);
     const qs = params.toString();
-    router.replace(qs ? `/san-pham?${qs}` : "/san-pham", { scroll: false });
+    lastSyncedQsRef.current = qs;
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", qs ? `/san-pham?${qs}` : "/san-pham");
+    }
   };
 
   const scheduleSyncUrl = (next: SyncFilterPayload) => {
@@ -338,7 +368,10 @@ export function ListingsCatalogClient({
     setBedrooms("");
     setSort("newest");
     setVisibleCount(PAGE_SIZE);
-    router.replace("/san-pham", { scroll: false });
+    lastSyncedQsRef.current = "";
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", "/san-pham");
+    }
   };
 
   const visibleItems = filtered.slice(0, visibleCount);

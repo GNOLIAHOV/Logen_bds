@@ -7,12 +7,10 @@ import {
   type NewsLedgerItem,
 } from "@/components/public/news/NewsLedgerClient";
 import { NewsTopicBento } from "@/components/public/news/NewsTopicBento";
-import { prisma } from "@/lib/db";
 import { ARTICLE_CATEGORY_LABELS } from "@/lib/format";
 import { formatArticleDateParts, normalizeArticleCategory } from "@/lib/news-helpers";
+import { getCachedPublicArticles } from "@/lib/public-cache";
 import { getSiteSettings } from "@/lib/site-settings";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Tin tức & Kinh nghiệm",
@@ -27,10 +25,7 @@ export default async function NewsPage({
   const [sp, settings, allArticles] = await Promise.all([
     searchParams,
     getSiteSettings(),
-    prisma.article.findMany({
-      where: { status: "PUBLISHED" },
-      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }, { createdAt: "desc" }],
-    }),
+    getCachedPublicArticles(),
   ]);
 
   const activeCat = normalizeArticleCategory(
@@ -58,11 +53,11 @@ export default async function NewsPage({
     excerpt: a.excerpt,
     coverImage: a.coverImage,
     readingMinutes: a.readingMinutes,
-    publishedAtIso: (a.publishedAt || a.createdAt).toISOString(),
+    publishedAtIso: a.publishedAtIso,
   }));
 
   const featuredDate = featured
-    ? formatArticleDateParts(featured.publishedAt || featured.createdAt)
+    ? formatArticleDateParts(new Date(featured.publishedAtIso))
     : null;
   const regionLabel = settings.regions.join(", ");
 

@@ -3,8 +3,6 @@ import Link from "next/link";
 import { SubmissionTrackerClient } from "@/components/public/SubmissionTrackerClient";
 import { getSiteSettings } from "@/lib/site-settings";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Tra cứu & bổ sung tin đăng",
   description:

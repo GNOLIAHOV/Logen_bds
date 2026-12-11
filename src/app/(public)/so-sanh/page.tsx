@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CompareClient } from "@/components/public/CompareClient";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "Tin đã lưu & So sánh",
   description: "Xem lại danh sách bất động sản yêu thích và đối chiếu tối đa 3 căn cạnh nhau.",

@@ -11,6 +11,7 @@ import {
   signSubmissionToken,
 } from "@/lib/moderation";
 import { readJsonBodyWithLimit } from "@/lib/request-guard";
+import { CACHE_TAGS, safeRevalidateTag } from "@/lib/public-cache";
 import { getSiteSettings } from "@/lib/site-settings";
 import { adminListingPatchSchema } from "@/lib/validation";
 
@@ -191,6 +192,7 @@ export async function PATCH(
   });
 
   try {
+    safeRevalidateTag(CACHE_TAGS.LISTINGS);
     revalidatePath("/");
     revalidatePath("/san-pham");
     revalidatePath(`/san-pham/${updated.slug}`);
@@ -236,6 +238,7 @@ export async function DELETE(
 
   await prisma.listing.delete({ where: { id } });
   try {
+    safeRevalidateTag(CACHE_TAGS.LISTINGS);
     revalidatePath("/");
     revalidatePath("/san-pham");
     revalidatePath(`/san-pham/${existing.slug}`);

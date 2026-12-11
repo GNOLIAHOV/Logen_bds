@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Building2,
   CreditCard,
@@ -25,13 +25,30 @@ interface ProjectsCatalogClientProps {
   projects: ProjectCatalogRecord[];
   regions: string[];
   brandName: string;
-  initialFilters: {
+  initialFilters?: {
     q: string;
     status: string;
     region: string;
     propertyType: string;
     priceBucket: string;
     sort: string;
+  };
+}
+
+function readProjectFiltersFromParams(
+  searchParams: ReturnType<typeof useSearchParams>,
+  fallback?: ProjectsCatalogClientProps["initialFilters"],
+) {
+  const hasParams = searchParams.toString().length > 0;
+  const pick = (k: string) => searchParams.get(k) || "";
+  if (!hasParams && fallback) return fallback;
+  return {
+    q: pick("q"),
+    status: pick("trang_thai") || pick("category"),
+    region: pick("khu_vuc") || pick("area"),
+    propertyType: pick("loai"),
+    priceBucket: pick("gia"),
+    sort: pick("sap_xep") || "order",
   };
 }
 
@@ -48,20 +65,24 @@ export function ProjectsCatalogClient({
   brandName,
   initialFilters,
 }: ProjectsCatalogClientProps) {
-  const router = useRouter();
-  const [q, setQ] = useState(initialFilters.q);
-  const [status, setStatus] = useState(initialFilters.status);
-  const [region, setRegion] = useState(initialFilters.region);
-  const [propertyType, setPropertyType] = useState(initialFilters.propertyType);
-  const [priceBucket, setPriceBucket] = useState(initialFilters.priceBucket);
+  const searchParams = useSearchParams();
+  const resolvedInitial = readProjectFiltersFromParams(searchParams, initialFilters);
+  const [q, setQ] = useState(resolvedInitial.q);
+  const [status, setStatus] = useState(resolvedInitial.status);
+  const [region, setRegion] = useState(resolvedInitial.region);
+  const [propertyType, setPropertyType] = useState(resolvedInitial.propertyType);
+  const [priceBucket, setPriceBucket] = useState(resolvedInitial.priceBucket);
   const [priceUnit, setPriceUnit] = useState<"TY" | "TRIEU">("TY");
-  const initialRange = parsePriceBucketToUnit(initialFilters.priceBucket, "TY");
+  const initialRange = parsePriceBucketToUnit(resolvedInitial.priceBucket, "TY");
   const [minPrice, setMinPrice] = useState(initialRange.min);
   const [maxPrice, setMaxPrice] = useState(initialRange.max);
-  const [sort, setSort] = useState(initialFilters.sort || "order");
+  const [sort, setSort] = useState(resolvedInitial.sort || "order");
   const [layout, setLayout] = useState<"grid" | "list">("grid");
   const [showFilters, setShowFilters] = useState(true);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSyncedQsRef = useRef<string>(searchParams.toString());
+  const priceUnitRef = useRef(priceUnit);
+  priceUnitRef.current = priceUnit;
 
   useEffect(() => {
     return () => {
@@ -70,24 +91,20 @@ export function ProjectsCatalogClient({
   }, []);
 
   useEffect(() => {
-    setQ(initialFilters.q);
-    setStatus(initialFilters.status);
-    setRegion(initialFilters.region);
-    setPropertyType(initialFilters.propertyType);
-    setPriceBucket(initialFilters.priceBucket);
-    const parsed = parsePriceBucketToUnit(initialFilters.priceBucket, priceUnit);
+    const currentQs = searchParams.toString();
+    if (currentQs === lastSyncedQsRef.current) return;
+    lastSyncedQsRef.current = currentQs;
+    const next = readProjectFiltersFromParams(searchParams, initialFilters);
+    setQ(next.q);
+    setStatus(next.status);
+    setRegion(next.region);
+    setPropertyType(next.propertyType);
+    setPriceBucket(next.priceBucket);
+    const parsed = parsePriceBucketToUnit(next.priceBucket, priceUnitRef.current);
     setMinPrice(parsed.min);
     setMaxPrice(parsed.max);
-    setSort(initialFilters.sort || "order");
-  }, [
-    initialFilters.q,
-    initialFilters.status,
-    initialFilters.region,
-    initialFilters.propertyType,
-    initialFilters.priceBucket,
-    initialFilters.sort,
-    priceUnit,
-  ]);
+    setSort(next.sort || "order");
+  }, [searchParams, initialFilters]);
 
   const regionOptions = useMemo(() => {
     return mergeRegionOptions(regions, projects.map((p) => p.region));
@@ -113,7 +130,10 @@ export function ProjectsCatalogClient({
     if (next.priceBucket) params.set("gia", next.priceBucket);
     if (next.sort && next.sort !== "order") params.set("sap_xep", next.sort);
     const qs = params.toString();
-    router.replace(qs ? `/du-an?${qs}` : "/du-an", { scroll: false });
+    lastSyncedQsRef.current = qs;
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", qs ? `/du-an?${qs}` : "/du-an");
+    }
   };
 
   const scheduleSyncUrl = (next: Parameters<typeof syncUrl>[0]) => {
