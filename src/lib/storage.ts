@@ -168,4 +168,161 @@ export class LocalStorageProvider implements StorageProvider {
   }
 }
 
-export const storageProvider = new LocalStorageProvider();
+export interface SupabaseStorageConfig {
+  url: string;
+  serviceRoleKey: string;
+  publicBucket?: string;
+  privateBucket?: string;
+  seedFallbackDir?: string;
+}
+
+/**
+ * Storage provider backed by Supabase Storage buckets via REST API.
+ */
+export class SupabaseStorageProvider implements StorageProvider {
+  private readonly url: string;
+  private readonly serviceRoleKey: string;
+  private readonly publicBucket: string;
+  private readonly privateBucket: string;
+  private readonly seedFallbackDir: string;
+
+  constructor(config: SupabaseStorageConfig) {
+    this.url = config.url.replace(/\/+$/, "");
+    this.serviceRoleKey = config.serviceRoleKey.trim();
+    this.publicBucket = config.publicBucket?.trim() || "logen-public";
+    this.privateBucket = config.privateBucket?.trim() || "logen-private";
+    this.seedFallbackDir = path.resolve(
+      config.seedFallbackDir || path.join(process.cwd(), "storage", "private"),
+    );
+  }
+
+  private authHeaders(extra?: Record<string, string>): Record<string, string> {
+    return {
+      Authorization: `Bearer ${this.serviceRoleKey}`,
+      apikey: this.serviceRoleKey,
+      ...extra,
+    };
+  }
+
+  private async uploadToBucket(
+    bucket: string,
+    buffer: Buffer,
+  ): Promise<{ key: string; mime: string; size: number }> {
+    if (buffer.length > MAX_IMAGE_BYTES) {
+      throw new Error("Kích thước ảnh vượt quá giới hạn 5 MB.");
+    }
+    const magic = validateImageMagicBytes(buffer);
+    if (!magic.valid || !magic.ext || !magic.mime) {
+      throw new Error("Định dạng ảnh không hợp lệ. Chỉ chấp nhận JPEG, PNG hoặc WebP.");
+    }
+
+    const now = new Date();
+    const yyyy = String(now.getFullYear());
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const key = `${yyyy}/${mm}/${randomUUID()}.${magic.ext}`;
+
+    const res = await fetch(`${this.url}/storage/v1/object/${bucket}/${key}`, {
+      method: "POST",
+      headers: this.authHeaders({
+        "Content-Type": magic.mime,
+        "x-upsert": "false",
+      }),
+      body: new Uint8Array(buffer),
+    });
+
+    if (!res.ok) {
+      throw new Error(`Không thể lưu ảnh lên Supabase Storage (${res.status}).`);
+    }
+
+    return { key, mime: magic.mime, size: buffer.length };
+  }
+
+  private async readFromBucket(
+    bucket: string,
+    rawKey: string,
+  ): Promise<{ buffer: Buffer; mime: string } | null> {
+    const key = sanitizeStorageKey(rawKey);
+    if (!key) return null;
+
+    try {
+      const res = await fetch(`${this.url}/storage/v1/object/${bucket}/${key}`, {
+        method: "GET",
+        headers: this.authHeaders(),
+      });
+      if (!res.ok) return null;
+      const arr = await res.arrayBuffer();
+      const buffer = Buffer.from(arr);
+      return {
+        buffer,
+        mime: res.headers.get("content-type") || mimeFromExtension(key),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  async savePublicFile(buffer: Buffer, _originalName?: string): Promise<StoredFileResult> {
+    const saved = await this.uploadToBucket(this.publicBucket, buffer);
+    return {
+      ...saved,
+      url: `/api/uploads/${saved.key}`,
+    };
+  }
+
+  async savePrivateFile(buffer: Buffer, _originalName?: string): Promise<StoredFileResult> {
+    return this.uploadToBucket(this.privateBucket, buffer);
+  }
+
+  async readPublicFile(key: string) {
+    return this.readFromBucket(this.publicBucket, key);
+  }
+
+  async readPrivateFile(key: string) {
+    const sanitized = sanitizeStorageKey(key);
+    if (!sanitized) return null;
+
+    const remote = await this.readFromBucket(this.privateBucket, sanitized);
+    if (remote) return remote;
+
+    if (sanitized.startsWith("seed/")) {
+      const targetPath = path.resolve(this.seedFallbackDir, sanitized);
+      if (!targetPath.startsWith(this.seedFallbackDir + path.sep)) {
+        return null;
+      }
+      try {
+        const buffer = await fs.readFile(targetPath);
+        return { buffer, mime: mimeFromExtension(sanitized) };
+      } catch {
+        return null;
+      }
+    }
+
+    return null;
+  }
+
+  async deleteFile(scope: "public" | "private", rawKey: string): Promise<void> {
+    const key = sanitizeStorageKey(rawKey);
+    if (!key) return;
+    const bucket = scope === "public" ? this.publicBucket : this.privateBucket;
+    await fetch(`${this.url}/storage/v1/object/${bucket}/${key}`, {
+      method: "DELETE",
+      headers: this.authHeaders(),
+    }).catch(() => {});
+  }
+}
+
+export function createStorageProvider(): StorageProvider {
+  const supabaseUrl = process.env.SUPABASE_URL?.trim();
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (supabaseUrl && serviceRoleKey) {
+    return new SupabaseStorageProvider({
+      url: supabaseUrl,
+      serviceRoleKey,
+      publicBucket: process.env.SUPABASE_PUBLIC_BUCKET?.trim() || "logen-public",
+      privateBucket: process.env.SUPABASE_PRIVATE_BUCKET?.trim() || "logen-private",
+    });
+  }
+  return new LocalStorageProvider();
+}
+
+export const storageProvider = createStorageProvider();
