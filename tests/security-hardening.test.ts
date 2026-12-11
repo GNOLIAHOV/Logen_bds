@@ -255,4 +255,48 @@ describe("Security hardening & shared formatter", () => {
       else process.env.TRUST_PROXY = prevTrust;
     }
   });
+
+  it("requires Origin, Referer, or Sec-Fetch-Site: same-origin for mutating requests in production", () => {
+    const env = process.env as Record<string, string | undefined>;
+    const prevNodeEnv = env.NODE_ENV;
+
+    try {
+      env.NODE_ENV = "production";
+
+      const barePost = new Request("https://logen-bds.vercel.app/api/leads", {
+        method: "POST",
+        headers: { host: "logen-bds.vercel.app" },
+      });
+      expect(isSameOriginRequest(barePost)).toBe(false);
+
+      const secSameOrigin = new Request("https://logen-bds.vercel.app/api/leads", {
+        method: "POST",
+        headers: {
+          host: "logen-bds.vercel.app",
+          "sec-fetch-site": "same-origin",
+        },
+      });
+      expect(isSameOriginRequest(secSameOrigin)).toBe(true);
+
+      const validOrigin = new Request("https://logen-bds.vercel.app/api/leads", {
+        method: "POST",
+        headers: {
+          host: "logen-bds.vercel.app",
+          origin: "https://logen-bds.vercel.app",
+        },
+      });
+      expect(isSameOriginRequest(validOrigin)).toBe(true);
+
+      const validReferer = new Request("https://logen-bds.vercel.app/api/leads", {
+        method: "POST",
+        headers: {
+          host: "logen-bds.vercel.app",
+          referer: "https://logen-bds.vercel.app/lien-he",
+        },
+      });
+      expect(isSameOriginRequest(validReferer)).toBe(true);
+    } finally {
+      env.NODE_ENV = prevNodeEnv;
+    }
+  });
 });

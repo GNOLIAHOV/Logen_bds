@@ -45,8 +45,8 @@ export async function POST(req: Request) {
   });
   if (!admin) {
     return NextResponse.json(
-      { error: "Email này không tồn tại trong hệ thống quản trị." },
-      { status: 404 },
+      { error: "Mã xác minh không hợp lệ hoặc đã hết hạn." },
+      { status: 400 },
     );
   }
 

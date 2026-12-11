@@ -95,7 +95,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
       setForgotCooldown(typeof data.resendCooldownSec === "number" ? data.resendCooldownSec : 60);
       setForgotExpiresLeft(typeof data.expiresInSec === "number" ? data.expiresInSec : 300);
       setForgotStep(2);
-      toast.success(`Đã gửi mã xác minh 6 số tới ${forgotEmail}.`);
+      toast.success(data.message || `Nếu email hợp lệ, mã xác minh 6 số đã được gửi.`);
     } catch {
       setForgotError("Lỗi kết nối máy chủ khi yêu cầu mã.");
     } finally {
@@ -227,7 +227,7 @@ export function AdminLoginForm({ nextPath = "/admin", brandName = "" }: AdminLog
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[var(--success-100)] px-3.5 py-2.5 text-xs text-[var(--success-700)]">
               <div className="flex items-center gap-2 font-semibold">
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Đã gửi mã 6 số tới {forgotEmail}.</span>
+                <span>Nếu email tồn tại trong hệ thống, mã 6 số đã được gửi tới {forgotEmail}.</span>
               </div>
               <span className="font-mono font-semibold">
                 {forgotExpiresLeft > 0

@@ -320,7 +320,7 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
     const emailVerifyData = await emailVerifyRes.json();
     expect(emailVerifyData.email).toBe(newEmail);
 
-    // Forgot password: unknown email -> 404
+    // Forgot password: unknown email returns neutral 200 without OTP preview or existence leak
     const forgotMissing = await requestForgotOtp(
       new Request("http://localhost:3001/api/admin/auth/forgot-password/request-otp", {
         method: "POST",
@@ -328,7 +328,24 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
         body: JSON.stringify({ email: "nobody@gmail.com" }),
       }),
     );
-    expect(forgotMissing.status).toBe(404);
+    expect(forgotMissing.status).toBe(200);
+    const forgotMissingData = await forgotMissing.json();
+    expect(forgotMissingData.ok).toBe(true);
+    expect(forgotMissingData.challengeId).toBe("");
+    expect(forgotMissingData.devOtpPreview).toBeUndefined();
+
+    const verifyMissing = await verifyForgotOtp(
+      new Request("http://localhost:3001/api/admin/auth/forgot-password/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.11.5" },
+        body: JSON.stringify({
+          email: "nobody@gmail.com",
+          otpCode: "123456",
+          newPassword: "RecoveredPass@2026",
+        }),
+      }),
+    );
+    expect(verifyMissing.status).toBe(400);
 
     // Forgot password: valid new email -> OTP issued
     const forgotOk = await requestForgotOtp(
@@ -340,7 +357,7 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
     );
     expect(forgotOk.status).toBe(200);
     const forgotData = await forgotOk.json();
-    expect(forgotData.emailExists).toBe(true);
+    expect(forgotData.ok).toBe(true);
     expect(forgotData.devOtpPreview).toMatch(/^\d{6}$/);
 
     // 5 wrong attempts lock the OTP challenge (429 on 5th wrong try)

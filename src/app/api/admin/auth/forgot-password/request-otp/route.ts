@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { issueAdminOtpChallenge, normalizeEmail } from "@/lib/admin-otp";
+import { issueAdminOtpChallenge, maskEmail, normalizeEmail } from "@/lib/admin-otp";
 import { prisma } from "@/lib/db";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { isSameOriginRequest, readJsonBodyWithLimit } from "@/lib/request-guard";
@@ -48,13 +48,21 @@ export async function POST(req: Request) {
     select: { id: true, email: true },
   });
 
+  const neutralMessage =
+    "Nếu email này có trong hệ thống quản trị, mã xác minh 6 số đã được gửi tới hộp thư của bạn.";
+
   if (!admin) {
     return NextResponse.json(
       {
-        error: "Email này không tồn tại trong hệ thống quản trị.",
-        emailExists: false,
+        ok: true,
+        challengeId: "",
+        maskedEmail: maskEmail(email),
+        targetEmail: email,
+        expiresInSec: 300,
+        resendCooldownSec: 60,
+        message: neutralMessage,
       },
-      { status: 404 },
+      { status: 200 },
     );
   }
 
@@ -71,7 +79,6 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error: issued.error,
-        emailExists: true,
         ...(issued.retryAfterSec ? { retryAfterSec: issued.retryAfterSec } : {}),
       },
       { status: issued.status },
@@ -81,7 +88,7 @@ export async function POST(req: Request) {
   return NextResponse.json(
     {
       ...issued,
-      emailExists: true,
+      message: neutralMessage,
     },
     { status: 200 },
   );

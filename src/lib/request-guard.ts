@@ -102,5 +102,9 @@ export function isSameOriginRequest(req: Request): boolean {
     }
   }
 
-  return true;
+  if (secFetchSite === "same-origin") {
+    return true;
+  }
+
+  return process.env.NODE_ENV !== "production";
 }
