@@ -56,6 +56,10 @@ export async function readJsonBodyWithLimit(
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function getExpectedHost(req: Request): string {
+  if (process.env.TRUST_PROXY === "true") {
+    const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim().toLowerCase();
+    if (forwardedHost) return forwardedHost;
+  }
   const hostHeader = req.headers.get("host")?.trim().toLowerCase();
   if (hostHeader) return hostHeader;
   try {

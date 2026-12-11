@@ -89,7 +89,7 @@ export interface StorageProvider {
 export class LocalStorageProvider implements StorageProvider {
   private readonly baseDir: string;
 
-  constructor(baseDir = path.join(process.cwd(), "storage")) {
+  constructor(baseDir = process.env.STORAGE_DIR?.trim() || path.join(process.cwd(), "storage")) {
     this.baseDir = path.resolve(baseDir);
   }
 

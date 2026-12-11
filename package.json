@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
-    "start": "next start",
+    "build": "prisma generate && next build",
+    "start": "node scripts/start-prod.mjs",
     "lint": "next lint",
     "test": "vitest run",
     "db:generate": "prisma generate",
@@ -17,9 +17,11 @@
     "lucide-react": "^0.511.0",
     "next": "^15.3.3",
     "nodemailer": "^10.6.5",
+    "prisma": "^6.6.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sonner": "^2.0.3",
+    "tsx": "^4.19.3",
     "zod": "^3.24.2"
   },
   "devDependencies": {
@@ -31,9 +33,7 @@
     "@types/react-dom": "^19.1.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
-    "prisma": "^6.6.0",
     "tailwindcss": "^4.1.4",
-    "tsx": "^4.19.3",
     "typescript": "^5.8.3",
     "vitest": "^3.1.2"
   }

@@ -233,4 +233,26 @@ describe("Security hardening & shared formatter", () => {
       expect(res.errorResponse.status).toBe(401);
     }
   });
+
+  it("respects x-forwarded-host in isSameOriginRequest only when TRUST_PROXY is true", () => {
+    const prevTrust = process.env.TRUST_PROXY;
+    try {
+      process.env.TRUST_PROXY = "true";
+      const proxiedReq = new Request("http://127.0.0.1:3000/api/leads", {
+        method: "POST",
+        headers: {
+          host: "127.0.0.1:3000",
+          "x-forwarded-host": "logen.up.railway.app, proxy.internal",
+          origin: "https://logen.up.railway.app",
+        },
+      });
+      expect(isSameOriginRequest(proxiedReq)).toBe(true);
+
+      process.env.TRUST_PROXY = "false";
+      expect(isSameOriginRequest(proxiedReq)).toBe(false);
+    } finally {
+      if (prevTrust === undefined) delete process.env.TRUST_PROXY;
+      else process.env.TRUST_PROXY = prevTrust;
+    }
+  });
 });
