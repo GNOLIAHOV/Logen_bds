@@ -13,6 +13,7 @@ prisma/*.db-wal
 
 # Environment secrets
 .env
+.env.test
 .env.local
 .env.*.local
 

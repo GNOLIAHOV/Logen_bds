@@ -19,3 +19,4 @@ Dự án **LOGEN** tuân thủ đầy đủ bộ quy chuẩn toàn cầu tại `
 ## Nhật ký riêng dự án LOGEN
 
 - **2026-12-09**: Chuẩn hóa giao diện editorial trên toàn bộ trang công khai, tách `ProjectFormModal`/`ProjectSubEditors` 4 tab, vá bảo mật 3 lớp và nâng bộ test lên 60 test cases.
+- **2026-12-12**: Tách môi trường chạy `npm test` sang `.env.test` dùng schema `logen_test` (chặn cứng chạy nhầm lên `public` trong `vitest.config.ts`).
