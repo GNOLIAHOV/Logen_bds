@@ -197,6 +197,12 @@ export class SupabaseStorageProvider implements StorageProvider {
   }
 
   private authHeaders(extra?: Record<string, string>): Record<string, string> {
+    if (this.serviceRoleKey.startsWith("sb_secret_")) {
+      return {
+        apikey: this.serviceRoleKey,
+        ...extra,
+      };
+    }
     return {
       Authorization: `Bearer ${this.serviceRoleKey}`,
       apikey: this.serviceRoleKey,

@@ -152,4 +152,31 @@ describe("SupabaseStorageProvider", () => {
       globalThis.fetch = origFetch;
     }
   });
+
+  it("sends only apikey header (without Authorization Bearer) when using sb_secret_ key", async () => {
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x01, 0x02]);
+    const calls: { headers?: Record<string, string> }[] = [];
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({
+        headers: (init?.headers as Record<string, string> | undefined) || {},
+      });
+      return new Response(JSON.stringify({ Key: "ok" }), { status: 200 });
+    }) as typeof fetch;
+
+    try {
+      const provider = new SupabaseStorageProvider({
+        url: "https://demo.supabase.co/",
+        serviceRoleKey: "sb_secret_test_123456",
+        publicBucket: "logen-public",
+        privateBucket: "logen-private",
+      });
+
+      await provider.savePublicFile(png, "photo.png");
+      expect(calls[0].headers?.apikey).toBe("sb_secret_test_123456");
+      expect(calls[0].headers?.Authorization).toBeUndefined();
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
 });
