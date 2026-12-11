@@ -1,0 +1,16 @@
+tests
+docs
+AGENTS.md
+README.md
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-shm
+prisma/*.db-wal
+.env
+.env.local
+.env.*.local
+.superpowers
+coverage
+*.log
+storage/uploads/*
+!storage/uploads/.gitkeep

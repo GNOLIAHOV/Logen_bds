@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  outputFileTracingIncludes: {
+    "/api/admin/private-files/[...path]": ["./storage/private/seed/**/*"],
+  },
   async headers() {
     return [
       {

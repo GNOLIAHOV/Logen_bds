@@ -22,11 +22,11 @@ export async function GET(req: Request) {
       ...(q
         ? {
             OR: [
-              { title: { contains: q } },
-              { code: { contains: q } },
-              { submissionCode: { contains: q } },
-              { district: { contains: q } },
-              { ownerPhone: { contains: q } },
+              { title: { contains: q, mode: "insensitive" } },
+              { code: { contains: q, mode: "insensitive" } },
+              { submissionCode: { contains: q, mode: "insensitive" } },
+              { district: { contains: q, mode: "insensitive" } },
+              { ownerPhone: { contains: q, mode: "insensitive" } },
             ],
           }
         : {}),
