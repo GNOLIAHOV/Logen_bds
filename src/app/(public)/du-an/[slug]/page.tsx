@@ -21,8 +21,18 @@ import { PropertyGallery } from "@/components/public/PropertyGallery";
 import { prisma } from "@/lib/db";
 import { PROJECT_STATUS_LABELS, safeParseJsonArray } from "@/lib/format";
 import { PUBLIC_LISTING_SELECT } from "@/lib/listing-select";
+import { getCachedPublicProjects } from "@/lib/public-cache";
 
 export const revalidate = 60;
+
+export async function generateStaticParams() {
+  try {
+    const projects = await getCachedPublicProjects();
+    return projects.map((p) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
+}
 
 interface CommuteItem {
   destination: string;

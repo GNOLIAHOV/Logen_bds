@@ -13,9 +13,19 @@ import {
   formatArticleDateParts,
   getRelatedServiceByCategory,
 } from "@/lib/news-helpers";
+import { getCachedPublicArticles } from "@/lib/public-cache";
 import { getSiteSettings } from "@/lib/site-settings";
 
 export const revalidate = 60;
+
+export async function generateStaticParams() {
+  try {
+    const articles = await getCachedPublicArticles();
+    return articles.map((a) => ({ slug: a.slug }));
+  } catch {
+    return [];
+  }
+}
 
 const getArticleBySlug = cache(async (slug: string) => {
   return prisma.article.findUnique({ where: { slug } });

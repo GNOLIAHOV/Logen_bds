@@ -24,8 +24,18 @@ import {
   TRANSACTION_LABELS,
 } from "@/lib/format";
 import { isPublicDetailVisible, PUBLIC_LISTING_SELECT } from "@/lib/listing-select";
+import { getCachedPublicListings } from "@/lib/public-cache";
 
 export const revalidate = 60;
+
+export async function generateStaticParams() {
+  try {
+    const listings = await getCachedPublicListings();
+    return listings.map((l) => ({ slug: l.slug }));
+  } catch {
+    return [];
+  }
+}
 
 const DATE_VI = new Intl.DateTimeFormat("vi-VN", {
   day: "2-digit",

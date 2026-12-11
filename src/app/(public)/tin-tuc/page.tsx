@@ -1,51 +1,30 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, Clock } from "lucide-react";
+import { NewsBrowseClient } from "@/components/public/news/NewsBrowseClient";
 import { NewsCrossPromoBand } from "@/components/public/news/NewsCrossPromoBand";
-import {
-  NewsLedgerClient,
-  type NewsLedgerItem,
-} from "@/components/public/news/NewsLedgerClient";
-import { NewsTopicBento } from "@/components/public/news/NewsTopicBento";
+import type { NewsLedgerItem } from "@/components/public/news/NewsLedgerClient";
 import { ARTICLE_CATEGORY_LABELS } from "@/lib/format";
-import { formatArticleDateParts, normalizeArticleCategory } from "@/lib/news-helpers";
+import { formatArticleDateParts } from "@/lib/news-helpers";
 import { getCachedPublicArticles } from "@/lib/public-cache";
 import { getSiteSettings } from "@/lib/site-settings";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Tin tức & Kinh nghiệm",
   description: "Phân tích thị trường, hướng dẫn pháp lý và kinh nghiệm mua thuê nhà đất.",
 };
 
-export default async function NewsPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const [sp, settings, allArticles] = await Promise.all([
-    searchParams,
+export default async function NewsPage() {
+  const [settings, allArticles] = await Promise.all([
     getSiteSettings(),
     getCachedPublicArticles(),
   ]);
 
-  const activeCat = normalizeArticleCategory(
-    typeof sp.chuyen_muc === "string" ? sp.chuyen_muc : "",
-  );
-
-  const countsByCategory: Record<string, number> = {};
-  for (const art of allArticles) {
-    countsByCategory[art.category] = (countsByCategory[art.category] || 0) + 1;
-  }
-
-  const filtered = activeCat
-    ? allArticles.filter((a) => a.category === activeCat)
-    : allArticles;
-
   const featured = allArticles[0] || null;
-  const ledgerSource =
-    !activeCat && allArticles.length > 1 ? allArticles.slice(1) : filtered;
-
-  const ledgerItems: NewsLedgerItem[] = ledgerSource.map((a) => ({
+  const allLedgerItems: NewsLedgerItem[] = allArticles.map((a) => ({
     id: a.id,
     slug: a.slug,
     title: a.title,
@@ -137,14 +116,10 @@ export default async function NewsPage({
           )}
         </section>
 
-        {/* 2. Topic Bento */}
-        <NewsTopicBento
-          activeCategory={activeCat}
-          countsByCategory={countsByCategory}
-        />
-
-        {/* 3. Chronological Editorial Ledger */}
-        <NewsLedgerClient articles={ledgerItems} activeCategory={activeCat} />
+        {/* 2 & 3. Topic Bento + Chronological Editorial Ledger */}
+        <Suspense fallback={null}>
+          <NewsBrowseClient articles={allLedgerItems} />
+        </Suspense>
 
         {/* 4. Cross-Link Dual Promo */}
         <NewsCrossPromoBand />
