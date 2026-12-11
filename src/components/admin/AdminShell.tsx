@@ -131,6 +131,7 @@ export function AdminShell({
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 onClick={() => setMobileNavOpen(false)}
                 className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   active
@@ -216,6 +217,7 @@ export function AdminShell({
             {pendingCount > 0 && (
               <Link
                 href="/admin/duyet-tin"
+                prefetch={true}
                 className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-[var(--gold-100)] px-3.5 py-1.5 text-xs font-semibold text-[var(--navy-900)] transition-colors hover:bg-[var(--gold-500)]"
               >
                 <ClipboardCheck className="h-3.5 w-3.5 text-[var(--gold-600)]" aria-hidden="true" />

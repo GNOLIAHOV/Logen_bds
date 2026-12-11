@@ -7,6 +7,7 @@ export const CACHE_TAGS = {
   PROJECTS: "projects",
   LISTINGS: "listings",
   ARTICLES: "articles",
+  ADMIN_BADGES: "admin-badges",
 } as const;
 
 const PROJECT_SUMMARY_SELECT = {
@@ -132,4 +133,24 @@ export async function getCachedPublicArticles() {
       publishedAtIso: (article.publishedAt || article.createdAt).toISOString(),
     }));
   });
+}
+
+/**
+ * Returns pending submission and unread lead counts for the admin shell, cached by tag.
+ */
+export async function getCachedAdminBadgeCounts() {
+  return runCached(
+    ["admin-sidebar-badges"],
+    [CACHE_TAGS.ADMIN_BADGES],
+    async () => {
+      const [pendingCount, newLeadCount] = await Promise.all([
+        prisma.listing.count({
+          where: { source: "OWNER_SUBMISSION", status: { in: ["PENDING", "NEEDS_INFO"] } },
+        }),
+        prisma.lead.count({ where: { status: "NEW" } }),
+      ]);
+      return { pendingCount, newLeadCount };
+    },
+    30,
+  );
 }

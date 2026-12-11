@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { readJsonBodyWithLimit } from "@/lib/request-guard";
+import { CACHE_TAGS, safeRevalidateTag } from "@/lib/public-cache";
 
 const leadPatchSchema = z.object({
   status: z.enum(["NEW", "CONTACTED", "SCHEDULED", "DONE", "CLOSED"]).optional(),
@@ -44,6 +45,7 @@ export async function PATCH(
   });
 
   try {
+    safeRevalidateTag(CACHE_TAGS.ADMIN_BADGES);
     revalidatePath("/admin");
     revalidatePath("/admin/khach-hang");
   } catch {
@@ -68,6 +70,7 @@ export async function DELETE(
 
   await prisma.lead.delete({ where: { id } });
   try {
+    safeRevalidateTag(CACHE_TAGS.ADMIN_BADGES);
     revalidatePath("/admin");
     revalidatePath("/admin/khach-hang");
   } catch {

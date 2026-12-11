@@ -193,6 +193,7 @@ export async function PATCH(
 
   try {
     safeRevalidateTag(CACHE_TAGS.LISTINGS);
+    safeRevalidateTag(CACHE_TAGS.ADMIN_BADGES);
     revalidatePath("/");
     revalidatePath("/san-pham");
     revalidatePath(`/san-pham/${updated.slug}`);
@@ -239,6 +240,7 @@ export async function DELETE(
   await prisma.listing.delete({ where: { id } });
   try {
     safeRevalidateTag(CACHE_TAGS.LISTINGS);
+    safeRevalidateTag(CACHE_TAGS.ADMIN_BADGES);
     revalidatePath("/");
     revalidatePath("/san-pham");
     revalidatePath(`/san-pham/${existing.slug}`);

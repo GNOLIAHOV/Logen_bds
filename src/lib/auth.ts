@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import type { AdminUser } from "@prisma/client";
@@ -23,11 +24,11 @@ async function getAdminSessionFromToken(token: string | undefined): Promise<Admi
   return admin;
 }
 
-export async function getAdminSession(): Promise<AdminUser | null> {
+export const getAdminSession = cache(async (): Promise<AdminUser | null> => {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE_NAME)?.value;
   return getAdminSessionFromToken(token);
-}
+});
 
 export async function requireAdminApi(req?: Request): Promise<
   { admin: AdminUser } | { errorResponse: NextResponse }

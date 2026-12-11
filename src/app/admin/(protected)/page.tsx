@@ -11,22 +11,19 @@ import {
 import { ADMIN_BTN_GOLD, ADMIN_CARD, AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { prisma } from "@/lib/db";
 import { formatPriceMillion, LEAD_TYPE_LABELS, LISTING_STATUS_LABELS } from "@/lib/format";
+import { getCachedAdminBadgeCounts } from "@/lib/public-cache";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
   const [
-    pendingCount,
-    newLeadsCount,
+    badges,
     publishedListingsCount,
     openingProjectsCount,
     recentSubmissions,
     recentLeads,
   ] = await Promise.all([
-    prisma.listing.count({
-      where: { source: "OWNER_SUBMISSION", status: { in: ["PENDING", "NEEDS_INFO"] } },
-    }),
-    prisma.lead.count({ where: { status: "NEW" } }),
+    getCachedAdminBadgeCounts(),
     prisma.listing.count({ where: { status: "PUBLISHED" } }),
     prisma.project.count({ where: { status: "OPENING" } }),
     prisma.listing.findMany({
@@ -44,6 +41,8 @@ export default async function AdminDashboardPage() {
       take: 5,
     }),
   ]);
+  const pendingCount = badges.pendingCount;
+  const newLeadsCount = badges.newLeadCount;
 
   const stats = [
     {
@@ -103,6 +102,7 @@ export default async function AdminDashboardPage() {
             <Link
               key={s.label}
               href={s.href}
+              prefetch={true}
               className="flex items-center justify-between rounded-3xl bg-[var(--surface-card)] p-5 shadow-sm transition-shadow hover:shadow-md"
             >
               <div>
@@ -225,6 +225,7 @@ export default async function AdminDashboardPage() {
             <Link
               key={mod.href}
               href={mod.href}
+              prefetch={true}
               className="flex items-start gap-3.5 rounded-3xl bg-[var(--surface-card)] p-5 shadow-sm transition-shadow hover:shadow-md"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-slate)] text-[var(--navy-900)]">

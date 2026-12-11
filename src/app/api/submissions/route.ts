@@ -6,6 +6,7 @@ import { buildTrackingPath, signSubmissionToken } from "@/lib/moderation";
 import { notifyAdminNonBlocking } from "@/lib/notify";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { isSameOriginRequest, readJsonBodyWithLimit } from "@/lib/request-guard";
+import { CACHE_TAGS, safeRevalidateTag } from "@/lib/public-cache";
 import { getSiteSettings } from "@/lib/site-settings";
 import { ownerSubmissionSchema } from "@/lib/validation";
 
@@ -88,6 +89,7 @@ export async function POST(req: Request) {
   });
 
   try {
+    safeRevalidateTag(CACHE_TAGS.ADMIN_BADGES);
     revalidatePath("/admin");
     revalidatePath("/admin/duyet-tin");
   } catch {

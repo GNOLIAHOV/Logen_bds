@@ -97,6 +97,7 @@ export async function POST(req: Request) {
 
   try {
     safeRevalidateTag(CACHE_TAGS.LISTINGS);
+    safeRevalidateTag(CACHE_TAGS.ADMIN_BADGES);
     revalidatePath("/");
     revalidatePath("/san-pham");
     revalidatePath("/du-an");
