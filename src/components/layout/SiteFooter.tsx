@@ -97,9 +97,14 @@ export function SiteFooter({ settings }: SiteFooterProps) {
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/55 sm:flex-row sm:items-center">
-          <p>
-            © {new Date().getFullYear()} {settings.brandName}. Bảo lưu mọi quyền.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p>
+              © {new Date().getFullYear()} {settings.brandName}. Bảo lưu mọi quyền.
+            </p>
+            <Link href="/chinh-sach-bao-mat" className="text-white/70 hover:text-white">
+              Chính sách bảo mật
+            </Link>
+          </div>
           <button
             type="button"
             onClick={scrollToTop}

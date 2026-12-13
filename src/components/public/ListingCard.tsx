@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeftRight, Bath, BedDouble, Heart, MapPin, Maximize2, ShieldCheck } from "lucide-react";
+import { ArrowLeftRight, Heart } from "lucide-react";
 import { useSavedCompare } from "@/components/providers/SavedCompareProvider";
 import {
   formatPriceMillion,
@@ -138,36 +138,23 @@ export function ListingCard({ listing, layout = "grid" }: ListingCardProps) {
             )}
           </div>
 
-          <p className="mt-2 flex items-center gap-1.5 text-xs text-[var(--ink-600)]">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--gold-600)]" aria-hidden="true" />
-            <span>
-              {listing.district}, {listing.region}
-            </span>
+          <p className="mt-2 text-xs text-[var(--ink-600)]">
+            {listing.district}, {listing.region}
           </p>
 
-          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--ink-700)]">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--gold-600)]" aria-hidden="true" />
-            <span className="font-medium text-[var(--navy-900)]">{listing.legalStatus}</span>
+          <p className="mt-1 text-xs font-medium text-[var(--navy-900)]">
+            Pháp lý: {listing.legalStatus}
           </p>
         </div>
 
         <div className="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-3">
           <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--ink-600)]">
-            <span className="inline-flex items-center gap-1">
-              <Maximize2 className="h-3.5 w-3.5 text-[var(--ink-400)]" aria-hidden="true" />
-              {listing.areaSqm} m²
-            </span>
+            <span className="font-medium text-[var(--ink-700)]">{listing.areaSqm} m²</span>
             {listing.bedrooms !== null && listing.bedrooms > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <BedDouble className="h-3.5 w-3.5 text-[var(--ink-400)]" aria-hidden="true" />
-                {listing.bedrooms} PN
-              </span>
+              <span>{listing.bedrooms} PN</span>
             )}
             {listing.bathrooms !== null && listing.bathrooms > 0 && (
-              <span className="inline-flex items-center gap-1">
-                <Bath className="h-3.5 w-3.5 text-[var(--ink-400)]" aria-hidden="true" />
-                {listing.bathrooms} WC
-              </span>
+              <span>{listing.bathrooms} WC</span>
             )}
           </div>
 

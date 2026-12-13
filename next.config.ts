@@ -29,6 +29,13 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/admin/private-files/[...path]": ["./storage/private/seed/**/*"],
   },
+  async rewrites() {
+    return [
+      { source: "/about", destination: "/gioi-thieu" },
+      { source: "/contact", destination: "/lien-he" },
+      { source: "/privacy", destination: "/chinh-sach-bao-mat" },
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, ChevronRight, FileCheck2, Scale, ShieldCheck } from "lucide-react";
+import { ChevronRight, FileCheck2, Scale, ShieldCheck } from "lucide-react";
 
 const LEGAL_QUICK_LINKS = [
   {
@@ -90,7 +90,6 @@ export function HomeLegalBand() {
                         </p>
                       </div>
                     </div>
-                    <ArrowUpRight className="h-5 w-5 shrink-0 text-[var(--gold-400)]" aria-hidden="true" />
                   </Link>
                 );
               })}

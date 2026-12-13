@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { HeroSearchBar } from "@/components/public/HeroSearchBar";
@@ -12,8 +13,19 @@ import {
   getCachedPublicProjects,
 } from "@/lib/public-cache";
 import { getSiteSettings } from "@/lib/site-settings";
+import {
+  buildHomeOrganizationJsonLd,
+  getPublicBaseUrl,
+  serializeJsonLd,
+} from "@/lib/structured-data";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default async function HomePage() {
   const [settings, allListings, allProjects, allArticles] = await Promise.all([
@@ -23,16 +35,18 @@ export default async function HomePage() {
     getCachedPublicArticles(),
   ]);
 
-  const featuredListings = allListings.slice(0, 8);
+  const featuredListings = allListings.slice(0, 3);
   const activeListingCount = allListings.length;
   const featuredProjects = [...allProjects]
     .sort((a, b) => Number(b.featured) - Number(a.featured) || a.sortOrder - b.sortOrder)
     .slice(0, 4);
   const projectCount = allProjects.length;
   const latestArticles = allArticles.slice(0, 3);
+  const homeJsonLd = buildHomeOrganizationJsonLd(settings, getPublicBaseUrl());
 
   return (
     <div>
+      <script type="application/ld+json">{serializeJsonLd(homeJsonLd)}</script>
       {/* 1. Hero + Folder-Tab Search Dock */}
       <section className="relative overflow-hidden bg-[var(--navy-950)] py-14 text-white sm:py-20">
         <div className="absolute inset-0">

@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/dich-vu",
     "/tin-tuc",
     "/lien-he",
+    "/chinh-sach-bao-mat",
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     lastModified: now,
