@@ -181,6 +181,18 @@ export function getNextSlideIndex(
   return (((safeCurrent + Math.trunc(delta)) % safeTotal) + safeTotal) % safeTotal;
 }
 
+export function clampWindowStart(
+  current: number,
+  delta: number,
+  total: number,
+  visibleCount: number,
+): number {
+  if (!Number.isFinite(total) || total <= 0) return 0;
+  const safeVisible = Math.max(1, Math.floor(visibleCount));
+  const maxStart = Math.max(0, Math.floor(total) - safeVisible);
+  return Math.min(maxStart, Math.max(0, Math.trunc(current) + Math.trunc(delta)));
+}
+
 export const TRANSACTION_LABELS: Record<string, string> = {
   BUY: "Mua bán",
   RENT: "Cho thuê",

@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ListingCard, type PublicListingCardItem } from "@/components/public/ListingCard";
+import { clampWindowStart } from "@/lib/format";
+
+const VISIBLE_COUNT = 3;
 
 interface HomeListingsCarouselProps {
   listings: PublicListingCardItem[];
@@ -18,27 +21,17 @@ export function HomeListingsCarousel({
   totalCount,
 }: HomeListingsCarouselProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(listings.length > 1);
+  const [startIndex, setStartIndex] = useState(0);
 
-  const syncScrollControls = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    setCanPrev(el.scrollLeft > 12);
-    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 12);
-  }, []);
+  const maxStart = Math.max(0, listings.length - VISIBLE_COUNT);
+  const safeStart = Math.min(startIndex, maxStart);
+  const canPrev = safeStart > 0;
+  const canNext = safeStart < maxStart;
+  const visibleListings = listings.slice(safeStart, safeStart + VISIBLE_COUNT);
 
-  useEffect(() => {
-    syncScrollControls();
-    window.addEventListener("resize", syncScrollControls, { passive: true });
-    return () => window.removeEventListener("resize", syncScrollControls);
-  }, [syncScrollControls]);
-
-  const scrollByStep = (direction: -1 | 1) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const distance = Math.max(280, Math.round(el.clientWidth * 0.85));
-    el.scrollBy({ left: direction * distance });
+  const stepWindow = (direction: -1 | 1) => {
+    setStartIndex((curr) => clampWindowStart(curr, direction, listings.length, VISIBLE_COUNT));
+    trackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
   };
 
   return (
@@ -62,7 +55,7 @@ export function HomeListingsCarousel({
                 type="button"
                 aria-label="Tin trước"
                 disabled={!canPrev}
-                onClick={() => scrollByStep(-1)}
+                onClick={() => stepWindow(-1)}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--navy-900)] transition-colors hover:bg-[var(--gold-100)] disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -71,7 +64,7 @@ export function HomeListingsCarousel({
                 type="button"
                 aria-label="Tin tiếp theo"
                 disabled={!canNext}
-                onClick={() => scrollByStep(1)}
+                onClick={() => stepWindow(1)}
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--navy-900)] transition-colors hover:bg-[var(--gold-100)] disabled:opacity-40"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -82,10 +75,9 @@ export function HomeListingsCarousel({
 
         <div
           ref={trackRef}
-          onScroll={syncScrollControls}
           className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2"
         >
-          {listings.map((item) => (
+          {visibleListings.map((item) => (
             <div
               key={item.id}
               className="w-[86%] shrink-0 snap-start sm:w-[calc(50%-0.75rem)] lg:w-[calc((100%-3rem)/3)]"

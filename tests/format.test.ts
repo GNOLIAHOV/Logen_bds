@@ -10,6 +10,7 @@ import {
   applyBrandName,
   buildGmailComposeUrl,
   getNextSlideIndex,
+  clampWindowStart,
 } from "@/lib/format";
 
 describe("formatPriceMillion", () => {
@@ -105,5 +106,17 @@ describe("getNextSlideIndex", () => {
     expect(getNextSlideIndex(1, -3, 4)).toBe(2);
     expect(getNextSlideIndex(0, 1, 0)).toBe(0);
     expect(getNextSlideIndex(2, 1, 1)).toBe(0);
+  });
+});
+
+describe("clampWindowStart", () => {
+  it("clamps windowed carousel offsets cleanly within [0, total - visibleCount]", () => {
+    expect(clampWindowStart(0, -1, 11, 3)).toBe(0);
+    expect(clampWindowStart(0, 1, 11, 3)).toBe(1);
+    expect(clampWindowStart(7, 1, 11, 3)).toBe(8);
+    expect(clampWindowStart(8, 1, 11, 3)).toBe(8);
+    expect(clampWindowStart(2, -1, 11, 3)).toBe(1);
+    expect(clampWindowStart(0, 1, 3, 3)).toBe(0);
+    expect(clampWindowStart(0, 1, 2, 3)).toBe(0);
   });
 });

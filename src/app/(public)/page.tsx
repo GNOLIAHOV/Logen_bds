@@ -34,7 +34,7 @@ export default async function HomePage() {
     getCachedPublicArticles(),
   ]);
 
-  const featuredListings = allListings.slice(0, 3);
+  const featuredListings = allListings.slice(0, 12);
   const activeListingCount = allListings.length;
   const featuredProjects = [...allProjects]
     .sort((a, b) => Number(b.featured) - Number(a.featured) || a.sortOrder - b.sortOrder)
