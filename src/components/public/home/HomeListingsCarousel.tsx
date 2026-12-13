@@ -55,7 +55,6 @@ export function HomeListingsCarousel({
               className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-full bg-[var(--gold-500)] px-5 py-2.5 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
             >
               <span>Xem tất cả</span>
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
 
             <div className="flex items-center gap-2">

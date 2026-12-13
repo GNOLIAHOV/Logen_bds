@@ -1,24 +1,23 @@
 import Link from "next/link";
-import { FileCheck2, Scale, ShieldCheck } from "lucide-react";
 
 const LEGAL_QUICK_LINKS = [
   {
     href: "/dich-vu#ban-ho-so",
     title: "Tra cứu hồ sơ theo tình huống",
     subtitle: "Chọn đúng loại giao dịch để xem giấy tờ cần có.",
-    icon: FileCheck2,
+    step: "01" as const,
   },
   {
     href: "/dich-vu#nhom-cong-chung",
     title: "Công chứng & thủ tục sang tên",
     subtitle: "Dự thảo hợp đồng, kê khai thuế và theo dõi biên nhận.",
-    icon: Scale,
+    step: "02" as const,
   },
   {
     href: "/dang-tin",
     title: "Gửi tin bán, cho thuê kiểm duyệt",
     subtitle: "Đối chiếu sổ và giữ kín số điện thoại chính chủ.",
-    icon: ShieldCheck,
+    step: "03" as const,
   },
 ];
 
@@ -68,30 +67,30 @@ export function HomeLegalBand() {
             </div>
 
             <div className="space-y-3.5">
-              {LEGAL_QUICK_LINKS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="flex items-center justify-between gap-4 rounded-2xl bg-[var(--navy-900)] px-5 py-4 transition-colors hover:bg-[var(--navy-800)]"
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-500)]/15 text-[var(--gold-400)]">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="font-display text-base font-bold text-white">
-                          {item.title}
-                        </p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-white/75">
-                          {item.subtitle}
-                        </p>
-                      </div>
+              {LEGAL_QUICK_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center justify-between gap-4 rounded-2xl bg-[var(--navy-900)] px-5 py-4 transition-colors hover:bg-[var(--navy-800)]"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--gold-500)]/15 font-display text-sm font-bold text-[var(--gold-400)]"
+                      aria-hidden="true"
+                    >
+                      {item.step}
+                    </span>
+                    <div>
+                      <p className="font-display text-base font-bold text-white">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-white/75">
+                        {item.subtitle}
+                      </p>
                     </div>
-                  </Link>
-                );
-              })}
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         </div>

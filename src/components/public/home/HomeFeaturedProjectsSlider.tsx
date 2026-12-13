@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   formatPriceMillion,
   getNextSlideIndex,
@@ -68,7 +68,6 @@ export function HomeFeaturedProjectsSlider({
             className="inline-flex whitespace-nowrap items-center gap-1.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
           >
             <span>Xem tất cả dự án</span>
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
@@ -134,11 +133,8 @@ export function HomeFeaturedProjectsSlider({
               <h3 className="font-display text-2xl font-extrabold text-[var(--navy-900)] sm:text-3xl">
                 {active.name}
               </h3>
-              <p className="mt-2 flex items-center gap-1.5 text-sm text-[var(--ink-600)]">
-                <MapPin className="h-4 w-4 shrink-0 text-[var(--gold-600)]" aria-hidden="true" />
-                <span>
-                  {active.district}, {active.region}
-                </span>
+              <p className="mt-2 text-sm text-[var(--ink-600)]">
+                {active.district}, {active.region}
               </p>
             </div>
 
@@ -173,14 +169,12 @@ export function HomeFeaturedProjectsSlider({
                 className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--gold-500)] px-6 py-3 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
               >
                 <span>Xem chi tiết</span>
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/du-an"
                 className="inline-flex whitespace-nowrap items-center gap-1 border-b border-[var(--navy-900)] pb-0.5 text-sm font-semibold text-[var(--navy-900)] hover:text-[var(--gold-600)]"
               >
                 <span>Danh mục dự án</span>
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>

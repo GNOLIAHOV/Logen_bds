@@ -30,7 +30,11 @@ describe("Agent readiness helpers & routes", () => {
     expect(org.email).toBe(settings.contactEmail);
     expect((org.address as Record<string, unknown>)["@type"]).toBe("PostalAddress");
     expect((org.address as Record<string, unknown>).streetAddress).toBe(settings.officeAddress);
-    expect(Array.isArray(org.knowsAbout)).toBe(true);
+    expect(org.serviceType).toBe("Bất động sản");
+    expect(org.keywords).toEqual(expect.arrayContaining(["bất động sản", "dự án bất động sản"]));
+    expect(org.knowsAbout).toEqual(expect.arrayContaining(["pháp lý bất động sản"]));
+    expect(Array.isArray(org.makesOffer)).toBe(true);
+    expect((org.makesOffer as unknown[]).length).toBe(3);
 
     const escaped = serializeJsonLd({ test: "<script>alert(1)</script>" });
     expect(escaped).not.toContain("<script>");

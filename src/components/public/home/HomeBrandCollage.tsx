@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { MapPin } from "lucide-react";
 
 interface HomeBrandCollageProps {
   brandName: string;
@@ -10,7 +9,7 @@ interface HomeBrandCollageProps {
  * Renders a clean static 4-photo editorial collage around centered brand positioning copy.
  */
 export function HomeBrandCollage({ brandName, regions }: HomeBrandCollageProps) {
-  const regionLabel = regions.join(" · ");
+  const regionLabel = regions.join(", ");
 
   return (
     <>
@@ -26,9 +25,8 @@ export function HomeBrandCollage({ brandName, regions }: HomeBrandCollageProps) 
                 decoding="async"
                 className="aspect-[5/4] w-full object-cover"
               />
-              <span className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-card)]/90 px-3 py-1.5 text-xs font-semibold text-[var(--navy-900)] backdrop-blur-md">
-                <MapPin className="h-3.5 w-3.5 text-[var(--gold-600)]" aria-hidden="true" />
-                <span>{regionLabel}</span>
+              <span className="absolute bottom-3.5 left-3.5 inline-flex items-center rounded-full bg-[var(--surface-card)]/90 px-3 py-1.5 text-xs font-semibold text-[var(--navy-900)] backdrop-blur-md">
+                {regionLabel}
               </span>
             </div>
 
@@ -49,7 +47,7 @@ export function HomeBrandCollage({ brandName, regions }: HomeBrandCollageProps) 
               <span className="text-[var(--gold-600)]">cùng một đầu mối</span>
             </h2>
             <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-[var(--ink-600)]">
-              {brandName} giới thiệu dự án, rà soát tin đăng và hỗ trợ pháp lý tại{" "}
+              {brandName} giới thiệu dự án bất động sản, rà soát tin đăng và tư vấn pháp lý bất động sản tại{" "}
               {regions.join(", ")}.
             </p>
             <div className="mt-6 flex justify-center">
@@ -124,7 +122,7 @@ export function HomeBrandCollage({ brandName, regions }: HomeBrandCollageProps) 
           </div>
 
           <p className="mx-auto max-w-md text-sm leading-relaxed text-[var(--ink-600)]">
-            {brandName} giới thiệu dự án, rà soát tin đăng và hỗ trợ pháp lý tại{" "}
+            {brandName} giới thiệu dự án bất động sản, rà soát tin đăng và tư vấn pháp lý bất động sản tại{" "}
             {regions.join(", ")}.
           </p>
 
