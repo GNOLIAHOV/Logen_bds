@@ -59,6 +59,16 @@ const nextConfig: NextConfig = {
             : []),
         ],
       },
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Vary",
+            value:
+              "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept",
+          },
+        ],
+      },
     ];
   },
 };

@@ -32,11 +32,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.rewrite(rewriteUrl);
   }
 
-  const res = NextResponse.next();
-  if (pathname === "/") {
-    res.headers.append("Vary", "Accept");
-  }
-  return res;
+  return NextResponse.next();
 }
 
 export const config = {

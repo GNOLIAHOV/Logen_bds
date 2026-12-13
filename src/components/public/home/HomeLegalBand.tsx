@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, FileCheck2, Scale, ShieldCheck } from "lucide-react";
+import { FileCheck2, Scale, ShieldCheck } from "lucide-react";
 
 const LEGAL_QUICK_LINKS = [
   {
@@ -57,7 +57,6 @@ export function HomeLegalBand() {
                   className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--gold-500)] px-6 py-3 text-sm font-bold text-[var(--navy-950)] transition-colors hover:bg-[var(--gold-400)]"
                 >
                   <span>Nhận tư vấn</span>
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/dang-tin"

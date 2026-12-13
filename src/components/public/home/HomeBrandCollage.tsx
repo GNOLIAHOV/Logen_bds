@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 interface HomeBrandCollageProps {
   brandName: string;
@@ -58,7 +58,6 @@ export function HomeBrandCollage({ brandName, regions }: HomeBrandCollageProps) 
                 className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--navy-900)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)]"
               >
                 <span>Tìm hiểu về {brandName}</span>
-                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -135,7 +134,6 @@ export function HomeBrandCollage({ brandName, regions }: HomeBrandCollageProps) 
               className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-[var(--navy-900)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--navy-800)]"
             >
               <span>Tìm hiểu về {brandName}</span>
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
