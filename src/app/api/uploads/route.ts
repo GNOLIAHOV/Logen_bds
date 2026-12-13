@@ -20,6 +20,14 @@ export async function POST(req: Request) {
     );
   }
 
+  const declaredLength = Number(req.headers.get("content-length") || "");
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_IMAGE_BYTES + 128 * 1024) {
+    return NextResponse.json(
+      { error: "Ảnh vượt quá dung lượng tối đa 5 MB." },
+      { status: 413 },
+    );
+  }
+
   try {
     const formData = await req.formData();
     const file = formData.get("file");

@@ -24,7 +24,38 @@ export async function readJsonBodyWithLimit(
 
   let rawText: string;
   try {
-    rawText = await req.text();
+    if (req.body) {
+      const reader = req.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let totalBytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          totalBytes += value.byteLength;
+          if (totalBytes > maxBytes) {
+            await reader.cancel().catch(() => {});
+            return {
+              ok: false,
+              response: NextResponse.json(
+                { error: "Dữ liệu gửi lên vượt quá kích thước cho phép." },
+                { status: 413 },
+              ),
+            };
+          }
+          chunks.push(value);
+        }
+      }
+      const combined = new Uint8Array(totalBytes);
+      let offset = 0;
+      for (const chunk of chunks) {
+        combined.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      rawText = new TextDecoder().decode(combined);
+    } else {
+      rawText = await req.text();
+    }
   } catch {
     return {
       ok: false,
@@ -69,6 +100,19 @@ function getExpectedHost(req: Request): string {
   }
 }
 
+function isMatchingOriginUrl(rawUrl: string, expectedHost: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.host.toLowerCase() !== expectedHost) return false;
+    if (process.env.NODE_ENV === "production" && parsed.protocol !== "https:") {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function isSameOriginRequest(req: Request): boolean {
   if (!MUTATING_METHODS.has(req.method.toUpperCase())) {
     return true;
@@ -81,11 +125,7 @@ export function isSameOriginRequest(req: Request): boolean {
 
   const originHeader = req.headers.get("origin")?.trim();
   if (originHeader) {
-    try {
-      return new URL(originHeader).host.toLowerCase() === expectedHost;
-    } catch {
-      return false;
-    }
+    return isMatchingOriginUrl(originHeader, expectedHost);
   }
 
   const secFetchSite = req.headers.get("sec-fetch-site")?.trim().toLowerCase();
@@ -95,11 +135,7 @@ export function isSameOriginRequest(req: Request): boolean {
 
   const refererHeader = req.headers.get("referer")?.trim();
   if (refererHeader) {
-    try {
-      return new URL(refererHeader).host.toLowerCase() === expectedHost;
-    } catch {
-      return false;
-    }
+    return isMatchingOriginUrl(refererHeader, expectedHost);
   }
 
   if (secFetchSite === "same-origin") {

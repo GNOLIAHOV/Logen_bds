@@ -347,7 +347,7 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
     );
     expect(verifyMissing.status).toBe(400);
 
-    // Forgot password: valid new email -> OTP issued
+    // Forgot password: valid new email -> OTP issued with neutral public response shape
     const forgotOk = await requestForgotOtp(
       new Request("http://localhost:3001/api/admin/auth/forgot-password/request-otp", {
         method: "POST",
@@ -358,9 +358,11 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
     expect(forgotOk.status).toBe(200);
     const forgotData = await forgotOk.json();
     expect(forgotData.ok).toBe(true);
+    expect(forgotData.challengeId).toBe("");
+    expect(forgotData.deliveryChannel).toBeUndefined();
     expect(forgotData.devOtpPreview).toMatch(/^\d{6}$/);
 
-    // 5 wrong attempts lock the OTP challenge (429 on 5th wrong try)
+    // 5 wrong attempts return uniform 400 without remainingAttempts and lock the OTP atomically
     const wrongCode = forgotData.devOtpPreview === "000000" ? "999999" : "000000";
     for (let i = 1; i <= 5; i++) {
       const attemptRes = await verifyForgotOtp(
@@ -375,8 +377,25 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
           }),
         }),
       );
-      expect(attemptRes.status).toBe(i < 5 ? 400 : 429);
+      expect(attemptRes.status).toBe(400);
+      const attemptData = await attemptRes.json();
+      expect(attemptData.remainingAttempts).toBeUndefined();
     }
+
+    // Even the real OTP must fail once the 5-attempt limit is exhausted
+    const lockedAttempt = await verifyForgotOtp(
+      new Request("http://localhost:3001/api/admin/auth/forgot-password/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.12.99" },
+        body: JSON.stringify({
+          email: newEmail,
+          otpCode: forgotData.devOtpPreview,
+          newPassword: "RecoveredPass@2026",
+          challengeId: forgotData.challengeId,
+        }),
+      }),
+    );
+    expect(lockedAttempt.status).toBe(400);
 
     // Clear cooldown in DB and issue fresh OTP for final recovery verification
     await prisma.adminOtpChallenge.deleteMany({});

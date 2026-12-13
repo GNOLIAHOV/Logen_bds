@@ -77,16 +77,22 @@ export function normalizeVnPhone(raw: string): string {
   return cleaned;
 }
 
+export const SUBMISSION_TOKEN_TTL_MS = 30 * 24 * 60 * 60_000;
+
 export function signSubmissionToken(
   submissionCode: string,
   ownerPhone: string,
   secretOverride?: string,
+  ttlMs = SUBMISSION_TOKEN_TTL_MS,
 ): string {
-  const payload = `track:${submissionCode.trim().toUpperCase()}:${normalizeVnPhone(ownerPhone)}`;
-  return createHmac("sha256", getSecret(secretOverride))
+  const expSec = Math.max(0, Math.floor((Date.now() + ttlMs) / 1000));
+  const expHex = expSec.toString(16);
+  const payload = `track:${submissionCode.trim().toUpperCase()}:${normalizeVnPhone(ownerPhone)}:${expHex}`;
+  const sig = createHmac("sha256", getSecret(secretOverride))
     .update(payload)
     .digest("hex")
     .slice(0, 24);
+  return `${expHex}.${sig}`;
 }
 
 export function verifySubmissionToken(
@@ -98,10 +104,23 @@ export function verifySubmissionToken(
   if (!submissionCode.trim() || !ownerPhone.trim() || !token.trim()) {
     return false;
   }
-  const expected = signSubmissionToken(submissionCode, ownerPhone, secretOverride);
-  const actual = token.trim().toLowerCase();
-  const a = Buffer.from(expected, "utf8");
-  const b = Buffer.from(actual, "utf8");
+  const parts = token.trim().toLowerCase().split(".");
+  if (parts.length !== 2) return false;
+  const [expHex, actualSig] = parts;
+  if (!/^[0-9a-f]{1,16}$/.test(expHex) || !/^[0-9a-f]{24}$/.test(actualSig)) {
+    return false;
+  }
+  const expSec = Number.parseInt(expHex, 16);
+  if (!Number.isFinite(expSec) || expSec < Math.floor(Date.now() / 1000)) {
+    return false;
+  }
+  const payload = `track:${submissionCode.trim().toUpperCase()}:${normalizeVnPhone(ownerPhone)}:${expHex}`;
+  const expectedSig = createHmac("sha256", getSecret(secretOverride))
+    .update(payload)
+    .digest("hex")
+    .slice(0, 24);
+  const a = Buffer.from(expectedSig, "utf8");
+  const b = Buffer.from(actualSig, "utf8");
   if (a.length !== b.length) return false;
   return timingSafeEqual(a, b);
 }

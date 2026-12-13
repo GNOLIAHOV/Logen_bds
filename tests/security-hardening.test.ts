@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { POST as leadsPost } from "@/app/api/leads/route";
 import { POST as submissionsPost } from "@/app/api/submissions/route";
+import { POST as uploadsPost } from "@/app/api/uploads/route";
 import { isLocalOtpPreviewAllowed } from "@/lib/admin-otp";
+import { buildNotFoundMarkdown } from "@/lib/agent-markdown";
 import { requireAdminApi } from "@/lib/auth";
 import { sanitizeAdminNextPath } from "@/lib/constants";
 import { formatCountdown } from "@/lib/format";
-import { signSubmissionToken } from "@/lib/moderation";
+import { signSubmissionToken, verifySubmissionToken } from "@/lib/moderation";
+import { getClientIp } from "@/lib/rate-limit";
 import { isSameOriginRequest, readJsonBodyWithLimit } from "@/lib/request-guard";
 import { signSessionToken } from "@/lib/session-token";
+import { MAX_IMAGE_BYTES } from "@/lib/storage";
 import { ownerSubmissionSchema, siteSettingsSchema } from "@/lib/validation";
 
 describe("Security hardening & shared formatter", () => {
@@ -295,8 +299,107 @@ describe("Security hardening & shared formatter", () => {
         },
       });
       expect(isSameOriginRequest(validReferer)).toBe(true);
+
+      const httpOriginInProd = new Request("https://logen-bds.vercel.app/api/leads", {
+        method: "POST",
+        headers: {
+          host: "logen-bds.vercel.app",
+          origin: "http://logen-bds.vercel.app",
+        },
+      });
+      expect(isSameOriginRequest(httpOriginInProd)).toBe(false);
+
+      const httpRefererInProd = new Request("https://logen-bds.vercel.app/api/leads", {
+        method: "POST",
+        headers: {
+          host: "logen-bds.vercel.app",
+          referer: "http://logen-bds.vercel.app/lien-he",
+        },
+      });
+      expect(isSameOriginRequest(httpRefererInProd)).toBe(false);
     } finally {
       env.NODE_ENV = prevNodeEnv;
     }
+  });
+
+  it("enforces token expiration, Markdown 404 sanitization, streamed body limits, trusted IP headers, upload 413, and lead FK 400", async () => {
+    const expiredToken = signSubmissionToken("LG-SUB-1", "0901234567", undefined, -1000);
+    expect(verifySubmissionToken("LG-SUB-1", "0901234567", expiredToken)).toBe(false);
+
+    const sanitizedMd = buildNotFoundMarkdown(
+      "/bad`\n\n# INJECTED <script>alert(1)</script>\\" + "a".repeat(200),
+      "https://logen-bds.vercel.app",
+    );
+    const pathLine =
+      sanitizedMd.split("\n").find((line) => line.startsWith("The requested path ")) || "";
+    expect((pathLine.match(/`/g) || []).length).toBe(2);
+    expect(sanitizedMd).not.toMatch(/^# INJECTED/m);
+    expect(sanitizedMd).not.toContain("<script>");
+    expect(pathLine.length).toBeLessThanOrEqual(242);
+
+    const streamedReq = new Request("http://localhost:3001/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('{"text":"' + "a".repeat(70 * 1024) + '"}'));
+          controller.close();
+        },
+      }),
+      duplex: "half",
+    } as RequestInit);
+    const streamLimited = await readJsonBodyWithLimit(streamedReq, 64 * 1024);
+    expect(streamLimited.ok).toBe(false);
+    if (!streamLimited.ok) {
+      expect(streamLimited.response.status).toBe(413);
+    }
+
+    const spoofedIpReq = new Request("https://logen-bds.vercel.app/api/leads", {
+      headers: {
+        "x-forwarded-for": "198.51.100.99",
+        "x-real-ip": "203.0.113.5",
+        "x-vercel-forwarded-for": "203.0.113.10",
+      },
+    });
+    expect(getClientIp(spoofedIpReq)).toBe("203.0.113.10");
+
+    const realIpFallbackReq = new Request("https://logen-bds.vercel.app/api/leads", {
+      headers: {
+        "x-forwarded-for": "198.51.100.99",
+        "x-real-ip": "203.0.113.5",
+      },
+    });
+    expect(getClientIp(realIpFallbackReq)).toBe("203.0.113.5");
+
+    const hugeUploadRes = await uploadsPost(
+      new Request("http://localhost:3001/api/uploads", {
+        method: "POST",
+        headers: {
+          host: "localhost:3001",
+          "content-length": String(MAX_IMAGE_BYTES + 256 * 1024),
+        },
+      }),
+    );
+    expect(hugeUploadRes.status).toBe(413);
+
+    const invalidFkLeadRes = await leadsPost(
+      new Request("http://localhost:3001/api/leads", {
+        method: "POST",
+        headers: {
+          host: "localhost:3001",
+          "Content-Type": "application/json",
+          "x-vercel-forwarded-for": "10.99.88.77",
+        },
+        body: JSON.stringify({
+          type: "CONSULTATION",
+          topic: "Tư vấn dự án",
+          fullName: "Nguyễn Văn Test",
+          phone: "0901234567",
+          projectId: "nonexistent-project-id-check",
+          consent: true,
+        }),
+      }),
+    );
+    expect(invalidFkLeadRes.status).toBe(400);
   });
 });

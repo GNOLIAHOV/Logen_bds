@@ -39,6 +39,14 @@ export async function POST(req: Request) {
   }
 
   const email = normalizeEmail(parsed.data.email);
+  const emailLimit = checkRateLimit(`admin-forgot-verify-email:${email}`, 10, 10 * 60_000);
+  if (!emailLimit.allowed) {
+    return NextResponse.json(
+      { error: `Thử xác minh quá nhiều lần. Vui lòng đợi ${emailLimit.retryAfterSec} giây.` },
+      { status: 429 },
+    );
+  }
+
   const admin = await prisma.adminUser.findUnique({
     where: { email },
     select: { id: true, email: true },
@@ -59,13 +67,8 @@ export async function POST(req: Request) {
   });
   if (!otpCheck.ok) {
     return NextResponse.json(
-      {
-        error: otpCheck.error,
-        ...(otpCheck.remainingAttempts !== undefined
-          ? { remainingAttempts: otpCheck.remainingAttempts }
-          : {}),
-      },
-      { status: otpCheck.status },
+      { error: "Mã xác minh không hợp lệ hoặc đã hết hạn." },
+      { status: 400 },
     );
   }
 

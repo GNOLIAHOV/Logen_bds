@@ -421,10 +421,15 @@ export function buildPageMarkdownForPath(
  */
 export function buildNotFoundMarkdown(requestedPath: string, baseUrl: string): string {
   const base = baseUrl.replace(/\/+$/, "");
+  const safePath =
+    requestedPath
+      .replace(/[\u0000-\u001f\u007f`<>\\]/g, "")
+      .trim()
+      .slice(0, 160) || "/";
   return [
     "# 404 - Page not found",
     "",
-    `The requested path \`${requestedPath}\` does not exist or is not publicly available on this website.`,
+    `The requested path \`${safePath}\` does not exist or is not publicly available on this website.`,
     "",
     "Explore available resources:",
     `- [Homepage](${base}/)`,

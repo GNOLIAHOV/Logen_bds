@@ -359,7 +359,16 @@ export async function verifyAndConsumeAdminOtp(params: {
     };
   }
 
-  if (challenge.attempts >= challenge.maxAttempts) {
+  const reserved = await prisma.adminOtpChallenge.updateMany({
+    where: {
+      id: challenge.id,
+      consumedAt: null,
+      expiresAt: { gt: now },
+      attempts: { lt: challenge.maxAttempts },
+    },
+    data: { attempts: { increment: 1 } },
+  });
+  if (reserved.count !== 1) {
     await prisma.adminOtpChallenge.updateMany({
       where: { id: challenge.id, consumedAt: null },
       data: { consumedAt: now },
@@ -372,16 +381,20 @@ export async function verifyAndConsumeAdminOtp(params: {
     };
   }
 
+  const updatedChallenge = await prisma.adminOtpChallenge.findUnique({
+    where: { id: challenge.id },
+    select: { attempts: true },
+  });
+  const nextAttempts = updatedChallenge?.attempts ?? challenge.attempts + 1;
+  const remainingAttempts = Math.max(0, challenge.maxAttempts - nextAttempts);
+
   if (!verifyPassword(otpCode, challenge.codeHash)) {
-    const nextAttempts = challenge.attempts + 1;
-    const remainingAttempts = Math.max(0, challenge.maxAttempts - nextAttempts);
-    await prisma.adminOtpChallenge.update({
-      where: { id: challenge.id },
-      data: {
-        attempts: nextAttempts,
-        ...(remainingAttempts === 0 ? { consumedAt: now } : {}),
-      },
-    });
+    if (remainingAttempts === 0) {
+      await prisma.adminOtpChallenge.updateMany({
+        where: { id: challenge.id, consumedAt: null },
+        data: { consumedAt: now },
+      });
+    }
     return {
       ok: false,
       status: remainingAttempts > 0 ? 400 : 429,

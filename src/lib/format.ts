@@ -62,9 +62,11 @@ export function generateCode(
   const mm = String(now.getMonth() + 1).padStart(2, "0");
   const dd = String(now.getDate()).padStart(2, "0");
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const values = new Uint32Array(4);
+  globalThis.crypto.getRandomValues(values);
   let rand = "";
   for (let i = 0; i < 4; i++) {
-    rand += chars[Math.floor(Math.random() * chars.length)];
+    rand += chars[values[i] % chars.length];
   }
   return `${prefix}-${yy}${mm}${dd}-${rand}`;
 }

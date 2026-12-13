@@ -7,6 +7,8 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { isSameOriginRequest, readJsonBodyWithLimit } from "@/lib/request-guard";
 import { adminLoginSchema } from "@/lib/validation";
 
+const DUMMY_PASSWORD_HASH = `00000000000000000000000000000000:${"0".repeat(128)}`;
+
 export async function POST(req: Request) {
   if (!isSameOriginRequest(req)) {
     return NextResponse.json(
@@ -44,7 +46,11 @@ export async function POST(req: Request) {
   const admin = await prisma.adminUser.findUnique({
     where: { email },
   });
-  if (!admin || !verifyPassword(parsed.data.password, admin.passwordHash)) {
+  const passwordValid = verifyPassword(
+    parsed.data.password,
+    admin?.passwordHash ?? DUMMY_PASSWORD_HASH,
+  );
+  if (!admin || !passwordValid) {
     return NextResponse.json({ error: "Email hoặc mật khẩu không chính xác." }, { status: 401 });
   }
 

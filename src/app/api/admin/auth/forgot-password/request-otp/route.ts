@@ -50,20 +50,18 @@ export async function POST(req: Request) {
 
   const neutralMessage =
     "Nếu email này có trong hệ thống quản trị, mã xác minh 6 số đã được gửi tới hộp thư của bạn.";
+  const neutralPayload = {
+    ok: true,
+    challengeId: "",
+    maskedEmail: maskEmail(email),
+    targetEmail: email,
+    expiresInSec: 300,
+    resendCooldownSec: 60,
+    message: neutralMessage,
+  };
 
   if (!admin) {
-    return NextResponse.json(
-      {
-        ok: true,
-        challengeId: "",
-        maskedEmail: maskEmail(email),
-        targetEmail: email,
-        expiresInSec: 300,
-        resendCooldownSec: 60,
-        message: neutralMessage,
-      },
-      { status: 200 },
-    );
+    return NextResponse.json(neutralPayload, { status: 200 });
   }
 
   const settings = await getSiteSettings();
@@ -76,19 +74,14 @@ export async function POST(req: Request) {
   });
 
   if (!issued.ok) {
-    return NextResponse.json(
-      {
-        error: issued.error,
-        ...(issued.retryAfterSec ? { retryAfterSec: issued.retryAfterSec } : {}),
-      },
-      { status: issued.status },
-    );
+    console.warn("[FORGOT_PASSWORD_OTP]", issued.status, issued.error);
+    return NextResponse.json(neutralPayload, { status: 200 });
   }
 
   return NextResponse.json(
     {
-      ...issued,
-      message: neutralMessage,
+      ...neutralPayload,
+      ...(issued.devOtpPreview ? { devOtpPreview: issued.devOtpPreview } : {}),
     },
     { status: 200 },
   );

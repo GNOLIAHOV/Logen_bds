@@ -60,12 +60,17 @@ function isProxyTrusted(): boolean {
 
 export function getClientIp(req: Request): string {
   if (isProxyTrusted()) {
+    const vercelForwarded = req.headers.get("x-vercel-forwarded-for");
+    if (vercelForwarded) {
+      const ip = vercelForwarded.split(",")[0]?.trim();
+      if (ip) return ip;
+    }
+    const realIp = req.headers.get("x-real-ip")?.trim();
+    if (realIp) return realIp;
     const forwarded = req.headers.get("x-forwarded-for");
     if (forwarded) {
       return forwarded.split(",")[0]?.trim() || "unknown";
     }
-    const realIp = req.headers.get("x-real-ip")?.trim();
-    if (realIp) return realIp;
   }
   return "direct";
 }

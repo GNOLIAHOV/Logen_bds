@@ -43,22 +43,33 @@ export async function POST(req: Request) {
   const data = parsed.data;
   const code = generateCode("LG-LD");
 
-  const created = await prisma.lead.create({
-    data: {
-      code,
-      type: data.type,
-      topic: data.topic,
-      fullName: data.fullName,
-      phone: data.phone,
-      email: data.email || "",
-      message: data.message,
-      preferredDate: data.preferredDate,
-      sourcePath: data.sourcePath,
-      projectId: data.projectId || null,
-      listingId: data.listingId || null,
-      status: "NEW",
-    },
-  });
+  let created;
+  try {
+    created = await prisma.lead.create({
+      data: {
+        code,
+        type: data.type,
+        topic: data.topic,
+        fullName: data.fullName,
+        phone: data.phone,
+        email: data.email || "",
+        message: data.message,
+        preferredDate: data.preferredDate,
+        sourcePath: data.sourcePath,
+        projectId: data.projectId || null,
+        listingId: data.listingId || null,
+        status: "NEW",
+      },
+    });
+  } catch (err) {
+    if ((err as { code?: string })?.code === "P2003") {
+      return NextResponse.json(
+        { error: "Dự án hoặc sản phẩm liên kết không tồn tại." },
+        { status: 400 },
+      );
+    }
+    throw err;
+  }
 
   const settings = await getSiteSettings().catch(() => null);
   notifyAdminNonBlocking({

@@ -64,11 +64,12 @@ export function sanitizeStorageKey(key: string): string | null {
   return segments.join("/");
 }
 
-function mimeFromExtension(key: string): string {
+function safeImageMimeFromExtension(key: string): "image/jpeg" | "image/png" | "image/webp" | null {
   const lower = key.toLowerCase();
   if (lower.endsWith(".png")) return "image/png";
   if (lower.endsWith(".webp")) return "image/webp";
-  return "image/jpeg";
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+  return null;
 }
 
 export interface StoredFileResult {
@@ -124,6 +125,8 @@ export class LocalStorageProvider implements StorageProvider {
   ): Promise<{ buffer: Buffer; mime: string } | null> {
     const key = sanitizeStorageKey(rawKey);
     if (!key) return null;
+    const safeMime = safeImageMimeFromExtension(key);
+    if (!safeMime) return null;
     const scopeRoot = path.resolve(this.baseDir, scopeDir);
     const targetPath = path.resolve(scopeRoot, key);
     if (!targetPath.startsWith(scopeRoot + path.sep)) {
@@ -131,7 +134,7 @@ export class LocalStorageProvider implements StorageProvider {
     }
     try {
       const buffer = await fs.readFile(targetPath);
-      return { buffer, mime: mimeFromExtension(key) };
+      return { buffer, mime: safeMime };
     } catch {
       return null;
     }
@@ -249,6 +252,8 @@ export class SupabaseStorageProvider implements StorageProvider {
   ): Promise<{ buffer: Buffer; mime: string } | null> {
     const key = sanitizeStorageKey(rawKey);
     if (!key) return null;
+    const safeMime = safeImageMimeFromExtension(key);
+    if (!safeMime) return null;
 
     try {
       const res = await fetch(`${this.url}/storage/v1/object/${bucket}/${key}`, {
@@ -260,7 +265,7 @@ export class SupabaseStorageProvider implements StorageProvider {
       const buffer = Buffer.from(arr);
       return {
         buffer,
-        mime: res.headers.get("content-type") || mimeFromExtension(key),
+        mime: safeMime,
       };
     } catch {
       return null;
@@ -295,9 +300,11 @@ export class SupabaseStorageProvider implements StorageProvider {
       if (!targetPath.startsWith(this.seedFallbackDir + path.sep)) {
         return null;
       }
+      const safeMime = safeImageMimeFromExtension(sanitized);
+      if (!safeMime) return null;
       try {
         const buffer = await fs.readFile(targetPath);
-        return { buffer, mime: mimeFromExtension(sanitized) };
+        return { buffer, mime: safeMime };
       } catch {
         return null;
       }
