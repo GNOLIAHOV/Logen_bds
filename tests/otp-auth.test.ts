@@ -271,7 +271,7 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
     });
   });
 
-  it("updates admin email via OTP and supports forgot-password OTP reset + lockout on /admin/login", async () => {
+  it("updates admin email via OTP", async () => {
     await prisma.adminOtpChallenge.deleteMany({});
     const cookie = await loginAs(adminEmail, adminPassword, "10.0.11.1");
 
@@ -319,6 +319,12 @@ describe("2-step OTP password change, admin email rotation, and forgot password 
     expect(emailVerifyRes.status).toBe(200);
     const emailVerifyData = await emailVerifyRes.json();
     expect(emailVerifyData.email).toBe(newEmail);
+  });
+
+  it("supports forgot-password OTP reset and atomic 5-attempt lockout on /admin/login", async () => {
+    await prisma.adminOtpChallenge.deleteMany({});
+    const activeAdmin = await prisma.adminUser.findFirst({ orderBy: { createdAt: "asc" } });
+    const newEmail = activeAdmin?.email || adminEmail;
 
     // Forgot password: unknown email returns neutral 200 without OTP preview or existence leak
     const forgotMissing = await requestForgotOtp(

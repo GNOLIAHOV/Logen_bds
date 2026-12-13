@@ -76,7 +76,7 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
         <SavedCompareProvider>
           {children}
-          <Toaster richColors position="top-right" />
+          <Toaster richColors position="bottom-right" />
         </SavedCompareProvider>
       </body>
     </html>
